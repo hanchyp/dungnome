@@ -18,7 +18,7 @@ import { gnot, WalletModal } from "@/components/WalletPanel";
 import { roomFor, type RoomObject } from "@/game/room";
 import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
 import { config } from "@/lib/config";
-import { getFloors, getHeroCard, type FloorView, type HeroCardView } from "@/lib/dungnome";
+import { getFloors, getHeroCard, levelProgress, LEVEL_XP, type FloorView, type HeroCardView } from "@/lib/dungnome";
 
 export default function Game() {
   const wallet = useWallet();
@@ -160,7 +160,7 @@ export default function Game() {
 
   const onStairs = useCallback(() => goFloor(Math.min(idx + 1, floors.length - 1)), [goFloor, idx, floors.length]);
 
-  const pct = hero?.NextLevelXP ? Math.min(100, Math.round((hero.XP / hero.NextLevelXP) * 100)) : hero ? 100 : 0;
+  const pct = hero ? levelProgress(hero.XP, hero.Level, hero.NextLevelXP, LEVEL_XP) : 0;
   const lvl = Math.min(Math.max(hero?.Level ?? 1, 1), 5);
 
   return (
@@ -201,9 +201,13 @@ export default function Game() {
           <div className="flex items-center gap-3">
             <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[lvl - 1]} scale={2} />
             <div>
-              <p className="font-pixel text-[9px] text-bone">
-                {hero ? `Lv ${hero.Level} ${hero.LevelName}` : "Lv 1 Apprentice"}
-              </p>
+              {wallet.address ? (
+                <Link href={`/hero/${wallet.address}`} className="font-pixel text-[9px] text-bone hover:text-gold" title="Your hero card">
+                  {hero ? `Lv ${hero.Level} ${hero.LevelName}` : "Lv 1 Apprentice"} ↗
+                </Link>
+              ) : (
+                <p className="font-pixel text-[9px] text-bone">{hero ? `Lv ${hero.Level} ${hero.LevelName}` : "Lv 1 Apprentice"}</p>
+              )}
               <div className="mt-1.5 h-2.5 w-32 bg-night shadow-[0_0_0_2px_#333c57]" title={hero ? `${hero.XP} XP` : ""}>
                 <div className="h-full bg-moss shadow-[inset_0_-3px_0_#257179]" style={{ width: `${pct}%` }} />
               </div>
@@ -290,7 +294,7 @@ export default function Game() {
 
       {walletOpen && <WalletModal onClose={closeWallet} />}
 
-      {celebration && <FloorCleared c={celebration} onGo={onCelebrationGo} />}
+      {celebration && <FloorCleared c={celebration} onGo={onCelebrationGo} heroHref={wallet.address ? `/hero/${wallet.address}` : undefined} />}
 
       {iris.node}
     </main>

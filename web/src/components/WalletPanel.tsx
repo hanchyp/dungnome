@@ -134,6 +134,11 @@ export function WalletPanel() {
         </p>
       )}
 
+      {w.address && (
+        <a href={`/hero/${w.address}`} className="text-[11px] text-sky underline hover:text-bone">
+          View your hero card ↗
+        </a>
+      )}
       {w.error && <p className="text-xs text-torch">⚠ {w.error}</p>}
       {msg && <p className="text-xs text-moss">{msg}</p>}
 

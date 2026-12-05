@@ -247,15 +247,17 @@ function Hall({ hall, me }: { hall: HallEntry[] | null; me: string | null }) {
       {hall && hall.length > 0 && (
         <ol className="flex flex-col gap-1.5">
           {hall.map((h) => (
-            <li
-              key={h.Addr}
-              className={`flex items-center gap-3 px-3 py-1.5 ${h.Addr === me ? "bg-gold/15 shadow-[inset_0_0_0_2px_#ffcd75]" : "bg-night/60"}`}
-            >
-              <span className={`font-pixel w-7 text-[11px] ${h.Rank <= 3 ? "text-gold" : "text-ash"}`}>#{h.Rank}</span>
-              <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(h.Level, 1), 5) - 1]} scale={2} />
-              <span className="flex-1 truncate text-xs">{short(h.Addr)}</span>
-              <span className="text-[11px] text-ash">{h.Floors} floors</span>
-              <span className="font-pixel w-20 text-right text-[10px] text-moss">{h.XP} XP</span>
+            <li key={h.Addr}>
+              <Link
+                href={`/hero/${h.Addr}`}
+                className={`flex items-center gap-3 px-3 py-1.5 hover:bg-stone/60 ${h.Addr === me ? "bg-gold/15 shadow-[inset_0_0_0_2px_#ffcd75]" : "bg-night/60"}`}
+              >
+                <span className={`font-pixel w-7 text-[11px] ${h.Rank <= 3 ? "text-gold" : "text-ash"}`}>#{h.Rank}</span>
+                <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(h.Level, 1), 5) - 1]} scale={2} />
+                <span className="flex-1 truncate text-xs">{short(h.Addr)}</span>
+                <span className="text-[11px] text-ash">{h.Floors} floors</span>
+                <span className="font-pixel w-20 text-right text-[10px] text-moss">{h.XP} XP</span>
+              </Link>
             </li>
           ))}
         </ol>

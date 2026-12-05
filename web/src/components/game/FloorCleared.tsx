@@ -21,7 +21,7 @@ const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
   size: 4 + (i % 3) * 2,
 }));
 
-export function FloorCleared({ c, onGo }: { c: Celebration; onGo: () => void }) {
+export function FloorCleared({ c, onGo, heroHref }: { c: Celebration; onGo: () => void; heroHref?: string }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (["e", "E", "Enter", " "].includes(e.key) && !e.repeat) {
@@ -74,6 +74,11 @@ export function FloorCleared({ c, onGo }: { c: Celebration; onGo: () => void }) 
           <button onClick={onGo} className="btn-pixel mt-5 bg-gold text-night">
             {c.next ? "Climb the stairs ▲" : "Back to the room"} <span className="opacity-60">[E]</span>
           </button>
+          {heroHref && (
+            <a href={heroHref} target="_blank" rel="noreferrer" className="mt-3 text-[11px] text-sky underline hover:text-bone">
+              Share your hero card ↗
+            </a>
+          )}
         </Frame>
       </div>
     </div>
