@@ -1,0 +1,1532 @@
+{
+ "capturedFrom": "https://rpc.onyx.testnets.gno.land:443",
+ "realm": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1",
+ "hero": "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg",
+ "unknown": "g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd",
+ "exprs": {
+  "stats": "Stats()",
+  "heroCard": "HeroCard(address(\"g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg\"))",
+  "heroCardUnknown": "HeroCard(address(\"g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd\"))",
+  "hall": "Hall(10)",
+  "floors": "Floors()",
+  "art": "Art()"
+ },
+ "evals": {
+  "stats": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.RefType",
+      "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.StatsView"
+     },
+     "V": {
+      "@type": "/gno.StructValue",
+      "ObjectInfo": {
+       "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+       "ModTime": "0",
+       "RefCount": "0",
+       "LastObjectSize": "0"
+      },
+      "Fields": [
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "AQAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "AQAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "BAAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "4"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "heroCard": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.RefType",
+      "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HeroCardView"
+     },
+     "V": {
+      "@type": "/gno.StructValue",
+      "ObjectInfo": {
+       "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+       "ModTime": "0",
+       "RefCount": "0",
+       "LastObjectSize": "0"
+      },
+      "Fields": [
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "4"
+        },
+        "N": "AQAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "lgAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "AgAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "Delver"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "+gAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "AQAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "1024"
+        },
+        "N": "WPUYAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ClearView"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [
+           {
+            "T": {
+             "@type": "/gno.RefType",
+             "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ClearView"
+            },
+            "V": {
+             "@type": "/gno.StructValue",
+             "ObjectInfo": {
+              "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+              "ModTime": "0",
+              "RefCount": "0",
+              "LastObjectSize": "0"
+             },
+             "Fields": [
+              {
+               "T": {
+                "@type": "/gno.PrimitiveType",
+                "value": "16"
+               },
+               "V": {
+                "@type": "/gno.StringValue",
+                "value": "f1"
+               }
+              },
+              {
+               "T": {
+                "@type": "/gno.PrimitiveType",
+                "value": "1024"
+               },
+               "N": "WPUYAAAAAAA="
+              }
+             ]
+            }
+           }
+          ],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "1",
+         "Maxcap": "1"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNiMTNlNTMiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjVkYzkiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzNiNWRjOSIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjVkYzkiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzNiNWRjOSIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "heroCardUnknown": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.RefType",
+      "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HeroCardView"
+     },
+     "V": {
+      "@type": "/gno.StructValue",
+      "ObjectInfo": {
+       "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+       "ModTime": "0",
+       "RefCount": "0",
+       "LastObjectSize": "0"
+      },
+      "Fields": [
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "4"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "AQAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "Apprentice"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        },
+        "N": "ZAAAAAAAAAA="
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "32"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "1024"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ClearView"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "0",
+         "Maxcap": "0"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzdhNGEyYSIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzdhNGEyYSIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM0YTJhMWEiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "hall": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.SliceType",
+      "Elt": {
+       "@type": "/gno.RefType",
+       "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HallEntry"
+      },
+      "Vrd": false
+     },
+     "V": {
+      "@type": "/gno.SliceValue",
+      "Base": {
+       "@type": "/gno.ArrayValue",
+       "ObjectInfo": {
+        "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+        "ModTime": "0",
+        "RefCount": "0",
+        "LastObjectSize": "0"
+       },
+       "List": [
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HallEntry"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AQAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "lgAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AgAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AQAAAAAAAAA="
+           }
+          ]
+         }
+        }
+       ],
+       "Data": null
+      },
+      "Offset": "0",
+      "Length": "1",
+      "Maxcap": "1"
+     }
+    }
+   ]
+  },
+  "floors": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.SliceType",
+      "Elt": {
+       "@type": "/gno.RefType",
+       "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView"
+      },
+      "Vrd": false
+     },
+     "V": {
+      "@type": "/gno.SliceValue",
+      "Base": {
+       "@type": "/gno.ArrayValue",
+       "ObjectInfo": {
+        "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+        "ModTime": "0",
+        "RefCount": "0",
+        "LastObjectSize": "0"
+       },
+       "List": [
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "f1"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "The Greeting Hall"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Deploy a realm and call another realm"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Greeter"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "ZAAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AQAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.SliceType",
+             "Elt": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "Vrd": false
+            },
+            "V": {
+             "@type": "/gno.SliceValue",
+             "Base": {
+              "@type": "/gno.ArrayValue",
+              "ObjectInfo": {
+               "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "List": [
+               {
+                "T": {
+                 "@type": "/gno.PrimitiveType",
+                 "value": "16"
+                },
+                "V": {
+                 "@type": "/gno.StringValue",
+                 "value": "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"
+                }
+               }
+              ],
+              "Data": null
+             },
+             "Offset": "0",
+             "Length": "1",
+             "Maxcap": "1"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "A torch-lit hall. A stone gnome blocks the stairs and will only let you pass if you greet travellers properly."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Every realm is deployed under your own namespace `gno.land/r/<your-address>/...`. Your realm calls Dungnome through a **crossing function**: `dungnome.Submit(cross(cur), ...)`. Dungnome then calls *your* method with names it picks from a seed, so hardcoded answers fail."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "type Greeter interface {\n\tGreet(name string) string\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "package f1\n\nimport \"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1\"\n\ntype greeter struct{}\n\n// Greet must return exactly \"Hello, <name>!\"\nfunc (greeter) Greet(name string) string {\n\treturn \"\" // TODO\n}\n\n// Submit is what you call from your wallet (MsgCall).\nfunc Submit(cur realm) string {\n\treturn dungnome.Submit(cross(cur), \"f1\", greeter{})\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Mind the comma, the space and the exclamation mark."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMSIgeT0iMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjAiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjAiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjMiIHk9IjIiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iNiIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSI5IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMCIgeT0iMyIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEiIHk9IjMiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMSIgeT0iNCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           }
+          ]
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AQAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "f2"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "The Render Shrine"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Build Markdown for gnoweb"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Shrine"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "lgAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.SliceType",
+             "Elt": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "Vrd": false
+            },
+            "V": {
+             "@type": "/gno.SliceValue",
+             "Base": {
+              "@type": "/gno.ArrayValue",
+              "ObjectInfo": {
+               "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "List": [],
+              "Data": null
+             },
+             "Offset": "0",
+             "Length": "0",
+             "Maxcap": "0"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Murals cover the shrine walls, but they are blank. The shrine wants a page it can display."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "`Render(path string) string` returns Markdown that gnoweb turns into a page. Here you practise building Markdown as a string: a `# ` heading and `- ` list items, in order."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "type Shrine interface {\n\tPage(title string, items []string) string\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "package f2\n\nimport \"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1\"\n\ntype shrine struct{}\n\n// Page: first line \"# <title>\", then each item as \"- <item>\", in order.\nfunc (shrine) Page(title string, items []string) string {\n\tout := \"\"\n\t// TODO\n\treturn out\n}\n\nfunc Submit(cur realm) string {\n\treturn dungnome.Submit(cross(cur), \"f2\", shrine{})\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Separate lines with \"\\n\". Extra blank lines are fine."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIwIiB5PSIxIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjYjA2YzNhIi8+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjkiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGU0YzEiLz48cmVjdCB4PSIxIiB5PSIzIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMSIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjIiIHk9IjQiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSI2IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjAiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIxIiB5PSI2IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iOSIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2IwNmMzYSIvPjxyZWN0IHg9IjAiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjA2YzNhIi8+PC9zdmc+"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AgAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "f3"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "The AVL Vault"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Persistent state with avl.Tree"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Vault"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "+gAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.SliceType",
+             "Elt": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "Vrd": false
+            },
+            "V": {
+             "@type": "/gno.SliceValue",
+             "Base": {
+              "@type": "/gno.ArrayValue",
+              "ObjectInfo": {
+               "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "List": [],
+              "Data": null
+             },
+             "Offset": "0",
+             "Length": "0",
+             "Maxcap": "0"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Behind an iron door lies a vault that must remember everything, in order, forever."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Realm variables persist between transactions. For growing keyed data use `avl.Tree` (`gno.land/p/nt/avl/v0`): keys stay sorted, so `IterateByOffset` gives you ordered pages. Your vault's methods run in *your* realm, so the data is stored in your realm, not in Dungnome."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "type Vault interface {\n\tSet(key string, value int)\n\tGet(key string) (int, bool)\n\tSize() int\n\tKeys(offset, limit int) []string\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "package f3\n\nimport (\n\t\"gno.land/p/nt/avl/v0\"\n\t\"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1\"\n)\n\ntype vault struct{ t *avl.Tree }\n\nfunc (v *vault) Set(k string, x int)       { /* TODO */ }\nfunc (v *vault) Get(k string) (int, bool)  { return 0, false /* TODO */ }\nfunc (v *vault) Size() int                 { return 0 /* TODO */ }\nfunc (v *vault) Keys(offset, limit int) []string {\n\treturn nil // TODO: keys in sorted order, paged\n}\n\n// Must be empty when you submit.\nvar myVault = &vault{t: avl.NewTree()}\n\nfunc Submit(cur realm) string {\n\treturn dungnome.Submit(cross(cur), \"f3\", myVault)\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Overwriting a key must not change Size(). Missing keys return (0, false)."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMSIgeT0iMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iOSIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjMiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSI0IiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iMyIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2Q3NSIvPjxyZWN0IHg9IjYiIHk9IjQiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjEiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI1IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48L3N2Zz4="
+            }
+           }
+          ]
+         }
+        },
+        {
+         "T": {
+          "@type": "/gno.RefType",
+          "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView"
+         },
+         "V": {
+          "@type": "/gno.StructValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "Fields": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "AwAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "f4"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "The Herald's Bridge"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Import a realm and call its public functions"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Herald"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "yAAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.SliceType",
+             "Elt": {
+              "@type": "/gno.PrimitiveType",
+              "value": "16"
+             },
+             "Vrd": false
+            },
+            "V": {
+             "@type": "/gno.SliceValue",
+             "Base": {
+              "@type": "/gno.ArrayValue",
+              "ObjectInfo": {
+               "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+               "ModTime": "0",
+               "RefCount": "0",
+               "LastObjectSize": "0"
+              },
+              "List": [],
+              "Data": null
+             },
+             "Offset": "0",
+             "Length": "0",
+             "Maxcap": "0"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "A rope bridge over the abyss. The herald on the far side only trusts messages sealed by the dungeon itself."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Realms are composable: import another realm and call its public (non-crossing) functions. Dungnome exports `Seal(msg string) string`; its secret salt lives only in Dungnome's state, so you must call it, not copy it."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "type Herald interface {\n\tAnnounce(msg string) string\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "package f4\n\nimport \"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1\"\n\ntype herald struct{}\n\n// Announce must return dungnome.Seal(msg).\nfunc (herald) Announce(msg string) string {\n\treturn \"\" // TODO\n}\n\nfunc Submit(cur realm) string {\n\treturn dungnome.Submit(cross(cur), \"f4\", herald{})\n}"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "One line is enough."
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMiIgeT0iMSIgd2lkdGg9IjYiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjEiIHk9IjIiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjOTRiMGMyIi8+PHJlY3QgeD0iMCIgeT0iMyIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIwIiB5PSI0IiB3aWR0aD0iMTAiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjAiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIyIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjNDFhNmY2Ii8+PHJlY3QgeD0iNiIgeT0iNSIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzQxYTZmNiIvPjxyZWN0IHg9IjkiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIwIiB5PSI2IiB3aWR0aD0iMTAiIGhlaWdodD0iMSIgZmlsbD0iIzQxYTZmNiIvPjxyZWN0IHg9IjAiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjNDFhNmY2Ii8+PC9zdmc+"
+            }
+           }
+          ]
+         }
+        }
+       ],
+       "Data": null
+      },
+      "Offset": "0",
+      "Length": "4",
+      "Maxcap": "4"
+     }
+    }
+   ]
+  },
+  "art": {
+   "results": [
+    {
+     "T": {
+      "@type": "/gno.RefType",
+      "ID": "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ArtView"
+     },
+     "V": {
+      "@type": "/gno.StructValue",
+      "ObjectInfo": {
+       "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+       "ModTime": "0",
+       "RefCount": "0",
+       "LastObjectSize": "0"
+      },
+      "Fields": [
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzdhNGEyYSIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzdhNGEyYSIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM0YTJhMWEiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNiMTNlNTMiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjVkYzkiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzNiNWRjOSIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjVkYzkiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzNiNWRjOSIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjM2I1ZGM5Ii8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzM4Yjc2NCIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiMzOGI3NjQiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjMzhiNzY0Ii8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzM4Yjc2NCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjMzhiNzY0Ii8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiMyNTcxNzkiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMyOTM2NmYiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzI5MzY2ZiIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjMjkzNjZmIi8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiMyOTM2NmYiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzI5MzY2ZiIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMjkzNjZmIi8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjMjkzNjZmIi8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzVkMjc1ZCIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iNiIgaGVpZ2h0PSIxIiBmaWxsPSIjNWQyNzVkIi8+PHJlY3QgeD0iNCIgeT0iMyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzVkMjc1ZCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjNWQyNzVkIi8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSI0IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjciIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSI3IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjYiIHk9IjgiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjMiIHk9IjkiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMTNlNTMiLz48cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjEyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjIiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iNSIgeT0iMTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMSIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMTNlNTMiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iI2IxM2U1MyIvPjxyZWN0IHg9IjYiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTAiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iMyIgeT0iMTMiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjEzZTUzIi8+PHJlY3QgeD0iNCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxMCIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIzIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iNyIgeT0iMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2ZmZjZhMCIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmY2YTAiLz48cmVjdCB4PSI3IiB5PSIxIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmZjZhMCIvPjxyZWN0IHg9IjUiIHk9IjIiIHdpZHRoPSI2IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI0IiB5PSIzIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iMyIgeT0iNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMTAiIGhlaWdodD0iMSIgZmlsbD0iI2VmN2Q1NyIvPjxyZWN0IHg9IjQiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iNyIgeT0iNiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2Q3NSIvPjxyZWN0IHg9IjkiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSIxMCIgeT0iNiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2Q3NSIvPjxyZWN0IHg9IjQiIHk9IjciIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmNkNzUiLz48cmVjdCB4PSIzIiB5PSI4IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iNiIgeT0iOCIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2Q3NSIvPjxyZWN0IHg9IjEwIiB5PSI4IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMyIgeT0iOSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIyIiB5PSIxMCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzVkMjc1ZCIvPjxyZWN0IHg9IjQiIHk9IjEwIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMTIiIHk9IjEwIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjNWQyNzVkIi8+PHJlY3QgeD0iMiIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSI1IiB5PSIxMSIgd2lkdGg9IjYiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjExIiB5PSIxMSIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzVkMjc1ZCIvPjxyZWN0IHg9IjIiIHk9IjEyIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjNWQyNzVkIi8+PHJlY3QgeD0iNiIgeT0iMTIiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSIxMCIgeT0iMTIiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM1ZDI3NWQiLz48cmVjdCB4PSI0IiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEwIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjMiIHk9IjE1IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMTAiIHk9IjE1IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PC9zdmc+"
+            }
+           }
+          ],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "5",
+         "Maxcap": "5"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Apprentice"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Delver"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Rune Keeper"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Warden"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "Champion"
+            }
+           }
+          ],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "5",
+         "Maxcap": "5"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.PrimitiveType",
+          "value": "32"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "ZAAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "+gAAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "9AEAAAAAAAA="
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "32"
+            },
+            "N": "vAIAAAAAAAA="
+           }
+          ],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "5",
+         "Maxcap": "5"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.SliceType",
+         "Elt": {
+          "@type": "/gno.PrimitiveType",
+          "value": "16"
+         },
+         "Vrd": false
+        },
+        "V": {
+         "@type": "/gno.SliceValue",
+         "Base": {
+          "@type": "/gno.ArrayValue",
+          "ObjectInfo": {
+           "ID": "00e20dc5d3ba73d62450000941db9b287d0dfd4a:0",
+           "ModTime": "0",
+           "RefCount": "0",
+           "LastObjectSize": "0"
+          },
+          "List": [
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMSIgeT0iMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjAiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjAiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRmNGY0Ii8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjMiIHk9IjIiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSI1IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMWExYzJjIi8+PHJlY3QgeD0iNiIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZjRmNCIvPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSI5IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMCIgeT0iMyIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjEiIHk9IjMiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGY0ZjQiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMSIgeT0iNCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjwvc3ZnPg=="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIwIiB5PSIxIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjYjA2YzNhIi8+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjkiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYiIGhlaWdodD0iMSIgZmlsbD0iIzFhMWMyYyIvPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmNGU0YzEiLz48cmVjdCB4PSIxIiB5PSIzIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMSIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjIiIHk9IjQiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiMxYTFjMmMiLz48cmVjdCB4PSI2IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iI2Y0ZTRjMSIvPjxyZWN0IHg9IjAiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiMDZjM2EiLz48cmVjdCB4PSIxIiB5PSI2IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjZjRlNGMxIi8+PHJlY3QgeD0iOSIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2IwNmMzYSIvPjxyZWN0IHg9IjAiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjYjA2YzNhIi8+PC9zdmc+"
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMSIgeT0iMCIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iOSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iOSIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjMiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSI0IiB5PSIzIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmZjZDc1Ii8+PHJlY3QgeD0iNiIgeT0iMyIgd2lkdGg9IjQiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjAiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIxIiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjN2E0YTJhIi8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2ZmY2Q3NSIvPjxyZWN0IHg9IjYiIHk9IjQiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjEiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI1IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM3YTRhMmEiLz48cmVjdCB4PSI5IiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48L3N2Zz4="
+            }
+           },
+           {
+            "T": {
+             "@type": "/gno.PrimitiveType",
+             "value": "16"
+            },
+            "V": {
+             "@type": "/gno.StringValue",
+             "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDEwIDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMiIgeT0iMSIgd2lkdGg9IjYiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjEiIHk9IjIiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjOTRiMGMyIi8+PHJlY3QgeD0iMCIgeT0iMyIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIwIiB5PSI0IiB3aWR0aD0iMTAiIGhlaWdodD0iMSIgZmlsbD0iIzk0YjBjMiIvPjxyZWN0IHg9IjAiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIyIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjNDFhNmY2Ii8+PHJlY3QgeD0iNiIgeT0iNSIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzQxYTZmNiIvPjxyZWN0IHg9IjkiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM5NGIwYzIiLz48cmVjdCB4PSIwIiB5PSI2IiB3aWR0aD0iMTAiIGhlaWdodD0iMSIgZmlsbD0iIzQxYTZmNiIvPjxyZWN0IHg9IjAiIHk9IjciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxIiBmaWxsPSIjNDFhNmY2Ii8+PC9zdmc+"
+            }
+           }
+          ],
+          "Data": null
+         },
+         "Offset": "0",
+         "Length": "4",
+         "Maxcap": "4"
+        }
+       },
+       {
+        "T": {
+         "@type": "/gno.PrimitiveType",
+         "value": "16"
+        },
+        "V": {
+         "@type": "/gno.StringValue",
+         "value": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDggOCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSIyIiB5PSIwIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzMzNjNTciLz48cmVjdCB4PSIxIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMzMzYzU3Ii8+PHJlY3QgeD0iNiIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjAiIHk9IjMiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIwIiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMyIgeT0iNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjUiIHk9IjQiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIwIiB5PSI1IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMyIgeT0iNSIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzMzM2M1NyIvPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjEiIGZpbGw9IiM1NjZjODYiLz48cmVjdCB4PSIwIiB5PSI2IiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjNTY2Yzg2Ii8+PHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjgiIGhlaWdodD0iMSIgZmlsbD0iIzU2NmM4NiIvPjwvc3ZnPg=="
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "types": {
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.StatsView": [
+   "Heroes",
+   "TotalClears",
+   "Floors",
+   "Paused",
+   "RealmPath"
+  ],
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HeroCardView": [
+   "Addr",
+   "Exists",
+   "XP",
+   "Level",
+   "LevelName",
+   "NextLevelXP",
+   "FirstBloods",
+   "FirstSeen",
+   "Cleared",
+   "Sprite"
+  ],
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ClearView": [
+   "Floor",
+   "Height"
+  ],
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.HallEntry": [
+   "Rank",
+   "Addr",
+   "XP",
+   "Level",
+   "Floors"
+  ],
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.FloorView": [
+   "Index",
+   "ID",
+   "Title",
+   "Concept",
+   "Interface",
+   "XP",
+   "Clears",
+   "FirstBlood",
+   "Recent",
+   "Lore",
+   "Lesson",
+   "Iface",
+   "Starter",
+   "Hint",
+   "Badge"
+  ],
+  "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1.ArtView": [
+   "HeroSprites",
+   "LevelNames",
+   "LevelThresholds",
+   "Badges",
+   "Lock"
+  ]
+ }
+}
