@@ -41,6 +41,9 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
   const [progress, setProgress] = useState<QuestProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  // Mode latihan: lantai yang sudah lulus bisa dikerjakan ulang (deploy + Submit
+  // sungguhan; realm membalas "already cleared" tanpa XP) untuk mencoba alurnya lagi.
+  const [practice, setPractice] = useState(false);
   // deploy terakhir yang sukses + kodenya: kalau submit gagal dan kode tidak diubah, tidak perlu deploy ulang
   const [deployed, setDeployed] = useState<{ path: string; code: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -84,7 +87,7 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
   }
 
   const stepIdx = progress ? STEPS.findIndex((s) => s.id === progress.step) : -1;
-  const done = cleared || success;
+  const done = success || (cleared && !practice);
 
   return (
     <div className="quest-bg absolute inset-0 z-30 flex flex-col">
@@ -149,8 +152,22 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
 
               {done ? (
                 <div className="flex flex-wrap items-center gap-3 bg-moss/15 px-3 py-2 shadow-[inset_0_0_0_2px_#38b764]">
-                  <p className="font-pixel text-[10px] text-moss">✔ THE ALTAR ACCEPTS YOUR REALM</p>
-                  <button onClick={onContinue} className="btn-pixel ml-auto bg-gold text-night">
+                  <p className="font-pixel text-[10px] text-moss">
+                    {success ? "✔ THE ALTAR ACCEPTS YOUR REALM" : "✔ YOU HAVE CLEARED THIS FLOOR"}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setPractice(true);
+                      setSuccess(false);
+                      setProgress(null);
+                      setError(null);
+                    }}
+                    className="ml-auto text-[11px] text-ash underline hover:text-bone"
+                    title="Run deploy & submit again. No extra XP: the floor stays cleared."
+                  >
+                    ↻ Practice again
+                  </button>
+                  <button onClick={onContinue} className="btn-pixel bg-gold text-night">
                     Continue ▶
                   </button>
                 </div>
@@ -166,7 +183,9 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
                         : "Install Adena to deploy"
                       : deployed?.code === code
                         ? "⚔ Submit again"
-                        : "⚔ Deploy & Submit"}
+                        : practice
+                          ? "⚔ Deploy & Submit (practice · no XP)"
+                          : "⚔ Deploy & Submit"}
                 </button>
               )}
               {deployed && (

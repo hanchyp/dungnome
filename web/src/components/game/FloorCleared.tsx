@@ -55,7 +55,11 @@ export function FloorCleared({ c, onGo }: { c: Celebration; onGo: () => void }) 
           <p className="font-pixel mt-4 text-xs text-bone">
             {c.floor.ID.toUpperCase()} · {c.floor.Title}
           </p>
-          <p className="font-pixel mt-3 text-lg text-moss drop-shadow-[0_3px_0_#1a1c2c]">+{c.xp} XP</p>
+          {c.xp > 0 ? (
+            <p className="font-pixel mt-3 text-lg text-moss drop-shadow-[0_3px_0_#1a1c2c]">+{c.xp} XP</p>
+          ) : (
+            <p className="font-pixel mt-3 text-[10px] text-ash">Practice run · no extra XP</p>
+          )}
           {c.levelUp && (
             <div className="level-up mt-4 flex items-center gap-3 bg-gold/15 px-4 py-2 shadow-[inset_0_0_0_2px_#ffcd75]">
               <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(c.level, 1), 5) - 1]} scale={2} />
