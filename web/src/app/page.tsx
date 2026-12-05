@@ -1,26 +1,44 @@
 "use client";
 
-// Halaman status sementara (task 6.3): membuktikan web terhubung ke realm dan
-// Adena. Akan digantikan layar game (task 6.4+).
+// Layar game: satu ruangan per lantai. Data lantai & progres pemain dibaca
+// dari realm; quiz dan submit di altar menyusul (task 6.6).
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { DialogBox, type Dialog } from "@/components/game/DialogBox";
+import { GameCanvas } from "@/components/game/GameCanvas";
+import { Hud } from "@/components/game/Hud";
 import { useWallet } from "@/components/WalletProvider";
-import { config, gnowebLink } from "@/lib/config";
-import { getFloors, getHeroCard, getStats, type FloorView, type HeroCardView, type StatsView } from "@/lib/dungnome";
+import { roomFor, type RoomObject } from "@/game/room";
+import { getFloors, getHeroCard, suggestedRealmPath, type FloorView, type HeroCardView } from "@/lib/dungnome";
 
-export default function Home() {
+const PROMPT: Record<RoomObject["kind"], string> = {
+  guardian: "Talk",
+  tablet: "Read",
+  sage: "Ask",
+  altar: "Offer realm",
+  bookshelf: "Browse",
+  stairs: "Inspect",
+};
+
+const DOCS = [
+  { label: "Gno docs", href: "https://docs.gno.land" },
+  { label: "Realms", href: "https://docs.gno.land/resources/realms" },
+  { label: "Gno by example", href: "https://gno.land/r/docs/home" },
+];
+
+export default function Game() {
   const wallet = useWallet();
-  const [stats, setStats] = useState<StatsView | null>(null);
   const [floors, setFloors] = useState<FloorView[]>([]);
   const [hero, setHero] = useState<HeroCardView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [floorIdx, setFloorIdx] = useState<number | null>(null);
+  const [facing, setFacing] = useState<RoomObject | undefined>();
+  const [dialog, setDialog] = useState<Dialog | null>(null);
 
   useEffect(() => {
-    Promise.all([getStats(), getFloors()])
-      .then(([s, f]) => {
-        setStats(s);
-        setFloors(f);
-      })
+    getFloors()
+      .then(setFloors)
       .catch((e) => setError(String(e?.message ?? e)));
   }, []);
 
@@ -31,84 +49,111 @@ export default function Home() {
       .catch((e) => setError(String(e?.message ?? e)));
   }, [wallet.address]);
 
-  const cleared = new Set(hero?.Cleared.map((c) => c.Floor));
+  const cleared = useMemo(() => new Set(hero?.Cleared.map((c) => c.Floor)), [hero]);
+
+  // Mulai di lantai pertama yang belum lulus, kecuali pemain sudah memilih.
+  const autoIdx = Math.max(0, floors.findIndex((f) => !cleared.has(f.ID)));
+  const idx = floorIdx ?? autoIdx;
+  const floor = floors[idx];
+  const room = useMemo(() => roomFor(floor?.ID ?? "f1"), [floor?.ID]);
+  const stairsOpen = !!floor && cleared.has(floor.ID) && idx < floors.length - 1;
+
+  const onInteract = useCallback(
+    (o: RoomObject) => {
+      if (!floor) return;
+      switch (o.kind) {
+        case "guardian":
+          setDialog({ speaker: "Stone Guardian", body: floor.Lore });
+          break;
+        case "tablet":
+          setDialog({ speaker: `Tablet · ${floor.Concept}`, body: floor.Lesson });
+          break;
+        case "sage":
+          setDialog({
+            speaker: "Gnome Sage",
+            body: `Hint: ${floor.Hint}\n\n(The sage's quiz arrives soon.)`,
+          });
+          break;
+        case "altar":
+          setDialog({
+            speaker: "Altar",
+            body: (
+              <>
+                {`The altar asks for a realm that satisfies:\n\n`}
+                <code className="block bg-night p-2 font-mono text-xs text-moss">{floor.Iface}</code>
+                {wallet.address
+                  ? `\nDeploy it, for example at:\n${suggestedRealmPath(wallet.address, floor.ID)}\n\nThen call its Submit. (Offering from here arrives soon.)`
+                  : "\nConnect your wallet to make an offering."}
+              </>
+            ),
+          });
+          break;
+        case "bookshelf":
+          setDialog({ speaker: "Bookshelf", body: "Dusty tomes on the craft of realms.", links: DOCS });
+          break;
+        case "stairs":
+          setDialog({
+            speaker: "Iron Gate",
+            body: cleared.has(floor.ID) ? "The gate stands open." : "Sealed. Clear this floor at the altar to open it.",
+          });
+          break;
+      }
+    },
+    [floor, cleared, wallet.address],
+  );
+
+  const onStairs = useCallback(() => {
+    setFloorIdx(Math.min(idx + 1, floors.length - 1));
+    setDialog(null);
+  }, [idx, floors.length]);
+
+  const closeDialog = useCallback(() => setDialog(null), []);
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <h1 className="font-pixel text-xl text-gold">Dungnome</h1>
-        {wallet.address ? (
-          <span className="text-sm text-ash">
-            {wallet.address.slice(0, 8)}…{wallet.address.slice(-4)}
-            {wallet.wrongNetwork && <span className="ml-2 text-torch">(switch to {config.chainId})</span>}
-          </span>
-        ) : (
-          <button
-            onClick={wallet.connect}
-            disabled={wallet.connecting}
-            className="font-pixel bg-moss px-3 py-2 text-xs text-night hover:brightness-110 disabled:opacity-60"
-          >
-            {wallet.connecting ? "Connecting…" : wallet.installed ? "Connect Adena" : "Get Adena"}
-          </button>
+    <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-6">
+      <Hud floor={floor} hero={hero} />
+      {(error || wallet.error) && <p className="mb-3 text-sm text-torch">⚠ {error ?? wallet.error}</p>}
+
+      <div className="relative">
+        <GameCanvas
+          room={room}
+          level={hero?.Level ?? 1}
+          stairsOpen={stairsOpen}
+          paused={!!dialog || !floor}
+          onInteract={onInteract}
+          onFacingChange={setFacing}
+          onStairs={onStairs}
+        />
+        {!floor && !error && (
+          <p className="font-pixel absolute inset-x-0 top-1/3 text-center text-xs text-ash">Reading the chain…</p>
         )}
-      </header>
-
-      {!wallet.installed && (
-        <p className="mb-6 text-sm text-ash">
-          Adena not detected.{" "}
-          <a className="text-sky underline" href="https://adena.app" target="_blank" rel="noreferrer">
-            Install it from adena.app
-          </a>{" "}
-          to track your progress.
-        </p>
-      )}
-      {(error || wallet.error) && <p className="mb-6 text-sm text-torch">⚠ {error ?? wallet.error}</p>}
-
-      {hero && (
-        <section className="panel mb-8 flex items-center gap-6 p-5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- data URI SVG dari chain */}
-          <img src={hero.Sprite} alt={hero.LevelName} width={96} height={96} className="pixelated" />
-          <div>
-            <p className="font-pixel text-sm text-gold">
-              Lv {hero.Level} · {hero.LevelName}
-            </p>
-            <p className="mt-2 text-sm">
-              {hero.XP} XP{hero.NextLevelXP ? ` / ${hero.NextLevelXP} for next level` : " · max level"}
-            </p>
-            {!hero.Exists && <p className="mt-1 text-xs text-ash">You have not entered the dungeon yet.</p>}
-          </div>
-        </section>
-      )}
-
-      <section className="panel p-5">
-        <h2 className="font-pixel mb-4 text-xs text-sky">The tower</h2>
-        {floors.length === 0 && !error && <p className="text-sm text-ash">Reading the chain…</p>}
-        <ul className="flex flex-col-reverse gap-3">
-          {floors.map((f) => (
-            <li key={f.ID} className="flex items-center gap-4 bg-night/60 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- data URI SVG dari chain */}
-              <img src={f.Badge} alt="" width={50} height={40} className="pixelated" />
-              <div className="flex-1">
-                <p className="text-sm">
-                  <span className="text-gold">{f.ID.toUpperCase()}</span> · {f.Title}
-                </p>
-                <p className="text-xs text-ash">{f.Concept}</p>
-              </div>
-              <span className="text-xs text-ash">
-                {cleared.has(f.ID) ? "✔ cleared" : `⚔ ${f.Clears}`} · {f.XP} XP
-              </span>
-            </li>
-          ))}
-        </ul>
-        {stats && (
-          <p className="mt-4 text-xs text-ash">
-            {stats.Heroes} heroes · {stats.TotalClears} floors cleared ·{" "}
-            <a className="text-sky underline" href={gnowebLink()} target="_blank" rel="noreferrer">
-              view on gnoweb
-            </a>
+        {facing && !dialog && (
+          <p className="font-pixel pointer-events-none absolute inset-x-0 bottom-3 text-center text-[10px] text-bone">
+            <span className="bg-night/80 px-2 py-1">[E] {PROMPT[facing.kind]}</span>
           </p>
         )}
-      </section>
+        {dialog && <DialogBox dialog={dialog} onClose={closeDialog} />}
+      </div>
+
+      <nav className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ash">
+        {floors.map((f, i) => (
+          <button
+            key={f.ID}
+            onClick={() => setFloorIdx(i)}
+            disabled={i > 0 && !cleared.has(floors[i - 1].ID)}
+            className={`px-2 py-1 disabled:opacity-40 ${i === idx ? "bg-stone text-gold" : "bg-night"}`}
+          >
+            {f.ID.toUpperCase()}
+            {cleared.has(f.ID) && " ✔"}
+          </button>
+        ))}
+        <span className="ml-auto">
+          Arrows/WASD move · E interact ·{" "}
+          <Link href="/status" className="text-sky underline">
+            status
+          </Link>
+        </span>
+      </nav>
     </main>
   );
 }

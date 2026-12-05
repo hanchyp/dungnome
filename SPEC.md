@@ -500,8 +500,8 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 6.1 Spike F-1 (baca onyx dari browser) & F-2 (Adena `MsgCall`), keduanya ✅ 5 Des (§10.1)
 - [x] 6.2 Read API terstruktur di realm (`Floors`, `HeroCard`, `Hall`, `Stats`, `Art`, dibaca via `vm/qeval_json`) + redeploy ke `…/dungnome/v1` + tes (5 Des, §10.2)
 - [x] 6.3 Setup Next.js 16 + TS + Tailwind 4 + font pixel (Press Start 2P + JetBrains Mono) + env config (`web/src/lib/config.ts`, `.env.example`); klien chain (`rpc.ts`, decoder `amino.ts`, API bertipe `dungnome.ts` dengan validasi alamat), wallet Adena (`adena.ts`, `WalletProvider`), halaman status sementara; 12 tes vitest dengan fixture asli onyx (5 Des)
-- [ ] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, kamera, D-pad HP
-- [ ] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
+- [x] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, D-pad HP (kamera tidak perlu: satu ruangan muat satu layar, skala integer)
+- [x] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
 - [ ] 6.6 UI overlay: dialog NPC, pelajaran (halaman), kuis, altar Submit + deteksi realm pemain (`vm/qpaths`) + pesan error ramah
 - [ ] 6.7 Materi bab mini F1–F4 (MDX): pelajaran 4–6 halaman, Go vs Gno, jebakan umum, 3 soal kuis, link pendalaman
 - [ ] 6.8 Ruangan F1–F4 + animasi lulus / level up / badge
