@@ -494,7 +494,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 5.3 Deploy onyx-1 + bukti call nyata (5 Des, lihat §10.1)
 - [ ] 5.4 Audit (skill gno-audit) → `docs/security.md`
 - [ ] 5.5 README + video + deskripsi DoraHacks
-- [ ] 5.6 (stretch) editor + deploy dari browser via Adena
+- [x] 5.6 (stretch) editor + deploy dari browser via Adena → sudah tercakup di 6.6
 
 **6. Web game (Next.js), lihat §5B**
 - [x] 6.1 Spike F-1 (baca onyx dari browser) & F-2 (Adena `MsgCall`), keduanya ✅ 5 Des (§10.1)
@@ -508,6 +508,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 6.9 Kartu Hero + Hall of Fame (halaman biasa, bisa dibagikan)
 - [ ] 6.10 Deploy Vercel + tautan di README
 - [ ] 6.11 (bertahap) Lantai F5 The Warden's Gate (realm + materi), lalu F6 The Toll Bridge (setelah spike banker)
+- [ ] 6.13 **Polish UI/UX** (10–11 Des). Isi task ini: Claude memberi tahu pengguna "sekarang waktunya polish UI/UX" setelah 6.7–6.9 selesai; detail polesan diputuskan bersama saat itu
 - [x] 6.12 Main menu fullscreen di `/` (scene dungeon hidup dengan cahaya, partikel, makhluk; logo; menu keyboard; pop-up How to Play & Hall of Heroes; pita berita on-chain); game pindah ke `/play`
 
 ---
@@ -525,10 +526,10 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 | 3 Des | Sprite final + `guildgate` + solusi referensi | Tampilan pixel lengkap |
 | 4 Des | **Deploy ke onyx-1** + audit (skill gno-audit) + spike frontend F-1/F-2 | Link deploy ada (syarat wajib aman) |
 | 5 Des | ✅ Deploy onyx-1 + spike F-1/F-2 + commit per fitur ke GitHub | Selesai |
-| 6 Des | Read API JSON di realm (`FloorsJSON`, `HeroJSON`, `HallJSON`) + redeploy; setup Next.js | JSON terbaca dari browser |
-| 7–8 Des | Engine game (tilemap, gerak gnome, interaksi) + ruangan F1 lengkap: dialog, pelajaran, kuis, altar Submit | F1 bisa dimainkan end-to-end di onyx |
-| 9–10 Des | Ruangan F2–F4 + materi bab mini + animasi lulus/level up + HUD; mulai checker F5 | F1–F4 bisa dimainkan |
-| 11 Des | Kartu Hero, Hall, versi HP, deploy Vercel; F5 (kalau sempat) | URL publik jalan |
+| 5 Des (lanjutan) | ✅ Read API terstruktur + Next.js + engine + main menu fullscreen + gameplay Deploy & Submit dari browser | Selesai |
+| 6 Des | Uji Deploy & Submit F1 end-to-end dengan Adena pengguna + perbaikan | F1 lulus dari browser di onyx |
+| 7–9 Des | 6.8 animasi lulus/level up/badge · 6.7 bab mini F1–F4 · 6.9 kartu hero | F1–F4 bisa dimainkan, ada kartu hero |
+| 10–11 Des | **6.13 Polish UI/UX** (Claude mengingatkan) + versi HP + 6.10 deploy Vercel; F5 kalau sempat | URL publik jalan, tampilan final |
 | 12–13 Des | Uji dengan 3–5 orang nyata, perbaikan; F6 hanya kalau spike banker lolos | Bug kritis nol |
 | 14 Des | README, docs, rekam video | Video draft |
 | 15 Des | Edit video, deskripsi DoraHacks | Semua aset submisi siap |
