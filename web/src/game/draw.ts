@@ -51,13 +51,13 @@ function drawTiles(ctx: CanvasRenderingContext2D, s: DrawState) {
       const px = x * TILE;
       const py = y * TILE;
       if (ch === "#" || ch === "T") {
-        ctx.drawImage(bakeWall(wallFace(s.room, x, y) ? "face" : "top"), px, py);
+        ctx.drawImage(bakeWall(wallFace(s.room, x, y) ? "face" : "top", (x * 5 + y * 3) % 7 < 4 ? 0 : ((x * 5 + y * 3) % 7) - 3), px, py);
         if (ch === "T") ctx.drawImage(bake(TORCH_FRAMES[torch], TORCH_PALETTE, "torch" + torch), px, py);
       } else if (ch === "S") {
         ctx.drawImage(bake(STAIRS, STAIRS_PALETTE, "stairs"), px, py);
         if (!s.stairsOpen) ctx.drawImage(bake(GATE, GATE_PALETTE, "gate"), px, py);
       } else {
-        ctx.drawImage(bakeFloor((x * 7 + y * 13) % 4), px, py);
+        ctx.drawImage(bakeFloor((x * 7 + y * 13) % 8), px, py);
       }
     }
   }

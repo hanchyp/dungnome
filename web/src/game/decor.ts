@@ -284,3 +284,115 @@ export function bakePool(frame: number): HTMLCanvasElement {
   cache.set(key, c);
   return c;
 }
+
+// ---------------------------------------------------------------- tambahan
+
+const E = "................";
+
+export const BAT_FRAMES: [Sprite, Sprite] = [
+  [E, E, E, E, "kk............kk", ".kkk..kkkk..kkk.", "..kkkkekkekkkk..", "...kkkkkkkkkk...", ".....k....k.....", E, E, E, E, E, E, E],
+  [E, E, E, E, E, "......kkkk......", "....kkekkekk....", "..kkkkkkkkkkkk..", ".kkk...kk...kkk.", "kk....k..k....kk", E, E, E, E, E, E],
+];
+export const BAT_PALETTE: Palette = { k: "#4b3a63", e: "#ef7d57" };
+
+export const SPIDER: Sprite = [
+  E, E, E, E, E,
+  "..k..........k..",
+  "...k..kkkk..k...",
+  "k...kkkkkkkk...k",
+  ".kkkkkekkekkkkk.",
+  "....kkkkkkkk....",
+  "..kk..kkkk..kk..",
+  ".k....k..k....k.",
+  E, E, E, E,
+];
+export const SPIDER_PALETTE: Palette = { k: "#454b6b", e: "#b13e53" };
+
+export const CRYSTALS: Sprite = [
+  E, E, E, E,
+  "......l.........",
+  ".....lpl........",
+  ".....lpp...l....",
+  "..l..lppd.lpl...",
+  ".lpl.lppd.lppd..",
+  ".lppdlppdlpppd..",
+  ".lppdlppdlpppd..",
+  "..ddddddddddd...",
+  E, E, E, E,
+];
+export const CRYSTAL_PALETTE: Palette = { l: "#f0c8ff", p: "#b36ae0", d: "#5d275d" };
+
+const CANDLE_BASE = [
+  ".mmm..mmm..mmm..",
+  "..m....m....m...",
+  "..mmmmmmmmmmm...",
+  ".......m........",
+  ".......m........",
+  ".......m........",
+  ".......m........",
+  ".......m........",
+  "......mmm.......",
+  ".....mmmmm......",
+  "....mmmmmmm.....",
+  E,
+];
+export const CANDELABRA_FRAMES: [Sprite, Sprite] = [
+  ["..y....y....y...", "..o....o....o...", "..w....w....w...", "..w....w....w...", ...CANDLE_BASE],
+  ["..o....y....o...", "..y....o....y...", "..w....w....w...", "..w....w....w...", ...CANDLE_BASE],
+];
+export const CANDELABRA_PALETTE: Palette = { y: "#fff6a0", o: "#ef7d57", w: "#f4f4f4", m: "#c09040" };
+
+export const CHAIN: Sprite = [
+  ".......k........",
+  "......k.k.......",
+  ".......k........",
+  "......k.k.......",
+  ".......k........",
+  "......k.k.......",
+  ".......k........",
+  "......kkk.......",
+  ".....k...k......",
+  ".....k...k......",
+  "......kkk.......",
+  E, E, E, E, E,
+];
+export const CHAIN_PALETTE: Palette = { k: "#94b0c2" };
+
+export const SHIELD: Sprite = [
+  E,
+  "...kkkkkkkkkk...",
+  "...kbbbyybbbk...",
+  "...kbbbyybbbk...",
+  "...kyyyyyyyyk...",
+  "...kbbbyybbbk...",
+  "...kbbbyybbbk...",
+  "....kbbyybbk....",
+  ".....kbyybk.....",
+  "......kyyk......",
+  ".......kk.......",
+  E, E, E, E, E,
+];
+export const SHIELD_PALETTE: Palette = { k: "#1a1c2c", b: "#257179", y: "#ffcd75" };
+
+export const RUBBLE: Sprite = [
+  E, E, E, E, E, E, E, E, E, E, E,
+  "..........ll....",
+  "...ll....lssd...",
+  "..lssd...sdd.l..",
+  ".lsssdd.....lsd.",
+  "..ddd...........",
+];
+export const RUBBLE_PALETTE: Palette = { l: "#94b0c2", s: "#566c86", d: "#333c57" };
+
+export const VINES: Sprite = [
+  "..g....g.....g..",
+  "..g...gg.....g..",
+  "..gg...g....gg..",
+  "...g...gl....g..",
+  "...g....g....l..",
+  "..lg....g.......",
+  "...g....l.......",
+  "...l............",
+  E, E, E, E, E, E, E, E,
+];
+export const VINES_PALETTE: Palette = { g: "#38b764", l: "#a7f070" };

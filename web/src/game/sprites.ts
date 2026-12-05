@@ -318,17 +318,40 @@ export function bakeFloor(variant: number): HTMLCanvasElement {
   ctx.fillRect(TILE - 1, 0, 1, TILE);
   let seed = variant * 9301 + 49297;
   const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < 5; i++) {
+  // ubin pecah jadi 4 lempeng kecil dengan sorot di tepi atas-kiri
+  ctx.fillStyle = "#30365180";
+  ctx.fillRect(0, 0, TILE - 1, 1);
+  ctx.fillRect(0, 0, 1, TILE - 1);
+  ctx.fillStyle = "#232740";
+  if (variant % 2) ctx.fillRect(0, 7, TILE, 1);
+  for (let i = 0; i < 6; i++) {
     ctx.fillStyle = rand() > 0.5 ? "#333c57" : "#20243a";
     ctx.fillRect(Math.floor(rand() * 15), Math.floor(rand() * 15), 1 + Math.floor(rand() * 2), 1);
+  }
+  if (variant === 4 || variant === 6) {
+    // retakan
+    ctx.fillStyle = "#171a2b";
+    const pts = [[3, 4], [4, 5], [5, 5], [6, 6], [6, 7], [7, 8], [9, 8], [10, 9]];
+    for (const [x, y] of pts) ctx.fillRect(x + (variant === 6 ? 3 : 0), y, 1, 1);
+  }
+  if (variant === 5 || variant === 7) {
+    // lumut
+    ctx.fillStyle = "#257179";
+    ctx.fillRect(2, 12, 3, 1);
+    ctx.fillRect(3, 11, 1, 1);
+    ctx.fillRect(10, 3, 2, 1);
+    ctx.fillStyle = "#38b764";
+    ctx.fillRect(3, 12, 1, 1);
+    ctx.fillRect(12, 13, 2, 1);
+    ctx.fillRect(13, 12, 1, 1);
   }
   cache.set(key, c);
   return c;
 }
 
 /** Tile dinding: "face" = bata (dinding yang menghadap kamera), "top" = puncak dinding. */
-export function bakeWall(kind: "face" | "top"): HTMLCanvasElement {
-  const key = "wall-" + kind;
+export function bakeWall(kind: "face" | "top", variant = 0): HTMLCanvasElement {
+  const key = `wall-${kind}${variant}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement("canvas");
@@ -339,17 +362,38 @@ export function bakeWall(kind: "face" | "top"): HTMLCanvasElement {
     ctx.fillRect(0, 0, TILE, TILE);
     ctx.fillStyle = "#1f2133";
     ctx.fillRect(1, 1, TILE - 2, TILE - 2);
+    ctx.fillStyle = "#262a40";
+    ctx.fillRect(2, 2, 3, 1);
+    ctx.fillRect(9, 10, 4, 1);
   } else {
     ctx.fillStyle = "#333c57"; // nat
     ctx.fillRect(0, 0, TILE, TILE);
-    ctx.fillStyle = "#566c86"; // bata
+    let n = 0;
     for (let row = 0; row < 4; row++) {
       const off = row % 2 ? 4 : 0;
       for (let x = -off; x < TILE; x += 8) {
         const x0 = Math.max(0, x);
         const x1 = Math.min(TILE, x + 7); // bata 7px + nat 1px
+        // varian 3: sebagian bata lebih gelap (dinding tua)
+        ctx.fillStyle = variant === 3 && (n++ * 5) % 3 === 0 ? "#4a5a74" : "#566c86";
         ctx.fillRect(x0, row * 4, x1 - x0, 3);
+        ctx.fillStyle = "#6f86a0"; // sorot tepi atas bata
+        ctx.fillRect(x0, row * 4, Math.max(0, x1 - x0 - 1), 1);
       }
+    }
+    if (variant === 1) {
+      // lumut merambat dari bawah
+      ctx.fillStyle = "#257179";
+      ctx.fillRect(1, 10, 4, 2);
+      ctx.fillRect(9, 11, 5, 1);
+      ctx.fillStyle = "#38b764";
+      ctx.fillRect(2, 9, 2, 1);
+      ctx.fillRect(10, 10, 2, 1);
+      ctx.fillRect(3, 11, 1, 1);
+    } else if (variant === 2) {
+      // retakan
+      ctx.fillStyle = "#1a1c2c";
+      for (const [x, y] of [[9, 1], [9, 2], [8, 3], [8, 4], [9, 5], [10, 6], [10, 7], [9, 8]]) ctx.fillRect(x, y, 1, 1);
     }
     ctx.fillStyle = "#1a1c2c"; // bayangan bawah
     ctx.fillRect(0, TILE - 2, TILE, 2);
