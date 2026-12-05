@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dungnome spike F-1 / F-2</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, Consolas, monospace; background:#1a1c2c; color:#f4f4f4; max-width:900px; margin:24px auto; padding:0 16px; }
+  h1 { color:#ffcd75; font-size:18px; } h2 { color:#41a6f6; font-size:15px; margin-top:28px; }
+  input { width:100%; box-sizing:border-box; background:#333c57; color:#f4f4f4; border:1px solid #566c86; padding:6px; font:inherit; }
+  label { display:block; margin-top:8px; color:#94b0c2; }
+  button { margin:10px 8px 0 0; padding:6px 12px; background:#38b764; color:#1a1c2c; border:0; font:inherit; font-weight:bold; cursor:pointer; }
+  pre { background:#0f0f1a; border:1px solid #333c57; padding:10px; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; }
+  .ok { color:#38b764; } .bad { color:#ef7d57; }
+</style>
+</head>
+<body>
+<h1>Dungnome: spike F-1 (read onyx from browser) &amp; F-2 (Adena MsgCall)</h1>
+<p>Throwaway test page. No backend: the browser talks to the onyx RPC and to the Adena extension directly.</p>
+
+<label>RPC URL <input id="rpc" value="https://rpc.onyx.testnets.gno.land:443"></label>
+<label>Chain ID <input id="chain" value="onyx-1"></label>
+<label>Dungnome realm <input id="realm" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"></label>
+
+<h2>F-1: read the realm (vm/qrender + vm/qeval)</h2>
+<label>Address to look up (Level / XP) <input id="addr" value="g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"></label>
+<button id="read">Read from chain</button>
+<pre id="out1">(not run yet)</pre>
+
+<h2>F-2: Adena connect + MsgCall</h2>
+<label>Realm to call <input id="player" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"></label>
+<label>Function <input id="func" value="SetPaused"></label>
+<label>Args (comma separated, all sent as strings) <input id="args" value="false"></label>
+<button id="connect">Connect Adena</button>
+<button id="submit">Send MsgCall via Adena</button>
+<pre id="out2">(not run yet)</pre>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (el, msg, cls) => { const s = document.createElement('div'); if (cls) s.className = cls; s.textContent = msg; $(el).appendChild(s); };
+
+// UTF-8 safe base64 helpers (realm output may contain non-ASCII).
+const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+
+// One ABCI query over JSON-RPC. path = "vm/qrender" | "vm/qeval"; data = raw query string.
+async function abci(path, data) {
+  const res = await fetch($('rpc').value, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path, data: b64enc(data) } }),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(JSON.stringify(json.error));
+  const base = json.result.response.ResponseBase;
+  if (base.Error) throw new Error(base.Log || JSON.stringify(base.Error));
+  return b64dec(base.Data || '');
+}
+
+$('read').onclick = async () => {
+  $('out1').textContent = '';
+  const realm = $('realm').value, addr = $('addr').value;
+  const t0 = performance.now();
+  try {
+    // qrender data format: "<pkgpath>:<render path>"
+    const page = await abci('vm/qrender', realm + ':');
+    log('out1', `qrender OK (${page.length} chars). First lines:`, 'ok');
+    log('out1', page.split('\n').slice(0, 8).join('\n'));
+    // qeval data format: "<pkgpath>.<expression>"
+    for (const expr of ['TotalClears()', 'HeroCount()', `Level(address("${addr}"))`, `XP(address("${addr}"))`, `Cleared(address("${addr}"), "f1")`]) {
+      log('out1', `qeval ${expr} = ${await abci('vm/qeval', realm + '.' + expr)}`, 'ok');
+    }
+    log('out1', `done in ${Math.round(performance.now() - t0)} ms, origin = ${location.origin}`);
+  } catch (e) { log('out1', 'FAILED: ' + e.message, 'bad'); }
+};
+
+$('connect').onclick = async () => {
+  $('out2').textContent = '';
+  if (!window.adena) { log('out2', 'window.adena not found: install/enable the Adena extension and reload.', 'bad'); return; }
+  try {
+    log('out2', 'AddEstablish: ' + JSON.stringify(await window.adena.AddEstablish('Dungnome spike')));
+    const acc = await window.adena.GetAccount();
+    log('out2', 'GetAccount: ' + JSON.stringify(acc));
+    if (acc?.data?.chainId !== $('chain').value) {
+      log('out2', 'SwitchNetwork: ' + JSON.stringify(await window.adena.SwitchNetwork($('chain').value)));
+    }
+    log('out2', 'connected as ' + (acc?.data?.address || '?'), 'ok');
+  } catch (e) { log('out2', 'FAILED: ' + (e.message || JSON.stringify(e)), 'bad'); }
+};
+
+$('submit').onclick = async () => {
+  if (!window.adena) { log('out2', 'window.adena not found', 'bad'); return; }
+  try {
+    const acc = await window.adena.GetAccount();
+    const caller = acc?.data?.address;
+    const res = await window.adena.DoContract({
+      messages: [{
+        type: '/vm.m_call',
+        value: { caller, send: '', pkg_path: $('player').value, func: $('func').value,
+                 args: $('args').value === '' ? [] : $('args').value.split(',').map(a => a.trim()) },
+      }],
+      gasFee: 1000000,     // 1 GNOT in ugnot
+      gasWanted: 10000000, // Submit measured ~0.5M gas in the spike; generous headroom
+    });
+    log('out2', 'DoContract: ' + JSON.stringify(res), res?.status === 'success' ? 'ok' : 'bad');
+  } catch (e) { log('out2', 'FAILED: ' + (e.message || JSON.stringify(e)), 'bad'); }
+};
+</script>
+</body>
+</html>
