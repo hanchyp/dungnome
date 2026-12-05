@@ -4,8 +4,9 @@
 // iris): pelajaran di kiri, editor kode di kanan, dan satu tombol
 // "Deploy & Submit" yang menjalankan seluruh alur on-chain.
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { CodeEditor } from "@/components/game/CodeEditor";
+import { LessonPane } from "@/components/game/LessonPane";
 import { Frame } from "@/components/ui/Frame";
 import { useWallet } from "@/components/WalletProvider";
 import { config } from "@/lib/config";
@@ -27,16 +28,6 @@ const STEPS: { id: QuestStep; label: string; sub: string }[] = [
   { id: "submit", label: "Offer at the altar", sub: "sign #2 in Adena" },
   { id: "done", label: "Floor cleared", sub: "XP + badge" },
 ];
-
-/** Markdown mini: `kode`, **tebal**, *miring*. */
-function md(text: string): ReactNode[] {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) => {
-    if (part.startsWith("`")) return <code key={i} className="bg-night px-1 text-moss">{part.slice(1, -1)}</code>;
-    if (part.startsWith("**")) return <strong key={i} className="text-bone">{part.slice(2, -2)}</strong>;
-    if (part.startsWith("*") && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
-    return part;
-  });
-}
 
 const draftKey = (addr: string | null, floor: string) => `dungnome:draft:${addr ?? "anon"}:${floor}`;
 
@@ -112,27 +103,8 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
       <div className="flex min-h-0 flex-1 p-3 sm:p-6">
         <Frame className="flex min-h-0 w-full flex-col px-4 pb-4 pt-5 sm:px-6">
           <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:overflow-hidden">
-            {/* Pelajaran */}
-            <section className="flex min-h-0 flex-col gap-4 md:overflow-y-auto md:pr-2">
-              <p className="font-pixel inline-block self-start bg-sky/20 px-2 py-1 text-[9px] text-sky shadow-[inset_0_0_0_2px_#41a6f6]">
-                LESSON · {floor.Concept}
-              </p>
-              <p className="border-l-4 border-gold/60 pl-3 text-xs italic leading-relaxed text-ash">{floor.Lore}</p>
-              <p className="text-sm leading-relaxed text-bone/90">{md(floor.Lesson)}</p>
-              <div>
-                <p className="font-pixel mb-2 text-[9px] text-gold">YOUR REALM MUST PROVIDE</p>
-                <pre className="overflow-x-auto bg-night p-3 font-mono text-xs text-moss shadow-[inset_0_0_0_2px_#333c57]">{floor.Iface}</pre>
-              </div>
-              <details className="group text-xs text-ash">
-                <summary className="font-pixel cursor-pointer text-[9px] text-torch">💡 HINT (open if stuck)</summary>
-                <p className="mt-2 leading-relaxed">{floor.Hint}</p>
-              </details>
-              <ol className="mt-auto flex flex-col gap-1 text-[11px] text-slate">
-                <li>1. Fill in the TODO in the code →</li>
-                <li>2. Press Deploy &amp; Submit and approve twice in Adena</li>
-                <li>3. The altar tests your realm on {config.chainId}</li>
-              </ol>
-            </section>
+            {/* Pelajaran: bab mini dalam tab */}
+            <LessonPane floor={floor} />
 
             {/* Kode + deploy */}
             <section className="flex min-h-[26rem] flex-col gap-3 md:min-h-0">

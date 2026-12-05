@@ -236,3 +236,8 @@ body {
   .confetti, .pop-in, .badge-bounce, .level-up { animation: none; }
   .confetti { display: none; }
 }
+
+/* Tab bab mini di tampilan quest */
+.lesson-tab { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
+.lesson-tab:hover { color: #f4f4f4; }
+.lesson-tab.is-on { color: #1a1c2c; background: #ffcd75; box-shadow: inset 0 -3px 0 #ef7d57; }

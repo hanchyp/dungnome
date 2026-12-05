@@ -503,7 +503,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, D-pad HP (kamera tidak perlu: satu ruangan muat satu layar, skala integer)
 - [x] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
 - [x] 6.6 Gameplay disederhanakan (keputusan 5 Des): jalan ke altar → pop-up quest terbuka otomatis berisi pelajaran + editor kode + satu tombol **Deploy & Submit** (MsgAddPackage via Adena → tunggu paket `live` → MsgCall `Submit`; path baru `fNvK` tiap percobaan; draft disimpan di localStorage; pesan error ramah). NPC, kuis, dan rak buku jadi hiasan saja; gamifikasi hanya untuk tampilan. ✅ Diuji end-to-end dengan Adena pengguna (F1 lulus, 5 Des). Revisi: quest dibuka dengan **E** (bukan otomatis) lewat transisi iris ke tampilan quest layar penuh
-- [ ] 6.7 Materi bab mini F1–F4 (MDX): pelajaran 4–6 halaman, Go vs Gno, jebakan umum, 3 soal kuis, link pendalaman
+- [x] 6.7 Materi bab mini F1–F4 (5 Des): tab Learn · Go vs Gno · Pitfalls · Task · More di panel kiri tampilan quest, isi di `web/src/content/chapters.ts` (TS, bukan MDX), diselaraskan dengan referensi Gno. Kuis dihapus sesuai keputusan gameplay sederhana (6.6)
 - [ ] 6.8 Ruangan F1–F4 + animasi lulus / level up / badge. Sebagian ✅ (5 Des): pop-up "Floor cleared" (badge, +XP, level up, konfeti) → gnome berjalan sendiri ke tangga (BFS) → transisi iris ke lantai berikutnya. Sisa: tata letak ruangan berbeda per lantai
 - [ ] 6.9 Kartu Hero + Hall of Fame (halaman biasa, bisa dibagikan)
 - [ ] 6.10 Deploy Vercel + tautan di README
