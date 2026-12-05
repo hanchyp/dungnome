@@ -257,3 +257,226 @@ body {
     animation: none;
   }
 }
+
+/* ===== Layar judul: gerbang batu (TitleGate) ===== */
+.title-gate {
+  background: radial-gradient(ellipse at 50% 45%, rgba(26, 28, 44, 0) 30%, rgba(13, 14, 23, 0.85) 100%);
+}
+.gate-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  /* bata pixel: tile 32×16 dengan baris berselang, digambar 2× tanpa smoothing */
+  background-color: #262b44;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'%3E%3Crect width='32' height='16' fill='%231a1c2c'/%3E%3Crect x='1' y='1' width='14' height='6' fill='%23333c57'/%3E%3Crect x='17' y='1' width='14' height='6' fill='%232e3550'/%3E%3Crect x='-7' y='9' width='14' height='6' fill='%232e3550'/%3E%3Crect x='9' y='9' width='14' height='6' fill='%23333c57'/%3E%3Crect x='25' y='9' width='14' height='6' fill='%2329304a'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%23414b6b'/%3E%3Crect x='9' y='9' width='14' height='1' fill='%23414b6b'/%3E%3C/svg%3E");
+  background-size: 64px 32px;
+  image-rendering: pixelated;
+  transition: transform 0.9s steps(9);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.65);
+}
+.gate-left {
+  left: 0;
+  border-right: 6px solid #0d0e17;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.65), inset -6px 0 0 #566c86;
+}
+.gate-right {
+  right: 0;
+  border-left: 6px solid #0d0e17;
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.65), inset 6px 0 0 #566c86;
+}
+/* pita besi berpaku */
+.gate-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background:
+    radial-gradient(circle at 50% 50%, #94b0c2 0 2px, #333c57 2px 3px, transparent 3px) 0 0 / 40px 18px,
+    linear-gradient(#566c86 0 3px, #333c57 3px 15px, #1a1c2c 15px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+/* segel rune di sambungan gerbang */
+.gate-seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: clamp(72px, 9vw, 120px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #73eff7 0 8%, transparent 9%),
+    repeating-conic-gradient(from 0deg, #41a6f6 0 6deg, transparent 6deg 30deg),
+    radial-gradient(circle, transparent 54%, #41a6f6 55% 60%, transparent 61% 70%, #73eff7 71% 74%, transparent 75%);
+  filter: drop-shadow(0 0 10px rgba(115, 239, 247, 0.55));
+  animation: seal-pulse 2.4s steps(6) infinite, seal-spin 24s steps(48) infinite;
+}
+@keyframes seal-pulse {
+  50% {
+    filter: drop-shadow(0 0 22px rgba(115, 239, 247, 0.9));
+  }
+}
+@keyframes seal-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.gate-title,
+.gate-prompt,
+.gate-foot {
+  transition: opacity 0.4s steps(4), transform 0.5s steps(5);
+}
+
+/* membuka: segel menyala putih lalu pecah, gerbang bergeser, judul naik */
+.is-opening .gate-seal {
+  animation: seal-burst 0.45s steps(5) forwards;
+}
+@keyframes seal-burst {
+  40% {
+    filter: drop-shadow(0 0 40px #fff) brightness(3);
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+}
+.is-opening .gate-left {
+  transform: translateX(-101%);
+  transition-delay: 0.3s;
+}
+.is-opening .gate-right {
+  transform: translateX(101%);
+  transition-delay: 0.3s;
+}
+.is-opening .gate-title {
+  opacity: 0;
+  transform: translateY(-40px);
+}
+.is-opening .gate-prompt,
+.is-opening .gate-foot {
+  opacity: 0;
+}
+.is-opening {
+  background: transparent;
+  transition: background 0.8s steps(4) 0.3s;
+  animation: gate-shake 0.3s steps(3) 0.3s;
+}
+@keyframes gate-shake {
+  33% {
+    translate: 3px 0;
+  }
+  66% {
+    translate: -3px 2px;
+  }
+}
+
+/* judul: huruf jatuh berurutan, lalu bergelombang pelan */
+.drop-letter {
+  display: inline-block;
+  animation: letter-drop 0.7s steps(7) both;
+  animation-delay: calc(var(--i) * 80ms + 0.25s);
+}
+.wave-letter {
+  display: inline-block;
+  animation: letter-wave 2.8s steps(4) infinite;
+  animation-delay: calc(var(--i) * 140ms + 1.6s);
+}
+@keyframes letter-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-140%);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(10%);
+  }
+  80% {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes letter-wave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6%);
+  }
+}
+
+/* menu muncul bertahap setelah gerbang terbuka */
+.menu-in {
+  animation: menu-in 0.45s steps(5) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 0.1s);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-letter,
+  .wave-letter,
+  .gate-seal,
+  .menu-in {
+    animation: none;
+  }
+  .gate-door {
+    transition: none;
+  }
+}
+
+/* cahaya obor yang berkedip di dinding gerbang */
+.torch-glow {
+  position: relative;
+  isolation: isolate; /* display diatur kelas Tailwind (hidden sm:inline-block) */
+}
+.torch-glow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 26vmin;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 125, 87, 0.42) 0 18%, rgba(239, 125, 87, 0.18) 18% 40%, rgba(255, 205, 117, 0.06) 40% 62%, transparent 62%);
+  animation: torch-flicker 0.5s steps(2) infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes torch-flicker {
+  50% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+/* lingkaran batu di sekeliling segel */
+.gate-seal-ring {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: clamp(110px, 14vw, 180px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 58%, #1a1c2c 58% 61%, #566c86 61% 66%, #333c57 66% 74%, #1a1c2c 74% 77%, transparent 77%);
+  pointer-events: none;
+  transition: opacity 0.3s steps(3);
+}
+.is-opening .gate-seal-ring {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .torch-glow::before {
+    animation: none;
+  }
+}

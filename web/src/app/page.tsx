@@ -6,8 +6,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { MenuScene, type ScreenRect } from "@/components/menu/MenuScene";
+import { TitleGate } from "@/components/menu/TitleGate";
 import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
@@ -21,6 +22,11 @@ type Popup = "how" | "hall" | "wallet" | null;
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
+// Gerbang judul tampil sekali per sesi browser; kembali dari /play langsung ke menu.
+const GATE_KEY = "dungnome:gate";
+const subscribeNoop = () => () => {};
+const gateSeen = () => sessionStorage.getItem(GATE_KEY) === "open";
+
 export default function Landing() {
   const router = useRouter();
   const wallet = useWallet();
@@ -30,6 +36,13 @@ export default function Landing() {
   const [sel, setSel] = useState(0);
   const [popup, setPopup] = useState<Popup>(null);
   const [voidRect, setVoidRect] = useState<ScreenRect | null>(null);
+  const seen = useSyncExternalStore(subscribeNoop, gateSeen, () => false);
+  const [opened, setOpened] = useState(false);
+  const gate = !seen && !opened;
+  const openGate = useCallback(() => {
+    sessionStorage.setItem(GATE_KEY, "open");
+    setOpened(true);
+  }, []);
 
   useEffect(() => {
     // data on-chain hanya pemanis; menu tetap jalan kalau RPC gagal
@@ -65,6 +78,7 @@ export default function Landing() {
   // Navigasi ala game: ↑/↓ pilih, Enter jalankan, Esc tutup pop-up.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (gate) return;
       if (popup) {
         if (e.key === "Escape" || (e.key === "Enter" && popup !== "wallet")) {
           e.preventDefault();
@@ -127,7 +141,13 @@ export default function Landing() {
             <span className="twinkle absolute -left-6 -top-3 text-gold">✦</span>
             <span className="twinkle absolute -right-5 top-1 text-sky [animation-delay:.6s]">✦</span>
             <span className="twinkle absolute -bottom-2 left-1/3 text-[10px] text-bone [animation-delay:1.1s]">✦</span>
-            <h1 className="logo font-pixel text-[clamp(2rem,5.2vw,5rem)] leading-none">DUNGNOME</h1>
+            <h1 className="logo font-pixel text-[clamp(2rem,5.2vw,5rem)] leading-none" aria-label="DUNGNOME">
+              {[..."DUNGNOME"].map((ch, i) => (
+                <span key={i} className={opened ? "drop-letter" : undefined} style={{ "--i": i } as React.CSSProperties} aria-hidden>
+                  <span className="wave-letter">{ch}</span>
+                </span>
+              ))}
+            </h1>
           </div>
           <div className="mt-[clamp(0.6rem,1.4vw,1.1rem)] flex items-center gap-3">
             <SpriteIcon sprite={TORCH_FRAMES[0]} palette={TORCH_PALETTE} scale={1.5} />
@@ -140,7 +160,7 @@ export default function Landing() {
           <Frame className="mt-[clamp(1rem,2vw,1.6rem)] px-2 py-2">
             <ul className="flex flex-col">
               {items.map((it, i) => (
-                <li key={it.label}>
+                <li key={it.label} className={opened ? "menu-in" : undefined} style={{ "--i": i + 4 } as React.CSSProperties}>
                   <button
                     onClick={it.run}
                     onMouseEnter={() => setSel(i)}
@@ -168,6 +188,8 @@ export default function Landing() {
           source ↗
         </a>
       </div>
+
+      {gate && <TitleGate stats={stats} onOpen={openGate} />}
 
       {popup && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-night/70 p-4" onClick={() => setPopup(null)}>
