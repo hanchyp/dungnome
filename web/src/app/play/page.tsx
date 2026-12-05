@@ -1,6 +1,6 @@
 "use client";
 
-// Layar game: satu ruangan per lantai. Data lantai & progres pemain dibaca
+// Layar game (/play): satu ruangan per lantai. Data lantai & progres pemain dibaca
 // dari realm; quiz dan submit di altar menyusul (task 6.6).
 
 import Link from "next/link";

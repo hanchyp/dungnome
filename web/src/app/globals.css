@@ -37,3 +37,25 @@ body {
     0 0 0 4px var(--color-slate),
     6px 6px 0 4px #0d0e17;
 }
+
+/* Logo main menu: huruf batu dengan sisi tebal dan garis gelap */
+.logo {
+  color: #c2d3e0;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0.06em 0 #94b0c2,
+    0 0.12em 0 #566c86,
+    0 0.16em 0 #333c57,
+    0.05em 0 0 #1a1c2c,
+    -0.05em 0 0 #1a1c2c,
+    0 -0.05em 0 #1a1c2c,
+    0 0.21em 0 #1a1c2c;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.blink { animation: blink 0.9s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .blink { animation: none; }
+}

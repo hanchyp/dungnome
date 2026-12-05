@@ -508,6 +508,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 6.9 Kartu Hero + Hall of Fame (halaman biasa, bisa dibagikan)
 - [ ] 6.10 Deploy Vercel + tautan di README
 - [ ] 6.11 (bertahap) Lantai F5 The Warden's Gate (realm + materi), lalu F6 The Toll Bridge (setelah spike banker)
+- [x] 6.12 Main menu / landing di `/` (scene dungeon hidup, logo, menu keyboard, "How to play"); game pindah ke `/play`
 
 ---
 
