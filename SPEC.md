@@ -229,6 +229,45 @@ Routing dengan `switch` sederhana di `Render` (bukan `mux`: hanya 5 rute, dan ti
 
 ---
 
+## 5B. Versi game (keputusan 5 Des)
+
+> Menggantikan "tiga layar MVP" di §5. Aturan keras §5 tetap berlaku: web tanpa database/server/logika game sendiri; realm satu-satunya sumber kebenaran untuk progres; gnoweb tetap berfungsi penuh.
+
+**Konsep:** setiap lantai adalah satu ruangan pixel art top-down (±16×12 tile). Pemain menggerakkan gnome-nya (WASD/panah, D-pad virtual di HP), lalu berinteraksi (`E`) dengan objek ruangan. Ada tombol "Skip to quest" untuk yang ingin langsung ke materi.
+
+| Objek | Fungsi |
+|---|---|
+| Gnome penjaga (NPC) | Dialog RPG (teks mengetik): lore + quest; menyampaikan hasil Submit (gagal → pesan error chain dibuat ramah) |
+| Prasasti | Pelajaran bab mini (4–6 halaman) |
+| NPC kuis | 3 soal pilihan ganda + penjelasan; lulus kuis membuka altar (off-chain, tanpa XP) |
+| Altar | Deteksi realm pemain (`vm/qpaths` di `gno.land/r/<alamat>/`), perintah deploy berisi alamat pemain, tombol Submit via Adena |
+| Tangga | Terkunci sampai lantai lulus (status dari chain) |
+| Rak buku (opsional) | Link pendalaman ke docs.gno.land dan realm contoh |
+
+**Bab mini per lantai (±10–15 menit):** cerita → pelajaran (konsep, contoh kode beranotasi, *Go vs Gno*, jebakan umum) → uji pemahaman (3 soal) → quest (deploy + Submit, diuji chain) → pendalaman (opsional).
+
+**Kurikulum (bertahap, bisa diperluas setelah hackathon):**
+
+| # | Lantai | Konsep | Status |
+|---|---|---|---|
+| F1 | The Greeting Hall | Package, realm, namespace, deploy, crossing function | realm ✅ |
+| F2 | The Render Shrine | `Render`, Markdown gnoweb, routing path | realm ✅ |
+| F3 | The AVL Vault | State persisten, `avl.Tree`, pointer, paginasi | realm ✅ |
+| F4 | The Herald's Bridge | Import realm, fungsi publik, composability | realm ✅ |
+| F5 | The Warden's Gate | Interrealm & keamanan: `cur.Previous()`, cek pemanggil, jangan percaya argumen alamat | baru **[V]** desain checker |
+| F6 | The Toll Bridge | `banker`, `OriginSend`, `IsUserCall` | baru **[V]** spike banker |
+| Boss | The Lich's Ledger | Gabungan; vault mini yang tahan serangan | stretch |
+
+**Pembagian konten:**
+- *On-chain (realm):* daftar lantai, interface, kerangka kode, checker, XP/level/badge, ringkasan untuk gnoweb. Web membaca lewat read API JSON (`FloorsJSON()`, `HeroJSON(addr)`, `HallJSON()`) **[V]**; menambah API ini = redeploy ke path baru (data uji 5 Des hilang, tidak masalah).
+- *Web (MDX di repo):* halaman pelajaran, kuis, dialog NPC. Murah direvisi; menambah materi tidak perlu menyentuh chain.
+
+**Extensibility:** materi baru = file MDX baru; lantai baru = ruangan baru + checker di versi realm berikutnya (pola "floor pack", §15).
+
+**Teknis:** Canvas 2D buatan sendiri (gerak per tile, tabrakan sederhana, animasi 2–4 frame; ±300–500 baris) + overlay React/Tailwind untuk dialog/pop-up/HUD. Tanpa Phaser. Aset buatan sendiri (sprite string seperti di realm) atau CC0; tidak meniru game terkenal. Stretch: editor + "Deploy with Adena" (`MsgAddPackage`) di altar **[V]** Adena mendukung `MsgAddPackage`.
+
+**Gnrow:** ditunda/dibatalkan (5 Des) agar fokus penuh ke satu submisi.
+
 ## 6. Struktur repo
 
 ```
@@ -445,13 +484,18 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 5.5 README + video + deskripsi DoraHacks
 - [ ] 5.6 (stretch) editor + deploy dari browser via Adena
 
-**6. Web (Next.js)**
+**6. Web game (Next.js), lihat §5B**
 - [x] 6.1 Spike F-1 (baca onyx dari browser) & F-2 (Adena `MsgCall`), keduanya ✅ 5 Des (§10.1)
-- [ ] 6.2 Setup Next.js + TS + Tailwind + font pixel + env config
-- [ ] 6.3 Layar Peta Dungeon + Connect Adena
-- [ ] 6.4 Layar Lantai + Submit via Adena
-- [ ] 6.5 Layar Kartu Hero
-- [ ] 6.6 Deploy Vercel + tautan di README
+- [ ] 6.2 Read API JSON di realm + redeploy (path baru) + tes
+- [ ] 6.3 Setup Next.js + TS + Tailwind + font pixel + env config; port `abci()` & Adena dari `spike/web`
+- [ ] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, kamera, D-pad HP
+- [ ] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
+- [ ] 6.6 UI overlay: dialog NPC, pelajaran (halaman), kuis, altar Submit + deteksi realm pemain (`vm/qpaths`) + pesan error ramah
+- [ ] 6.7 Materi bab mini F1–F4 (MDX): pelajaran 4–6 halaman, Go vs Gno, jebakan umum, 3 soal kuis, link pendalaman
+- [ ] 6.8 Ruangan F1–F4 + animasi lulus / level up / badge
+- [ ] 6.9 Kartu Hero + Hall of Fame (halaman biasa, bisa dibagikan)
+- [ ] 6.10 Deploy Vercel + tautan di README
+- [ ] 6.11 (bertahap) Lantai F5 The Warden's Gate (realm + materi), lalu F6 The Toll Bridge (setelah spike banker)
 
 ---
 
@@ -467,17 +511,18 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 | 2 Des | Render gnoweb: gerbang, lantai, hero, hall, help | Semua rute tampil di gnodev |
 | 3 Des | Sprite final + `guildgate` + solusi referensi | Tampilan pixel lengkap |
 | 4 Des | **Deploy ke onyx-1** + audit (skill gno-audit) + spike frontend F-1/F-2 | Link deploy ada (syarat wajib aman) |
-| 5 Des | Web: setup Next.js + Tailwind + baca chain + layar Peta Dungeon | Peta tampil dengan data onyx |
-| 6 Des | Web: layar Lantai + Submit via Adena | Submit sukses dari browser |
-| 7 Des | Web: Kartu Hero + polish + deploy Vercel | URL publik jalan |
-| 8 Des | Uji dengan 3–5 orang nyata di Discord, perbaiki | Feedback masuk, bug kritis nol |
-| 9–13 Des | *(kerjakan Gnrow)*; Dungnome hanya bug fix | – |
-| 14 Des | README, docs lantai, rekam video | Video draft |
+| 5 Des | ✅ Deploy onyx-1 + spike F-1/F-2 + commit per fitur ke GitHub | Selesai |
+| 6 Des | Read API JSON di realm (`FloorsJSON`, `HeroJSON`, `HallJSON`) + redeploy; setup Next.js | JSON terbaca dari browser |
+| 7–8 Des | Engine game (tilemap, gerak gnome, interaksi) + ruangan F1 lengkap: dialog, pelajaran, kuis, altar Submit | F1 bisa dimainkan end-to-end di onyx |
+| 9–10 Des | Ruangan F2–F4 + materi bab mini + animasi lulus/level up + HUD; mulai checker F5 | F1–F4 bisa dimainkan |
+| 11 Des | Kartu Hero, Hall, versi HP, deploy Vercel; F5 (kalau sempat) | URL publik jalan |
+| 12–13 Des | Uji dengan 3–5 orang nyata, perbaikan; F6 hanya kalau spike banker lolos | Bug kritis nol |
+| 14 Des | README, docs, rekam video | Video draft |
 | 15 Des | Edit video, deskripsi DoraHacks | Semua aset submisi siap |
 | 16 Des | **Submit** | Terkirim |
 | 17 Des | Buffer | – |
 
-Prioritas jika waktu habis: Submit + F1–F3 → Render hero/lantai → deploy onyx → web 3 layar → README + video → F4 + guildgate → stretch (deploy dari browser).
+Prioritas jika waktu habis (potong dari belakang): realm + deploy onyx → game F1 lengkap → F2–F4 bab mini + kuis → Kartu Hero → README + video → F5 → `guildgate` → F6 → boss → deploy dari browser.
 
 ---
 
