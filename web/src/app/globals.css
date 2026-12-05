@@ -59,3 +59,89 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .blink { animation: none; }
 }
+
+/* Bingkai pixel berornamen (komponen Frame) */
+.frame {
+  position: relative;
+  background: linear-gradient(180deg, rgba(38, 42, 64, 0.95), rgba(20, 21, 33, 0.96));
+  border: 3px solid #1a1c2c;
+  box-shadow:
+    0 0 0 3px #94b0c2,
+    0 0 0 6px #333c57,
+    0 0 0 9px #1a1c2c,
+    0 14px 0 6px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px #566c86,
+    inset 0 0 32px rgba(0, 0, 0, 0.55);
+}
+.frame > .corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffcd75;
+  box-shadow:
+    inset -3px -3px 0 #ef7d57,
+    inset 3px 3px 0 #fff6a0,
+    0 0 0 3px #1a1c2c;
+}
+.frame > .tl { left: -12px; top: -12px; }
+.frame > .tr { right: -12px; top: -12px; }
+.frame > .bl { left: -12px; bottom: -12px; }
+.frame > .br { right: -12px; bottom: -12px; }
+.frame > .plaque {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  white-space: nowrap;
+  font-size: 10px;
+  color: #fff6a0;
+  background: #b13e53;
+  border: 3px solid #1a1c2c;
+  box-shadow: 0 0 0 3px #ffcd75, 0 0 0 6px #1a1c2c, inset 0 -3px 0 #5d275d, inset 0 3px 0 #d8566c;
+}
+
+/* Baris menu terpilih: pita cahaya keemasan */
+.menu-item.is-sel {
+  background: linear-gradient(90deg, rgba(255, 205, 117, 0), rgba(255, 205, 117, 0.16) 30%, rgba(255, 205, 117, 0.16) 70%, rgba(255, 205, 117, 0));
+  box-shadow: inset 0 2px 0 rgba(255, 205, 117, 0.25), inset 0 -2px 0 rgba(255, 205, 117, 0.25);
+}
+
+.keycap {
+  display: inline-block;
+  padding: 2px 6px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: #f4f4f4;
+  background: #333c57;
+  box-shadow: inset 0 -3px 0 #1a1c2c, 0 0 0 2px #566c86;
+}
+
+/* Pita berita on-chain */
+.ticker {
+  overflow: hidden;
+  padding: 7px 0 9px;
+  font-size: 9px;
+  color: #ffcd75;
+  background: linear-gradient(#1a1c2c, rgba(26, 28, 44, 0.85));
+  box-shadow: inset 0 -3px 0 #b13e53, 0 3px 0 #1a1c2c;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: marquee 60s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.twinkle { animation: twinkle 1.8s steps(4) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .twinkle { animation: none; }
+}

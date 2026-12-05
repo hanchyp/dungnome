@@ -1,54 +1,76 @@
 "use client";
 
-// Main menu / landing page: scene dungeon hidup + logo + menu ala game.
+// Main menu fullscreen: scene dungeon hidup sebagai latar, logo & menu di
+// ruang kosong scene, pita berita on-chain di atas, dan pop-up How to Play /
+// Hall of Heroes yang terbuka di dalam scene (bukan halaman terpisah).
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { MenuScene } from "@/components/menu/MenuScene";
+import { useCallback, useEffect, useState } from "react";
+import { MenuScene, type ScreenRect } from "@/components/menu/MenuScene";
+import { Frame } from "@/components/ui/Frame";
+import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
-import { gnowebLink } from "@/lib/config";
-import { getStats, type StatsView } from "@/lib/dungnome";
-import { SCENE_H, SCENE_W, VOID_RECT } from "@/game/menuScene";
+import { config, gnowebLink } from "@/lib/config";
+import { getFloors, getHall, getStats, type FloorView, type HallEntry, type StatsView } from "@/lib/dungnome";
+import { ALTAR, BOOKSHELF, BOOKSHELF_PALETTE, GNOME_FRAMES, GUARDIAN_PALETTE, LEVEL_PALETTES, SAGE_PALETTE, STONE_PALETTE, TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
+import { KEY, KEY_PALETTE } from "@/game/decor";
 
-const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+type Popup = "how" | "hall" | null;
+
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export default function Landing() {
   const router = useRouter();
   const wallet = useWallet();
   const [stats, setStats] = useState<StatsView | null>(null);
+  const [floors, setFloors] = useState<FloorView[]>([]);
+  const [hall, setHall] = useState<HallEntry[] | null>(null);
   const [sel, setSel] = useState(0);
+  const [popup, setPopup] = useState<Popup>(null);
+  const [voidRect, setVoidRect] = useState<ScreenRect | null>(null);
 
   useEffect(() => {
-    getStats()
-      .then(setStats)
-      .catch(() => {}); // statistik hanya hiasan; menu tetap bisa dipakai
+    // data on-chain hanya pemanis; menu tetap jalan kalau RPC gagal
+    getStats().then(setStats).catch(() => {});
+    getFloors().then(setFloors).catch(() => {});
   }, []);
 
-  const items: { label: string; run: () => void }[] = [
-    { label: "Enter the Dungeon", run: () => router.push("/play") },
-    { label: "Hall of Heroes", run: () => router.push("/status") },
-    { label: "How to Play", run: () => document.getElementById("how")?.scrollIntoView({ behavior: "smooth" }) },
+  const openHall = useCallback(() => {
+    setPopup("hall");
+    getHall(10)
+      .then(setHall)
+      .catch(() => setHall([]));
+  }, []);
+
+  const items: { label: string; hint: string; run: () => void }[] = [
+    { label: "Enter the Dungeon", hint: "start your climb", run: () => router.push("/play") },
+    { label: "How to Play", hint: "controls & the loop", run: () => setPopup("how") },
+    { label: "Hall of Heroes", hint: "top delvers on-chain", run: openHall },
     {
-      label: wallet.address
-        ? `Wallet ${wallet.address.slice(0, 6)}…${wallet.address.slice(-4)}`
-        : wallet.installed
-          ? "Connect Adena"
-          : "Get Adena",
+      label: wallet.address ? `Wallet ${short(wallet.address)}` : wallet.installed ? "Connect Adena" : "Get Adena",
+      hint: wallet.address ? (wallet.wrongNetwork ? `switch to ${config.chainId}` : "connected") : "track your progress",
       run: () => (wallet.installed ? wallet.connect() : window.open("https://adena.app", "_blank", "noopener")),
     },
   ];
 
-  // Navigasi menu dengan keyboard seperti game: ↑/↓ pilih, Enter jalankan.
+  // Navigasi ala game: ↑/↓ pilih, Enter jalankan, Esc tutup pop-up.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (popup) {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          setPopup(null);
+        }
+        return;
+      }
       if (e.key === "ArrowDown" || e.key === "s") {
         e.preventDefault();
         setSel((i) => (i + 1) % items.length);
       } else if (e.key === "ArrowUp" || e.key === "w") {
         e.preventDefault();
         setSel((i) => (i + items.length - 1) % items.length);
-      } else if (e.key === "Enter" && document.activeElement === document.body) {
+      } else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) {
         items[sel].run();
       }
     };
@@ -56,76 +78,188 @@ export default function Landing() {
     return () => window.removeEventListener("keydown", key);
   });
 
-  const menu = (
-    <div className="flex flex-col items-center">
-      <h1 className="logo font-pixel text-[clamp(2rem,6vw,4.25rem)] leading-none">DUNGNOME</h1>
-      <p className="font-pixel mt-3 text-center text-[clamp(0.45rem,1vw,0.7rem)] text-gold">Every floor is a realm you deploy</p>
-      <ul className="mt-[clamp(0.75rem,2vw,1.5rem)] flex flex-col items-start gap-[clamp(0.35rem,0.8vw,0.75rem)]">
-        {items.map((it, i) => (
-          <li key={it.label}>
-            <button
-              onClick={it.run}
-              onMouseEnter={() => setSel(i)}
-              onFocus={() => setSel(i)}
-              className={`font-pixel text-[clamp(0.55rem,1.2vw,0.85rem)] outline-none ${i === sel ? "text-bone" : "text-ash"}`}
-            >
-              <span className={`mr-2 inline-block w-3 text-gold ${i === sel ? "blink" : "invisible"}`}>▶</span>
-              {it.label}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  // Layar sempit: menu di tengah layar, bukan di ruang kosong scene.
+  const narrow = !voidRect || voidRect.width < 440 || voidRect.height < 230;
+  const menuStyle = narrow ? undefined : voidRect;
+
+  const ticker = [
+    `◆ LIVE ON ${config.chainId.toUpperCase()}`,
+    stats && `☺ ${stats.Heroes} heroes`,
+    stats && `⚔ ${stats.TotalClears} floors cleared`,
+    ...floors.map((f) => `${f.ID.toUpperCase()} · ${f.Title} · ${f.Clears} clears${f.FirstBlood ? ` · first blood ${short(f.FirstBlood)}` : ""}`),
+    ...floors.flatMap((f) => f.Recent.slice(0, 2).map((a) => `★ ${short(a)} cleared ${f.ID.toUpperCase()}`)),
+  ].filter(Boolean) as string[];
 
   return (
-    <main className="flex-1">
-      <section className="relative mx-auto max-w-6xl">
-        <MenuScene />
-        {/* Layar lebar: logo & menu duduk di ruang kosong di tengah dungeon */}
-        <div
-          className="absolute hidden items-center justify-center md:flex"
-          style={{
-            left: pct(VOID_RECT.x, SCENE_W),
-            top: pct(VOID_RECT.y, SCENE_H),
-            width: pct(VOID_RECT.w, SCENE_W),
-            height: pct(VOID_RECT.h, SCENE_H),
-          }}
-        >
-          {menu}
-        </div>
-        <div className="px-4 py-8 md:hidden">{menu}</div>
-      </section>
+    <main className="fixed inset-0 overflow-hidden select-none">
+      <MenuScene onVoidRect={setVoidRect} />
 
-      <section id="how" className="mx-auto max-w-5xl px-4 py-16">
-        <h2 className="font-pixel mb-8 text-center text-sm text-sky">How to play</h2>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {[
-            ["1 · Explore", "Walk each floor. The stone guardian tells its story, tablets teach one Gno concept, the sage quizzes you."],
-            ["2 · Build", "Write a small realm that satisfies the floor's interface and deploy it under your own namespace on testnet."],
-            ["3 · Offer", "Bring it to the altar. The Dungnome realm calls your realm on-chain; pass and you earn XP, a badge, and the next floor."],
-          ].map(([t, d]) => (
-            <li key={t} className="panel p-5">
-              <p className="font-pixel mb-3 text-xs text-gold">{t}</p>
-              <p className="text-sm leading-relaxed text-ash">{d}</p>
+      {/* Pita berita on-chain */}
+      <div className="ticker absolute inset-x-0 top-0 z-10">
+        <div className="ticker-track font-pixel">
+          {[0, 1].map((k) => (
+            <span key={k} aria-hidden={k === 1}>
+              {ticker.map((t, i) => (
+                <span key={i} className="mx-6">
+                  {t}
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Logo + menu */}
+      <div
+        className={`absolute z-10 flex items-center justify-center ${narrow ? "inset-0 bg-night/55 px-4" : ""}`}
+        style={menuStyle}
+      >
+        <div className="flex flex-col items-center">
+          <div className="relative">
+            <span className="twinkle absolute -left-6 -top-3 text-gold">✦</span>
+            <span className="twinkle absolute -right-5 top-1 text-sky [animation-delay:.6s]">✦</span>
+            <span className="twinkle absolute -bottom-2 left-1/3 text-[10px] text-bone [animation-delay:1.1s]">✦</span>
+            <h1 className="logo font-pixel text-[clamp(2rem,5.2vw,5rem)] leading-none">DUNGNOME</h1>
+          </div>
+          <div className="mt-[clamp(0.6rem,1.4vw,1.1rem)] flex items-center gap-3">
+            <SpriteIcon sprite={TORCH_FRAMES[0]} palette={TORCH_PALETTE} scale={1.5} />
+            <p className="font-pixel text-center text-[clamp(0.45rem,0.9vw,0.75rem)] text-gold drop-shadow-[0_2px_0_#1a1c2c]">
+              Every floor is a realm you deploy
+            </p>
+            <SpriteIcon sprite={TORCH_FRAMES[1]} palette={TORCH_PALETTE} scale={1.5} mirror />
+          </div>
+
+          <Frame className="mt-[clamp(1rem,2vw,1.6rem)] px-2 py-2">
+            <ul className="flex flex-col">
+              {items.map((it, i) => (
+                <li key={it.label}>
+                  <button
+                    onClick={it.run}
+                    onMouseEnter={() => setSel(i)}
+                    onFocus={() => setSel(i)}
+                    className={`menu-item flex w-full items-center gap-3 px-4 py-[clamp(0.3rem,0.6vw,0.5rem)] text-left outline-none ${i === sel ? "is-sel" : ""}`}
+                  >
+                    <span className={`font-pixel w-3 text-[10px] text-gold ${i === sel ? "blink" : "invisible"}`}>▶</span>
+                    <span className={`font-pixel text-[clamp(0.55rem,1vw,0.85rem)] ${i === sel ? "text-bone" : "text-ash"}`}>{it.label}</span>
+                    <span className={`ml-auto pl-6 text-[10px] ${i === sel ? "text-gold" : "text-slate"}`}>{it.hint}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Frame>
+          <p className="font-pixel mt-4 text-[8px] text-ash/80">↑↓ choose · ENTER select</p>
+        </div>
+      </div>
+
+      {/* Pojok bawah */}
+      <div className="absolute bottom-2 right-3 z-10 flex gap-3 text-[11px] text-ash">
+        <a className="hover:text-bone" href={gnowebLink()} target="_blank" rel="noreferrer">
+          gnoweb ↗
+        </a>
+        <a className="hover:text-bone" href="https://github.com/hanchyp/dungnome" target="_blank" rel="noreferrer">
+          source ↗
+        </a>
+      </div>
+
+      {popup && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-night/70 p-4" onClick={() => setPopup(null)}>
+          <div onClick={(e) => e.stopPropagation()} className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-3">
+            {popup === "how" ? <HowToPlay stats={stats} /> : <Hall hall={hall} me={wallet.address} />}
+            <p className="font-pixel mt-5 text-center text-[9px] text-ash">
+              <button onClick={() => setPopup(null)} className="hover:text-bone">
+                [ESC] back to menu
+              </button>
+            </p>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function HowToPlay({ stats }: { stats: StatsView | null }) {
+  const steps = [
+    {
+      icon: <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={GUARDIAN_PALETTE} />,
+      title: "Explore",
+      body: "Walk each floor. The stone guardian tells its tale, tablets teach one Gno concept, and the sage quizzes you.",
+    },
+    {
+      icon: <SpriteIcon sprite={BOOKSHELF} palette={BOOKSHELF_PALETTE} />,
+      title: "Build",
+      body: "Write a small realm that satisfies the floor's interface and deploy it under your own namespace on testnet.",
+    },
+    {
+      icon: <SpriteIcon sprite={ALTAR} palette={STONE_PALETTE} />,
+      title: "Offer",
+      body: "Bring it to the altar. The Dungnome realm calls your realm on-chain: pass and earn XP, a badge, and the next floor.",
+    },
+  ];
+  return (
+    <Frame title="How to Play" className="px-6 pb-6 pt-9">
+      <ol className="grid gap-5 sm:grid-cols-3">
+        {steps.map((s, i) => (
+          <li key={s.title} className="flex flex-col items-center text-center">
+            <div className="mb-3 grid h-16 w-16 place-items-center bg-night/70 shadow-[inset_0_0_0_2px_#333c57]">{s.icon}</div>
+            <p className="font-pixel mb-2 text-[11px] text-gold">
+              {i + 1} · {s.title}
+            </p>
+            <p className="text-xs leading-relaxed text-ash">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t-2 border-stone pt-5 text-xs text-ash">
+        <span>
+          <kbd className="keycap">←↑↓→</kbd> / <kbd className="keycap">WASD</kbd> move
+        </span>
+        <span>
+          <kbd className="keycap">E</kbd> interact
+        </span>
+        <span>
+          <kbd className="keycap">ESC</kbd> close
+        </span>
+      </div>
+      <p className="mt-4 text-center text-[11px] text-slate">
+        {stats ? `${stats.Heroes} heroes have entered · ${stats.TotalClears} floors cleared so far` : "Reading the chain…"}
+      </p>
+    </Frame>
+  );
+}
+
+function Hall({ hall, me }: { hall: HallEntry[] | null; me: string | null }) {
+  return (
+    <Frame title="Hall of Heroes" className="px-5 pb-5 pt-9">
+      {!hall && <p className="py-6 text-center text-sm text-ash">Reading the chain…</p>}
+      {hall?.length === 0 && (
+        <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-ash">
+          <SpriteIcon sprite={KEY} palette={KEY_PALETTE} scale={3} />
+          No heroes yet. Be the first to clear a floor.
+        </div>
+      )}
+      {hall && hall.length > 0 && (
+        <ol className="flex flex-col gap-1.5">
+          {hall.map((h) => (
+            <li
+              key={h.Addr}
+              className={`flex items-center gap-3 px-3 py-1.5 ${h.Addr === me ? "bg-gold/15 shadow-[inset_0_0_0_2px_#ffcd75]" : "bg-night/60"}`}
+            >
+              <span className={`font-pixel w-7 text-[11px] ${h.Rank <= 3 ? "text-gold" : "text-ash"}`}>#{h.Rank}</span>
+              <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(h.Level, 1), 5) - 1]} scale={2} />
+              <span className="flex-1 truncate text-xs">{short(h.Addr)}</span>
+              <span className="text-[11px] text-ash">{h.Floors} floors</span>
+              <span className="font-pixel w-20 text-right text-[10px] text-moss">{h.XP} XP</span>
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-center text-xs text-ash">
-          {stats ? `${stats.Heroes} heroes · ${stats.TotalClears} floors cleared · ${stats.Floors} floors open · ` : ""}
-          <a className="text-sky underline" href={gnowebLink()} target="_blank" rel="noreferrer">
-            realm on gnoweb
-          </a>
-          {" · "}
-          <a className="text-sky underline" href="https://github.com/hanchyp/dungnome" target="_blank" rel="noreferrer">
-            source
-          </a>
-          {" · "}
-          <Link className="text-sky underline" href="/play">
-            play
-          </Link>
-        </p>
-      </section>
-    </main>
+      )}
+      <div className="mt-4 flex items-center justify-between text-[11px]">
+        <span className="flex items-center gap-2 text-slate">
+          <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={SAGE_PALETTE} scale={1.25} /> ranked by XP, then first clear
+        </span>
+        <Link href="/status" className="text-sky underline">
+          full tower status
+        </Link>
+      </div>
+    </Frame>
   );
 }
