@@ -104,13 +104,15 @@ export default function Game() {
   const openQuest = useCallback(async () => {
     if (iris.busy.current || !floor) return;
     heroBefore.current = hero;
+    // kunci lantai ini: kalau tidak, autoIdx pindah ke lantai berikutnya begitu lulus
+    setFloorIdx(idx);
     setTransit(true);
     await iris.close(playerAt());
     setMode("quest");
     await iris.open(screenCenter());
     setTransit(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- iris & playerAt stabil
-  }, [floor, hero]);
+  }, [floor, hero, idx]);
 
   const backToRoom = useCallback(async () => {
     if (iris.busy.current) return;
