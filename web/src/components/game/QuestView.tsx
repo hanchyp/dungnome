@@ -1,7 +1,8 @@
 "use client";
 
-// Pop-up quest di altar: pelajaran singkat di kiri, editor kode di kanan,
-// dan satu tombol "Deploy & Submit" yang menjalankan seluruh alur on-chain.
+// Tampilan quest layar penuh (dibuka dari altar dengan E, lewat transisi
+// iris): pelajaran di kiri, editor kode di kanan, dan satu tombol
+// "Deploy & Submit" yang menjalankan seluruh alur on-chain.
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CodeEditor } from "@/components/game/CodeEditor";
@@ -15,10 +16,9 @@ type Props = {
   floor: FloorView;
   cleared: boolean;
   locked: boolean; // lantai sebelumnya belum lulus
-  hasNext: boolean;
-  onClose: () => void;
-  onCleared: () => void;
-  onNext: () => void;
+  onBack: () => void; // kembali ke ruangan (tanpa lulus)
+  onCleared: () => Promise<void> | void; // dipanggil sekali setelah Submit sukses
+  onContinue: () => void; // tombol "Continue" setelah lulus
 };
 
 const STEPS: { id: QuestStep; label: string; sub: string }[] = [
@@ -40,7 +40,7 @@ function md(text: string): ReactNode[] {
 
 const draftKey = (addr: string | null, floor: string) => `dungnome:draft:${addr ?? "anon"}:${floor}`;
 
-export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared, onNext }: Props) {
+export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinue }: Props) {
   const wallet = useWallet();
   const [code, setCode] = useState(() => {
     if (typeof window === "undefined") return floor.Starter;
@@ -60,11 +60,11 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !running) onClose();
+      if (e.key === "Escape" && !running) onBack();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [onClose, running]);
+  }, [onBack, running]);
 
   async function go() {
     if (!wallet.address) return wallet.connect();
@@ -81,8 +81,8 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
           if (p.step === "approve" && p.path) setDeployed({ path: p.path, code });
         },
       });
+      await onCleared();
       setSuccess(true);
-      onCleared();
     } catch (e) {
       // pesan lengkap (termasuk respons Adena) untuk debugging di DevTools
       console.error("[dungnome] quest failed", e, (e as { response?: unknown }).response);
@@ -96,9 +96,21 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
   const done = cleared || success;
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-night/75 p-3 sm:p-6" onClick={() => !running && onClose()}>
-      <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-6xl flex-col pt-4">
-        <Frame title={`${floor.ID.toUpperCase()} · ${floor.Title}`} className="flex min-h-0 flex-col px-4 pb-4 pt-8 sm:px-6">
+    <div className="quest-bg absolute inset-0 z-30 flex flex-col">
+      <header className="flex items-center gap-4 border-b-4 border-night bg-night/80 px-4 py-3 shadow-[0_3px_0_#333c57]">
+        <button onClick={onBack} disabled={running} className="font-pixel text-[9px] text-ash hover:text-bone disabled:opacity-40">
+          ◀ ROOM <span className="text-slate">[ESC]</span>
+        </button>
+        <span className="h-6 w-0.5 bg-stone" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+        <img src={floor.Badge} alt="" width={30} height={24} className="pixelated" />
+        <p className="font-pixel truncate text-[11px] text-gold">
+          {floor.ID.toUpperCase()} · {floor.Title}
+        </p>
+        <p className="font-pixel ml-auto hidden text-[9px] text-moss sm:block">+{floor.XP} XP</p>
+      </header>
+      <div className="flex min-h-0 flex-1 p-3 sm:p-6">
+        <Frame className="flex min-h-0 w-full flex-col px-4 pb-4 pt-5 sm:px-6">
           <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:overflow-hidden">
             {/* Pelajaran */}
             <section className="flex min-h-0 flex-col gap-4 md:overflow-y-auto md:pr-2">
@@ -165,12 +177,10 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
 
               {done ? (
                 <div className="flex flex-wrap items-center gap-3 bg-moss/15 px-3 py-2 shadow-[inset_0_0_0_2px_#38b764]">
-                  <p className="font-pixel text-[10px] text-moss">✔ FLOOR CLEARED · +{floor.XP} XP</p>
-                  {hasNext && (
-                    <button onClick={onNext} className="btn-pixel ml-auto bg-gold text-night">
-                      Climb to next floor ▲
-                    </button>
-                  )}
+                  <p className="font-pixel text-[10px] text-moss">✔ THE ALTAR ACCEPTS YOUR REALM</p>
+                  <button onClick={onContinue} className="btn-pixel ml-auto bg-gold text-night">
+                    Continue ▶
+                  </button>
                 </div>
               ) : locked ? (
                 <p className="text-xs text-torch">This floor is sealed. Clear the floor below first.</p>
@@ -198,11 +208,6 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
             </section>
           </div>
         </Frame>
-        <p className="font-pixel mt-3 text-center text-[9px] text-ash">
-          <button onClick={onClose} disabled={running} className="hover:text-bone disabled:opacity-40">
-            [ESC] back to the room
-          </button>
-        </p>
       </div>
     </div>
   );

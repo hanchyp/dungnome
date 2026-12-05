@@ -251,7 +251,16 @@ function drawQuestMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
   const top = altar.y * TILE - 14 + bob;
   ctx.fillStyle = "#1a1c2c";
   ctx.fillRect(cx - 4, top - 1, 9, 12);
-  if (s.cleared) {
+  if (s.nearAltar && !s.cleared) {
+    // keycap "E": tekan E untuk mulai
+    ctx.fillStyle = "#f4f4f4";
+    ctx.fillRect(cx - 4, top - 1, 9, 12);
+    ctx.fillStyle = "#94b0c2";
+    ctx.fillRect(cx - 4, top + 9, 9, 2);
+    ctx.fillStyle = "#1a1c2c";
+    ctx.fillRect(cx - 2, top + 1, 1, 7);
+    for (const y of [1, 4, 7]) ctx.fillRect(cx - 1, top + y, y === 4 ? 2 : 3, 1);
+  } else if (s.cleared) {
     ctx.fillStyle = "#38b764";
     for (const [x, y] of [[-2, 5], [-1, 6], [0, 7], [1, 6], [2, 5], [3, 4], [2, 3]]) ctx.fillRect(cx + x, top + y, 1, 1);
   } else {
