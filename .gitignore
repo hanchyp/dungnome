@@ -1,0 +1,4 @@
+# throwaway spike code lives in spike/ (kept for reference, not deployed)
+node_modules/
+.env*
+*.log
