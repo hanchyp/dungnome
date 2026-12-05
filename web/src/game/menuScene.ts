@@ -3,6 +3,7 @@
 // kelelawar, laba-laba. Logo & menu digambar React di area kosong bawah.
 
 import { DELTA, STEP_MS, drawPos, isMoving, newPlayer, type Player } from "./engine";
+import { drawEmbers, drawFireflies, drawLighting, drawRuneCircle, tickEmbers, type Ember, type Light } from "./fx";
 import {
   BANNER,
   BANNER_BLUE,
@@ -174,7 +175,6 @@ const FLOOR_DECOR: Decor[] = [
 ];
 
 // Sumber cahaya (pixel logis): [x, y, radius, warna glow "r,g,b", kekuatan glow, kedip?]
-type Light = [number, number, number, string, number, boolean];
 const LIGHTS: Light[] = [
   ...[4, 10, 21, 27].map((x): Light => [x * TILE + 8, 10, 62, "239,125,87", 0.22, true]),
   ...[[13, 1], [18, 1], [5, 10], [26, 10]].map(([x, y]): Light => [x * TILE + 8, y * TILE + 4, 42, "255,205,117", 0.16, true]),
@@ -189,9 +189,8 @@ const LIGHTS: Light[] = [
 ];
 
 type Actor = { p: Player; palette: Palette; key: string; wander: boolean; nextTurn: number; bob?: boolean };
-type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string };
 
-export type SceneState = { actors: Actor[]; embers: Particle[]; dust: { x: number; y: number; s: number }[] };
+export type SceneState = { actors: Actor[]; embers: Ember[]; dust: { x: number; y: number; s: number }[] };
 
 function blocked(x: number, y: number, actors: Actor[], self: Actor): boolean {
   const ch = tile(x, y);
@@ -201,7 +200,7 @@ function blocked(x: number, y: number, actors: Actor[], self: Actor): boolean {
 }
 
 function actor(x: number, y: number, palette: Palette, key: string, wander: boolean, dir: Dir = "down", bob = false): Actor {
-  const p = newPlayer({ tiles: [], objects: [], spawn: { x, y } });
+  const p = newPlayer({ tiles: [], objects: [], decor: [], spawn: { x, y } });
   p.dir = dir;
   return { p, palette, key, wander, nextTurn: 0, bob };
 }
@@ -252,26 +251,7 @@ export function updateScene(s: SceneState, dt: number, now: number) {
     p.steps++;
   }
 
-  // Bara naik dari obor & kandil
-  for (const [x, y, , , , flick] of LIGHTS) {
-    if (flick && Math.random() < dt / 260) {
-      s.embers.push({
-        x: x + (Math.random() * 4 - 2),
-        y: y - 4,
-        vx: (Math.random() - 0.5) * 0.01,
-        vy: -0.012 - Math.random() * 0.012,
-        life: 0,
-        max: 700 + Math.random() * 900,
-        color: Math.random() < 0.5 ? "#ffcd75" : "#ef7d57",
-      });
-    }
-  }
-  for (const e of s.embers) {
-    e.life += dt;
-    e.x += e.vx * dt + Math.sin((e.life + e.y) / 140) * 0.05;
-    e.y += e.vy * dt;
-  }
-  s.embers = s.embers.filter((e) => e.life < e.max);
+  s.embers = tickEmbers(s.embers, LIGHTS, dt);
 
   for (const d of s.dust) {
     d.x = (d.x + d.s * dt) % SCENE_W;
@@ -311,95 +291,24 @@ function drawActor(ctx: CanvasRenderingContext2D, a: Actor, t: number) {
   ctx.drawImage(bake(GNOME_FRAMES[a.p.dir][frame], a.palette, `${a.key}${a.p.dir}${frame}`), px, py - bob);
 }
 
-/** Lingkaran rune berdenyut di sekeliling altar. */
-function drawRuneCircle(ctx: CanvasRenderingContext2D, t: number) {
-  const cx = 15 * TILE + 8;
-  const cy = 5 * TILE + 10;
-  const a = 0.45 + 0.35 * Math.sin(t / 500);
-  ctx.fillStyle = `rgba(115,239,247,${a})`;
-  for (let i = 0; i < 64; i++) {
-    const ang = (i / 64) * Math.PI * 2;
-    ctx.fillRect(Math.round(cx + Math.cos(ang) * 26), Math.round(cy + Math.sin(ang) * 14), 1, 1);
-  }
-  ctx.fillStyle = `rgba(255,205,117,${a})`;
-  for (let i = 0; i < 6; i++) {
-    const ang = (i / 6) * Math.PI * 2 + t / 4000;
-    ctx.fillRect(Math.round(cx + Math.cos(ang) * 26) - 1, Math.round(cy + Math.sin(ang) * 14) - 1, 2, 2);
-  }
-}
-
-// Cahaya dihitung di canvas resolusi logis lalu diperbesar tanpa smoothing,
-// jadi tepi cahaya bertingkat seperti pixel art (bukan gradasi halus).
-let darkCanvas: HTMLCanvasElement | null = null;
-let glowCanvas: HTMLCanvasElement | null = null;
-
-function stepped(g: CanvasRenderingContext2D, x: number, y: number, r: number, rgb: string, alphas: number[]) {
-  const grad = g.createRadialGradient(x, y, 0, x, y, r);
-  const n = alphas.length;
-  alphas.forEach((a, i) => {
-    grad.addColorStop(i / n, `rgba(${rgb},${a})`);
-    grad.addColorStop((i + 1) / n - 0.001, `rgba(${rgb},${a})`);
-  });
-  grad.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = grad;
-  g.beginPath();
-  g.arc(x, y, r, 0, Math.PI * 2);
-  g.fill();
-}
-
-function drawLighting(ctx: CanvasRenderingContext2D, t: number) {
-  darkCanvas ??= Object.assign(document.createElement("canvas"), { width: SCENE_W, height: SCENE_H });
-  glowCanvas ??= Object.assign(document.createElement("canvas"), { width: SCENE_W, height: SCENE_H });
-  const d = darkCanvas.getContext("2d")!;
-  const g = glowCanvas.getContext("2d")!;
-  d.globalCompositeOperation = "source-over";
-  d.clearRect(0, 0, SCENE_W, SCENE_H);
-  d.fillStyle = "rgba(8,6,22,0.58)";
-  d.fillRect(0, 0, SCENE_W, SCENE_H);
-  d.globalCompositeOperation = "destination-out";
-  g.clearRect(0, 0, SCENE_W, SCENE_H);
-  LIGHTS.forEach(([x, y, r, rgb, glow, flick], i) => {
-    const rr = flick ? r + Math.round(Math.sin(t / 90 + i * 1.7) + Math.sin(t / 37 + i)) : r;
-    stepped(d, x, y, rr, "0,0,0", [1, 0.7, 0.4]);
-    stepped(g, x, y, rr * 0.7, rgb, [glow, glow * 0.55, glow * 0.25]);
-  });
-  ctx.drawImage(darkCanvas, 0, 0);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.drawImage(glowCanvas, 0, 0);
-  ctx.globalCompositeOperation = "source-over";
-}
-
 function drawParticles(ctx: CanvasRenderingContext2D, s: SceneState, t: number) {
   for (const d of s.dust) {
     ctx.fillStyle = "rgba(244,244,244,0.22)";
     ctx.fillRect(Math.round(d.x), Math.round(d.y) + TILE, 1, 1);
   }
-  for (const e of s.embers) {
-    ctx.globalAlpha = 1 - e.life / e.max;
-    ctx.fillStyle = e.color;
-    ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1);
-  }
-  ctx.globalAlpha = 1;
-  // kunang-kunang di sekitar kolam & kristal
-  const flies: [number, number, string][] = [
-    [3 * TILE, 2 * TILE, "#73eff7"],
-    [3 * TILE + 8, 3 * TILE, "#a7f070"],
-    [29 * TILE, 8 * TILE, "#f0c8ff"],
-    [16 * TILE, 5 * TILE, "#73eff7"],
-    [3 * TILE, 13 * TILE, "#a7f070"],
-    [28 * TILE, 13 * TILE, "#a7f070"],
-  ];
-  flies.forEach(([cx, cy, c], i) => {
-    const x = cx + Math.sin(t / 900 + i * 2.1) * 18;
-    const y = cy + Math.cos(t / 1300 + i * 1.3) * 10;
-    ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t / 400 + i));
-    ctx.fillStyle = c;
-    ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
-    ctx.globalAlpha *= 0.35;
-    ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1);
-    ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
-  });
-  ctx.globalAlpha = 1;
+  drawEmbers(ctx, s.embers);
+  drawFireflies(
+    ctx,
+    [
+      [3 * TILE, 2 * TILE, "#73eff7"],
+      [3 * TILE + 8, 3 * TILE, "#a7f070"],
+      [29 * TILE, 8 * TILE, "#f0c8ff"],
+      [16 * TILE, 5 * TILE, "#73eff7"],
+      [3 * TILE, 13 * TILE, "#a7f070"],
+      [28 * TILE, 13 * TILE, "#a7f070"],
+    ],
+    t,
+  );
   // kilau koin di peti
   if (Math.floor(t / 180) % 9 === 0) {
     ctx.fillStyle = "#fff6a0";
@@ -480,7 +389,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: SceneState, t: numbe
   ctx.fillRect(15 * TILE + 3, TILE, 1, 4 * TILE);
   ctx.fillRect(17 * TILE - 4, TILE, 1, 4 * TILE);
 
-  drawRuneCircle(ctx, t);
+  drawRuneCircle(ctx, 15 * TILE + 8, 5 * TILE + 10, 26, 14, t);
   for (const d of WALL_DECOR) drawDecor(ctx, d, t);
 
   // Benda lantai + aktor, diurutkan berdasar baris
@@ -491,7 +400,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: SceneState, t: numbe
   ];
   items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());
 
-  drawLighting(ctx, t);
+  drawLighting(ctx, SCENE_W, SCENE_H, LIGHTS, t);
   drawCreatures(ctx, t);
   drawParticles(ctx, s, t);
 }

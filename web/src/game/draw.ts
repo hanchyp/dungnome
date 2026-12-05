@@ -1,8 +1,44 @@
 // Menggambar satu frame ruangan ke canvas. Semua koordinat dalam pixel logis
-// (ruangan 256×192); canvas sudah di-scale integer oleh pemanggil.
+// (ruangan 256×192); canvas sudah di-scale oleh pemanggil.
 
 import { drawPos, isMoving, type Player } from "./engine";
-import { ROOM_H, ROOM_W, tileAt, wallFace, type Room, type RoomObject } from "./room";
+import { drawEmbers, drawFireflies, drawLighting, drawRuneCircle, tickEmbers, type Ember, type Light } from "./fx";
+import { ROOM_H, ROOM_W, isWall, tileAt, type DecorItem, type Room } from "./room";
+import {
+  BANNER,
+  BANNER_BLUE,
+  BANNER_RED,
+  BARREL,
+  BAT_FRAMES,
+  BAT_PALETTE,
+  CANDELABRA_FRAMES,
+  CANDELABRA_PALETTE,
+  CHAIN,
+  CHAIN_PALETTE,
+  CHEST,
+  CHEST_PALETTE,
+  COBWEB,
+  COBWEB_PALETTE,
+  COIN_FRAMES,
+  COIN_PALETTE,
+  CRATE,
+  CRYSTALS,
+  CRYSTAL_PALETTE,
+  MUSHROOMS,
+  MUSHROOM_PALETTE,
+  POTION,
+  POTION_PALETTE,
+  RUBBLE,
+  RUBBLE_PALETTE,
+  SHIELD,
+  SHIELD_PALETTE,
+  SLIME_FRAMES,
+  SLIME_PALETTE,
+  VINES,
+  VINES_PALETTE,
+  WOOD_PALETTE,
+  bakePool,
+} from "./decor";
 import {
   ALTAR,
   BOOKSHELF,
@@ -16,13 +52,14 @@ import {
   STAIRS,
   STAIRS_PALETTE,
   STONE_PALETTE,
-  TABLET,
   TILE,
   TORCH_FRAMES,
   TORCH_PALETTE,
   bake,
   bakeFloor,
   bakeWall,
+  type Palette,
+  type Sprite,
 } from "./sprites";
 
 export const VIEW_W = ROOM_W * TILE;
@@ -32,63 +69,149 @@ export type DrawState = {
   room: Room;
   player: Player;
   level: number; // 1..5, menentukan warna gnome pemain
+  floorIndex: number; // variasi warna per lantai
   stairsOpen: boolean;
-  facing?: RoomObject;
+  cleared: boolean;
+  nearAltar: boolean;
   timeMs: number;
+  dtMs: number;
+  fx: { embers: Ember[] };
 };
+
+const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+
+// Warna panji per lantai: merah, biru, hijau, ungu, emas, …
+const BANNERS: Palette[] = [
+  BANNER_RED,
+  BANNER_BLUE,
+  { ...BANNER_RED, r: "#38b764", d: "#257179" },
+  { ...BANNER_RED, r: "#5d275d", d: "#29366f" },
+  { ...BANNER_RED, r: "#ef7d57", d: "#b13e53" },
+];
+const SLIMES: Palette[] = [
+  SLIME_PALETTE,
+  { ...SLIME_PALETTE, g: "#41a6f6", w: "#73eff7", d: "#3b5dc9" },
+  { ...SLIME_PALETTE, g: "#b36ae0", w: "#f0c8ff", d: "#5d275d" },
+  { ...SLIME_PALETTE, g: "#ef7d57", w: "#ffcd75", d: "#b13e53" },
+];
 
 function shadow(ctx: CanvasRenderingContext2D, px: number, py: number) {
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.fillRect(px + 3, py + 14, 10, 2);
-  ctx.fillRect(px + 4, py + 15, 8, 1);
+}
+
+function put(ctx: CanvasRenderingContext2D, s: Sprite, p: Palette, key: string, px: number, py: number, mirror = false) {
+  const img = bake(s, p, key);
+  if (!mirror) return ctx.drawImage(img, px, py);
+  ctx.save();
+  ctx.translate(px + TILE, py);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+
+function lightsFor(room: Room, s: DrawState): Light[] {
+  const L: Light[] = [];
+  room.tiles.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === "T") L.push([x * TILE + 8, y * TILE + 10, 58, "239,125,87", 0.22, true]);
+      if (ch === "~") L.push([x * TILE + 8, y * TILE + 8, 22, "115,239,247", 0.14, false]);
+      if (ch === "S" && s.stairsOpen) L.push([x * TILE + 8, y * TILE + 8, 26, "244,244,244", 0.18, false]);
+    }),
+  );
+  for (const d of room.decor) {
+    const cx = d.x * TILE + 8;
+    const cy = d.y * TILE + 8;
+    if (d.ch === "n") L.push([cx, cy - 4, 40, "255,205,117", 0.16, true]);
+    if (d.ch === "x") L.push([cx, cy + 2, 26, "179,106,224", 0.22, false]);
+    if (d.ch === "h") L.push([cx, cy, 20, "255,205,117", 0.14, false]);
+    if (d.ch === "p") L.push([cx, cy, 16, "65,166,246", 0.2, false]);
+  }
+  for (const o of room.objects)
+    if (o.kind === "altar") {
+      const pulse = s.cleared ? 0 : Math.round(Math.sin(s.timeMs / 300) * 3);
+      L.push([o.x * TILE + 8, o.y * TILE + 8, (s.cleared ? 40 : 54) + pulse, s.cleared ? "56,183,100" : "115,239,247", s.nearAltar ? 0.34 : 0.24, false]);
+    }
+  return L;
 }
 
 function drawTiles(ctx: CanvasRenderingContext2D, s: DrawState) {
   const torch = Math.floor(s.timeMs / 220) % 2;
+  const pool = Math.floor(s.timeMs / 500) % 2;
   for (let y = 0; y < ROOM_H; y++) {
     for (let x = 0; x < ROOM_W; x++) {
       const ch = tileAt(s.room, x, y);
       const px = x * TILE;
       const py = y * TILE;
-      if (ch === "#" || ch === "T") {
-        ctx.drawImage(bakeWall(wallFace(s.room, x, y) ? "face" : "top", (x * 5 + y * 3) % 7 < 4 ? 0 : ((x * 5 + y * 3) % 7) - 3), px, py);
+      const h = hash(x, y);
+      if (isWall(ch)) {
+        const face = !isWall(tileAt(s.room, x, y + 1));
+        ctx.drawImage(bakeWall(face ? "face" : "top", h % 9 < 5 ? 0 : (h % 3) + 1), px, py);
         if (ch === "T") ctx.drawImage(bake(TORCH_FRAMES[torch], TORCH_PALETTE, "torch" + torch), px, py);
       } else if (ch === "S") {
         ctx.drawImage(bake(STAIRS, STAIRS_PALETTE, "stairs"), px, py);
         if (!s.stairsOpen) ctx.drawImage(bake(GATE, GATE_PALETTE, "gate"), px, py);
+      } else if (ch === "~") {
+        ctx.drawImage(bakePool((pool + x + y) % 2), px, py);
       } else {
-        ctx.drawImage(bakeFloor((x * 7 + y * 13) % 8), px, py);
+        ctx.drawImage(bakeFloor(h % 8), px, py);
+        if (isWall(tileAt(s.room, x, y - 1))) {
+          ctx.fillStyle = "rgba(0,0,0,0.3)";
+          ctx.fillRect(px, py, TILE, 3);
+        }
       }
     }
   }
 }
 
-function drawObject(ctx: CanvasRenderingContext2D, o: RoomObject, timeMs: number) {
-  const px = o.x * TILE;
-  const py = o.y * TILE;
-  switch (o.kind) {
-    case "guardian":
+/** Dekorasi dinding (panji, perisai, sulur, rantai, sarang laba-laba). */
+function drawWallDecor(ctx: CanvasRenderingContext2D, s: DrawState) {
+  const banner = BANNERS[s.floorIndex % BANNERS.length];
+  put(ctx, VINES, VINES_PALETTE, "vines", 1 * TILE, 0);
+  put(ctx, SHIELD, SHIELD_PALETTE, "shield", 4 * TILE, 0);
+  put(ctx, BANNER, banner, "banner" + s.floorIndex, 5 * TILE, 0);
+  put(ctx, CHAIN, CHAIN_PALETTE, "chain", 6 * TILE, 0);
+  put(ctx, CHAIN, CHAIN_PALETTE, "chain", 9 * TILE, 0);
+  put(ctx, BANNER, banner, "banner" + s.floorIndex, 10 * TILE, 0);
+  put(ctx, SHIELD, SHIELD_PALETTE, "shield", 11 * TILE, 0);
+  put(ctx, VINES, VINES_PALETTE, "vines", 12 * TILE, 0, true);
+  put(ctx, COBWEB, COBWEB_PALETTE, "web", 3 * TILE, TILE);
+  put(ctx, COBWEB, COBWEB_PALETTE, "web", 12 * TILE, TILE, true);
+  put(ctx, COBWEB, COBWEB_PALETTE, "web", 14 * TILE, 9 * TILE, true);
+}
+
+function drawDecor(ctx: CanvasRenderingContext2D, d: DecorItem, s: DrawState) {
+  const px = d.x * TILE;
+  const py = d.y * TILE;
+  const t = s.timeMs;
+  const f = (ms: number) => Math.floor(t / ms) % 2;
+  switch (d.ch) {
+    case "k":
+      return put(ctx, BOOKSHELF, BOOKSHELF_PALETTE, "bookshelf", px, py);
+    case "n":
+      return put(ctx, CANDELABRA_FRAMES[f(270)], CANDELABRA_PALETTE, "candle" + f(270), px, py);
+    case "G":
       shadow(ctx, px, py);
-      ctx.drawImage(bake(GNOME_FRAMES.down[0], GUARDIAN_PALETTE, "guardian"), px, py);
-      break;
-    case "sage": {
-      // gnome bijak sedikit naik-turun, supaya terlihat "hidup"
-      const bob = Math.floor(timeMs / 400) % 2;
+      return put(ctx, GNOME_FRAMES.down[0], GUARDIAN_PALETTE, "guardian", px, py, d.x > 8);
+    case "Q":
       shadow(ctx, px, py);
-      ctx.drawImage(bake(GNOME_FRAMES.down[0], SAGE_PALETTE, "sage"), px, py - bob);
-      break;
-    }
-    case "altar":
-      ctx.drawImage(bake(ALTAR, STONE_PALETTE, "altar"), px, py);
-      break;
-    case "tablet":
-      ctx.drawImage(bake(TABLET, STONE_PALETTE, "tablet"), px, py);
-      break;
-    case "bookshelf":
-      ctx.drawImage(bake(BOOKSHELF, BOOKSHELF_PALETTE, "bookshelf"), px, py);
-      break;
-    case "stairs":
-      break; // digambar bersama tile
+      return put(ctx, GNOME_FRAMES.right[0], SAGE_PALETTE, "sage-r", px, py - f(400));
+    case "b":
+      return put(ctx, BARREL, WOOD_PALETTE, "barrel", px, py);
+    case "c":
+      return put(ctx, CRATE, WOOD_PALETTE, "crate", px, py);
+    case "x":
+      return put(ctx, CRYSTALS, CRYSTAL_PALETTE, "crystal", px, py, d.x % 2 === 0);
+    case "h":
+      return put(ctx, CHEST, CHEST_PALETTE, "chest", px, py);
+    case "p":
+      return put(ctx, POTION, POTION_PALETTE, "potion", px, py);
+    case "m":
+      return put(ctx, MUSHROOMS, MUSHROOM_PALETTE, "shroom", px, py, d.x > 8);
+    case "r":
+      return put(ctx, RUBBLE, RUBBLE_PALETTE, "rubble", px, py);
+    case "o":
+      return put(ctx, COIN_FRAMES[f(300)], COIN_PALETTE, "coin" + f(300), px, py);
   }
 }
 
@@ -96,7 +219,6 @@ function drawPlayer(ctx: CanvasRenderingContext2D, s: DrawState) {
   const { x, y } = drawPos(s.player);
   const px = Math.round(x * TILE);
   const py = Math.round(y * TILE);
-  // frame melangkah di paruh pertama tiap langkah, bergantian kiri-kanan
   const stepping = isMoving(s.player) && s.player.moveT < 0.5;
   const frame = stepping ? 1 : 0;
   const lvl = Math.min(Math.max(s.level, 1), LEVEL_PALETTES.length) - 1;
@@ -104,35 +226,99 @@ function drawPlayer(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.drawImage(bake(GNOME_FRAMES[s.player.dir][frame], LEVEL_PALETTES[lvl], `p${lvl}${s.player.dir}${frame}`), px, py - (stepping ? 1 : 0));
 }
 
-/** Penanda kecil yang memantul di atas objek yang bisa diajak berinteraksi. */
-function drawMarker(ctx: CanvasRenderingContext2D, o: RoomObject, timeMs: number) {
-  const bob = Math.floor(timeMs / 250) % 2;
-  const cx = o.x * TILE + 8;
-  const top = o.y * TILE - 6 - bob;
+/** Slime yang mondar-mandir pelan di sisi kanan ruangan (hiasan). */
+function drawSlime(ctx: CanvasRenderingContext2D, s: DrawState) {
+  const t = s.timeMs;
+  const x = 10 * TILE + Math.round(Math.sin(t / 2600) * 22);
+  const f = Math.floor(t / 450) % 2;
+  put(ctx, SLIME_FRAMES[f], SLIMES[s.floorIndex % SLIMES.length], `slime${s.floorIndex}-${f}`, x, 8 * TILE);
+}
+
+function drawBat(ctx: CanvasRenderingContext2D, t: number) {
+  const span = VIEW_W + 80;
+  const x = ((t * 0.035) % span) - 40;
+  const y = 40 + Math.sin(t / 320) * 10;
+  const f = Math.floor(t / 110) % 2;
+  ctx.drawImage(bake(BAT_FRAMES[f], BAT_PALETTE, "bat" + f), Math.round(x), Math.round(y));
+}
+
+/** Penanda quest di atas altar: "!" emas yang memantul (atau ✔ kalau sudah lulus). */
+function drawQuestMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
+  const altar = s.room.objects.find((o) => o.kind === "altar");
+  if (!altar) return;
+  const bob = Math.round(Math.sin(s.timeMs / 220) * 2);
+  const cx = altar.x * TILE + 8;
+  const top = altar.y * TILE - 14 + bob;
   ctx.fillStyle = "#1a1c2c";
-  ctx.fillRect(cx - 3, top - 1, 7, 5);
-  ctx.fillStyle = "#ffcd75";
-  ctx.fillRect(cx - 2, top, 5, 1);
-  ctx.fillRect(cx - 1, top + 1, 3, 1);
-  ctx.fillRect(cx, top + 2, 1, 1);
+  ctx.fillRect(cx - 4, top - 1, 9, 12);
+  if (s.cleared) {
+    ctx.fillStyle = "#38b764";
+    for (const [x, y] of [[-2, 5], [-1, 6], [0, 7], [1, 6], [2, 5], [3, 4], [2, 3]]) ctx.fillRect(cx + x, top + y, 1, 1);
+  } else {
+    ctx.fillStyle = "#ffcd75";
+    ctx.fillRect(cx - 1, top + 1, 3, 6);
+    ctx.fillRect(cx - 1, top + 8, 3, 2);
+    ctx.fillStyle = "#fff6a0";
+    ctx.fillRect(cx - 1, top + 1, 1, 6);
+  }
+}
+
+/** Panah di lantai yang menuntun pemain baru ke altar. */
+function drawGuide(ctx: CanvasRenderingContext2D, s: DrawState) {
+  if (s.cleared || s.nearAltar) return;
+  const altar = s.room.objects.find((o) => o.kind === "altar");
+  if (!altar) return;
+  const phase = Math.floor(s.timeMs / 250) % 4;
+  for (let i = 0; i < 4; i++) {
+    const y = (altar.y + 2 + i) * TILE + 6;
+    ctx.fillStyle = `rgba(255,205,117,${i === 3 - phase ? 0.85 : 0.25})`;
+    const cx = (altar.x + 1) * TILE + 8;
+    ctx.fillRect(cx - 1, y, 3, 1);
+    ctx.fillRect(cx - 2, y + 1, 2, 1);
+    ctx.fillRect(cx + 1, y + 1, 2, 1);
+  }
 }
 
 export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.imageSmoothingEnabled = false;
   drawTiles(ctx, s);
 
-  // Urutkan objek & pemain berdasarkan baris supaya yang di depan menutupi yang di belakang.
-  const playerRow = drawPos(s.player).y;
-  const objects = s.room.objects.filter((o) => o.kind !== "stairs").sort((a, b) => a.y - b.y);
-  let playerDrawn = false;
-  for (const o of objects) {
-    if (!playerDrawn && playerRow < o.y) {
-      drawPlayer(ctx, s);
-      playerDrawn = true;
-    }
-    drawObject(ctx, o, s.timeMs);
+  const altar = s.room.objects.find((o) => o.kind === "altar");
+  if (altar) drawRuneCircle(ctx, altar.x * TILE + 8, altar.y * TILE + 11, 22, 11, s.timeMs, s.nearAltar ? 0.3 : 0);
+  // karpet dari tangga ke altar
+  if (altar) {
+    ctx.fillStyle = "#6b2438";
+    ctx.fillRect(7 * TILE + 2, TILE, 2 * TILE - 4, (altar.y - 1) * TILE - 2);
+    ctx.fillStyle = "#ffcd75";
+    ctx.fillRect(7 * TILE + 3, TILE, 1, (altar.y - 1) * TILE - 2);
+    ctx.fillRect(9 * TILE - 4, TILE, 1, (altar.y - 1) * TILE - 2);
   }
-  if (!playerDrawn) drawPlayer(ctx, s);
+  drawWallDecor(ctx, s);
+  drawGuide(ctx, s);
 
-  if (s.facing) drawMarker(ctx, s.facing, s.timeMs);
+  // dekorasi + altar + pemain, diurutkan berdasar baris
+  const items: { y: number; draw: () => void }[] = [
+    ...s.room.decor.map((d) => ({ y: d.y, draw: () => drawDecor(ctx, d, s) })),
+    ...(altar ? [{ y: altar.y, draw: () => put(ctx, ALTAR, STONE_PALETTE, "altar", altar.x * TILE, altar.y * TILE) }] : []),
+    { y: 8, draw: () => drawSlime(ctx, s) },
+    { y: drawPos(s.player).y + 0.01, draw: () => drawPlayer(ctx, s) },
+  ];
+  items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());
+
+  const lights = lightsFor(s.room, s);
+  drawLighting(ctx, VIEW_W, VIEW_H, lights, s.timeMs, 0.5);
+  s.fx.embers = tickEmbers(s.fx.embers, lights, s.dtMs);
+  drawEmbers(ctx, s.fx.embers);
+  drawFireflies(
+    ctx,
+    [
+      [2 * TILE, 3 * TILE, "#73eff7"],
+      [13 * TILE, 2 * TILE, "#f0c8ff"],
+      [8 * TILE, 4 * TILE, "#73eff7"],
+      [3 * TILE, 9 * TILE, "#a7f070"],
+    ],
+    s.timeMs,
+  );
+  drawBat(ctx, s.timeMs);
+  drawQuestMarker(ctx, s);
 }

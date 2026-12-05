@@ -1,82 +1,86 @@
-// Peta ruangan. Satu karakter = satu tile (16×16 px):
-//   #  dinding        .  lantai        T  dinding dengan obor
+// Peta ruangan. Satu karakter = satu tile (16×16 px).
+//   #  dinding          .  lantai          T  dinding dengan obor
 //   S  tangga ke lantai berikutnya (tertutup jeruji sampai lantai lulus)
-//   G  gnome batu penjaga (dialog + quest)
-//   P  prasasti (pelajaran)            Q  gnome bijak (kuis)
-//   A  altar (submit realm)            B  rak buku (pendalaman)
-//   @  posisi awal pemain (lantai)
+//   A  altar: satu-satunya objek interaktif (membuka pop-up quest)
+//   ~  kolam rune       @  posisi awal pemain
+// Dekorasi (gameplay tetap sederhana; ini hanya tampilan):
+//   menghalangi: k rak buku · n kandil · G gnome penjaga · Q gnome bijak
+//                b tong · c peti kayu · x kristal · h peti harta · p ramuan
+//   bisa dilewati: m jamur · r puing · o koin
 
 export const ROOM_W = 16;
 export const ROOM_H = 12;
 
-const F1_MAP = [
+const MAP = [
   "##T####SS####T##",
-  "#B......G.....B#",
-  "#..............#",
-  "#..P...........#",
-  "#..............#",
-  "#.......A......#",
-  "#..............#",
-  "#...........Q..#",
-  "#..............#",
-  "#..............#",
-  "#.......@......#",
+  "#kk.n.G..G.n.xx#",
+  "#~~............#",
+  "#~~............#",
+  "#x.....A.......#",
+  "#.m........o.hp#",
+  "#.............b#",
+  "#r...........bc#",
+  "#..Q..........m#",
+  "#m.....r.......#",
+  "#n......@.....n#",
   "################",
 ] as const;
 
-export type ObjectKind = "guardian" | "tablet" | "sage" | "altar" | "bookshelf" | "stairs";
-
+export type ObjectKind = "altar" | "stairs";
 export type RoomObject = { kind: ObjectKind; x: number; y: number };
+export type DecorItem = { ch: string; x: number; y: number };
 
 export type Room = {
-  tiles: string[]; // peta mentah
+  tiles: string[];
   objects: RoomObject[];
+  decor: DecorItem[];
   spawn: { x: number; y: number };
 };
 
-const KIND_OF: Record<string, ObjectKind> = {
-  G: "guardian",
-  P: "tablet",
-  Q: "sage",
-  A: "altar",
-  B: "bookshelf",
-  S: "stairs",
-};
+const DECOR = "knGQbcxhpmro";
+const BLOCKING = new Set("knGQbcxhp");
 
 function parse(map: readonly string[]): Room {
   if (map.length !== ROOM_H || map.some((r) => r.length !== ROOM_W)) throw new Error("room must be 16×12");
   const objects: RoomObject[] = [];
+  const decor: DecorItem[] = [];
   let spawn = { x: 1, y: 1 };
-  map.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (KIND_OF[ch]) objects.push({ kind: KIND_OF[ch], x, y });
-      if (ch === "@") spawn = { x, y };
-    }),
+  const tiles = map.map((row, y) =>
+    [...row]
+      .map((ch, x) => {
+        if (ch === "A") objects.push({ kind: "altar", x, y });
+        if (ch === "S") objects.push({ kind: "stairs", x, y });
+        if (ch === "@") spawn = { x, y };
+        if (DECOR.includes(ch)) decor.push({ ch, x, y });
+        // di peta tile, objek & dekorasi berdiri di atas lantai
+        return ch === "A" || ch === "@" || DECOR.includes(ch) ? "." : ch;
+      })
+      .join(""),
   );
-  return { tiles: [...map], objects, spawn };
+  return { tiles, objects, decor, spawn };
 }
 
-// Untuk MVP semua lantai memakai tata letak yang sama; dekorasi per lantai
-// (warna obor, tata letak berbeda) menyusul di task 6.8.
-const ROOMS = { f1: parse(F1_MAP) } as const;
+// Semua lantai memakai tata letak yang sama; warna panji, slime, dsb. berbeda per lantai.
+const ROOM = parse(MAP);
 
 export function roomFor(floorID: string): Room {
-  return ROOMS[floorID as keyof typeof ROOMS] ?? ROOMS.f1;
+  void floorID;
+  return ROOM;
 }
 
 export const tileAt = (room: Room, x: number, y: number) => room.tiles[y]?.[x] ?? "#";
 
-export const objectAt = (room: Room, x: number, y: number) =>
-  room.objects.find((o) => o.x === x && o.y === y);
+export const objectAt = (room: Room, x: number, y: number) => room.objects.find((o) => o.x === x && o.y === y);
 
-const isWall = (ch: string) => ch === "#" || ch === "T";
+export const isWall = (ch: string) => ch === "#" || ch === "T";
 
 /** Bisakah pemain berdiri di (x, y)? Tangga hanya bisa diinjak kalau terbuka. */
 export function isWalkable(room: Room, x: number, y: number, stairsOpen: boolean): boolean {
   const ch = tileAt(room, x, y);
   if (ch === "S") return stairsOpen;
-  if (isWall(ch)) return false;
-  return !objectAt(room, x, y); // objek (NPC, altar, dll.) menghalangi
+  if (isWall(ch) || ch === "~") return false;
+  if (room.decor.some((d) => d.x === x && d.y === y && BLOCKING.has(d.ch))) return false;
+  return !objectAt(room, x, y);
 }
 
 /** Dinding bata (menghadap kamera) kalau tile di bawahnya bukan dinding. */
