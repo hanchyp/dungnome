@@ -84,6 +84,8 @@ export function QuestPanel({ floor, cleared, locked, hasNext, onClose, onCleared
       setSuccess(true);
       onCleared();
     } catch (e) {
+      // pesan lengkap (termasuk respons Adena) untuk debugging di DevTools
+      console.error("[dungnome] quest failed", e, (e as { response?: unknown }).response);
       setError(friendlyError(e));
     } finally {
       setRunning(false);
