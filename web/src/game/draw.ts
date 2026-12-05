@@ -135,6 +135,24 @@ function lightsFor(room: Room, s: DrawState): Light[] {
   return L;
 }
 
+/** Lantai yang diapit kolam di kiri dan kanan (≤2 tile) = jembatan kayu. */
+function isBridge(room: Room, x: number, y: number): boolean {
+  const pool = (dx: number) => tileAt(room, x + dx, y) === "~";
+  return (pool(-1) || (tileAt(room, x - 1, y) === "." && pool(-2))) && (pool(1) || (tileAt(room, x + 1, y) === "." && pool(2)));
+}
+
+function drawBridge(ctx: CanvasRenderingContext2D, px: number, py: number, railLeft: boolean, railRight: boolean) {
+  ctx.fillStyle = "#8f563b";
+  ctx.fillRect(px, py, TILE, TILE);
+  ctx.fillStyle = "#5d3a2a";
+  for (let i = 0; i < TILE; i += 4) ctx.fillRect(px, py + i + 3, TILE, 1); // celah antar papan
+  ctx.fillStyle = "#b86f50";
+  for (let i = 0; i < TILE; i += 4) ctx.fillRect(px + ((i * 5) % 11), py + i, 3, 1); // serat kayu
+  ctx.fillStyle = "#3e2731";
+  if (railLeft) ctx.fillRect(px, py, 2, TILE);
+  if (railRight) ctx.fillRect(px + TILE - 2, py, 2, TILE);
+}
+
 function drawTiles(ctx: CanvasRenderingContext2D, s: DrawState) {
   const torch = Math.floor(s.timeMs / 220) % 2;
   const pool = Math.floor(s.timeMs / 500) % 2;
@@ -153,6 +171,8 @@ function drawTiles(ctx: CanvasRenderingContext2D, s: DrawState) {
         if (!s.stairsOpen) ctx.drawImage(bake(GATE, GATE_PALETTE, "gate"), px, py);
       } else if (ch === "~") {
         ctx.drawImage(bakePool((pool + x + y) % 2), px, py);
+      } else if (isBridge(s.room, x, y)) {
+        drawBridge(ctx, px, py, tileAt(s.room, x - 1, y) === "~", tileAt(s.room, x + 1, y) === "~");
       } else {
         ctx.drawImage(bakeFloor(h % 8), px, py);
         if (isWall(tileAt(s.room, x, y - 1))) {
@@ -177,7 +197,9 @@ function drawWallDecor(ctx: CanvasRenderingContext2D, s: DrawState) {
   put(ctx, VINES, VINES_PALETTE, "vines", 12 * TILE, 0, true);
   put(ctx, COBWEB, COBWEB_PALETTE, "web", 3 * TILE, TILE);
   put(ctx, COBWEB, COBWEB_PALETTE, "web", 12 * TILE, TILE, true);
-  put(ctx, COBWEB, COBWEB_PALETTE, "web", 14 * TILE, 9 * TILE, true);
+  // sarang di sudut bawah hanya kalau lantainya kosong (bukan kolam/dekorasi)
+  if (tileAt(s.room, 14, 9) === "." && !s.room.decor.some((d) => d.x === 14 && d.y === 9))
+    put(ctx, COBWEB, COBWEB_PALETTE, "web", 14 * TILE, 9 * TILE, true);
 }
 
 function drawDecor(ctx: CanvasRenderingContext2D, d: DecorItem, s: DrawState) {
@@ -231,7 +253,7 @@ function drawSlime(ctx: CanvasRenderingContext2D, s: DrawState) {
   const t = s.timeMs;
   const x = 10 * TILE + Math.round(Math.sin(t / 2600) * 22);
   const f = Math.floor(t / 450) % 2;
-  put(ctx, SLIME_FRAMES[f], SLIMES[s.floorIndex % SLIMES.length], `slime${s.floorIndex}-${f}`, x, 8 * TILE);
+  put(ctx, SLIME_FRAMES[f], SLIMES[s.floorIndex % SLIMES.length], `slime${s.floorIndex}-${f}`, x, s.room.slimeY * TILE);
 }
 
 function drawBat(ctx: CanvasRenderingContext2D, t: number) {
@@ -309,7 +331,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
   const items: { y: number; draw: () => void }[] = [
     ...s.room.decor.map((d) => ({ y: d.y, draw: () => drawDecor(ctx, d, s) })),
     ...(altar ? [{ y: altar.y, draw: () => put(ctx, ALTAR, STONE_PALETTE, "altar", altar.x * TILE, altar.y * TILE) }] : []),
-    { y: 8, draw: () => drawSlime(ctx, s) },
+    { y: s.room.slimeY, draw: () => drawSlime(ctx, s) },
     { y: drawPos(s.player).y + 0.01, draw: () => drawPlayer(ctx, s) },
   ];
   items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());

@@ -200,7 +200,7 @@ function blocked(x: number, y: number, actors: Actor[], self: Actor): boolean {
 }
 
 function actor(x: number, y: number, palette: Palette, key: string, wander: boolean, dir: Dir = "down", bob = false): Actor {
-  const p = newPlayer({ tiles: [], objects: [], decor: [], spawn: { x, y } });
+  const p = newPlayer({ tiles: [], objects: [], decor: [], slimeY: 0, spawn: { x, y } });
   p.dir = dir;
   return { p, palette, key, wander, nextTurn: 0, bob };
 }
