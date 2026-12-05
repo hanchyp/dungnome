@@ -104,9 +104,11 @@ export function GameCanvas(props: Props) {
     if (o && !live.current.paused) live.current.onInteract(o);
   }, []);
 
-  const press = useCallback((d: Dir) => {
+  // `repeat` = event auto-repeat dari keyboard saat tombol ditahan: bukan ketukan
+  // baru, jadi tidak boleh mengisi tapRef (kalau iya, gnome melangkah lagi setelah dilepas).
+  const press = useCallback((d: Dir, repeat = false) => {
     heldRef.current = [...heldRef.current.filter((x) => x !== d), d];
-    tapRef.current = d;
+    if (!repeat) tapRef.current = d;
   }, []);
   const release = useCallback((d: Dir) => {
     heldRef.current = heldRef.current.filter((x) => x !== d);
@@ -119,7 +121,7 @@ export function GameCanvas(props: Props) {
       const d = KEY_DIR[e.key];
       if (d) {
         e.preventDefault();
-        press(d);
+        press(d, e.repeat);
       } else if (INTERACT_KEYS.has(e.key) && !e.repeat) {
         e.preventDefault();
         interact();
@@ -155,13 +157,16 @@ export function GameCanvas(props: Props) {
       }
       const auto = autoRef.current.length > 0;
       let held = L.paused ? null : (heldRef.current.at(-1) ?? tapRef.current);
-      if (!isMoving(p)) tapRef.current = null;
+      const stepsBefore = p.steps;
       if (auto) held = isMoving(p) ? null : autoRef.current.shift()!; // autopilot menimpa input
       // autopilot boleh menginjak tangga walau prop stairsOpen belum sempat diperbarui
       if (update(p, room, held, dt, L.stairsOpen || auto) === "stairs") {
         autoRef.current = [];
         L.onStairs();
       }
+      // Ketukan habis begitu dipakai: langkah dimulai, atau gnome diam (sudah menoleh/terhalang).
+      // Jadi setelah tombol dilepas tidak ada langkah "sisa".
+      if (p.steps !== stepsBefore || !isMoving(p)) tapRef.current = null;
 
       const n = L.paused ? nearRef.current : near(p, room);
       if (n !== nearRef.current) {
