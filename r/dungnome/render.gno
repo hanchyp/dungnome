@@ -5,7 +5,6 @@ package dungnome
 // Semua teks yang berasal dari URL disanitasi sebelum ditampilkan (AC-VIEW-4).
 
 import (
-	"sort"
 	"strconv"
 	"strings"
 
@@ -37,7 +36,7 @@ func Render(path string) string {
 	return renderNotFound(path)
 }
 
-// webPath: "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome" → "/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome" (untuk link gnoweb).
+// webPath: "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1" → "/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1" (untuk link gnoweb).
 func webPath() string { return strings.TrimPrefix(realmPath, "gno.land") }
 
 func link(sub string) string { return webPath() + ":" + sub }
@@ -215,12 +214,7 @@ func (l heroList) Less(i, j int) bool {
 }
 
 func renderHall() string {
-	list := make([]*Hero, 0, heroes.Size())
-	heroes.Iterate("", "", func(_ string, v any) bool {
-		list = append(list, v.(*Hero))
-		return false
-	})
-	sort.Sort(heroList(list))
+	list := rankedHeroes()
 
 	var b strings.Builder
 	b.WriteString("# 🏆 Hall of Fame\n\n")

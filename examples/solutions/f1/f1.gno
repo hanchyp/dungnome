@@ -2,7 +2,7 @@
 // hero-alice ke gno.land/r/g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg/dungeon/f1.
 package f1
 
-import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 
 type greeter struct{}
 

@@ -32,7 +32,7 @@ func TestRenderHome(t *testing.T) {
 	has(t, out, "data:image/svg+xml;base64,")
 	has(t, out, "("+webPath()+":floor/f1)")
 	has(t, out, "**0** heroes")
-	uassert.Equal(t, "/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome", webPath())
+	uassert.Equal(t, "/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1", webPath())
 }
 
 // AC-VIEW-2
@@ -41,7 +41,7 @@ func TestRenderFloor(t *testing.T) {
 	out := Render("floor/f1")
 	has(t, out, "F1 · The Greeting Hall")
 	has(t, out, "type Greeter interface")
-	has(t, out, `import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"`)
+	has(t, out, `import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"`)
 	has(t, out, `dungnome.Submit(cross(cur), "f1", greeter{})`)
 	has(t, out, "Nobody has cleared this floor yet")
 	hasNot(t, out, "{{REALM}}")

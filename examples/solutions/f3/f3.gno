@@ -4,7 +4,7 @@ package f3
 
 import (
 	"gno.land/p/nt/avl/v0"
-	"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+	"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 )
 
 type vault struct{ t *avl.Tree }

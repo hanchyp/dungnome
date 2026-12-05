@@ -2,7 +2,7 @@
 // fungsi publiknya (Seal), bukan menyalin rumusnya.
 package f4
 
-import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 
 type herald struct{}
 

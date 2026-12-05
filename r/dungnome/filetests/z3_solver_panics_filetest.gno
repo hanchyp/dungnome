@@ -2,7 +2,7 @@
 // Kode pemain sendiri yang panic → transaksi gagal, Dungnome tidak berubah. AC-SUB-8
 package quest
 
-import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 
 type grumpy struct{}
 

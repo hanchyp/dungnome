@@ -38,7 +38,7 @@ var (
 	paused      bool
 	heroes      = avl.NewTree() // address string → *Hero
 	totalClears int
-	realmPath   string // path realm ini, mis. "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome" (untuk link & kerangka kode)
+	realmPath   string // path realm ini, mis. "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1" (untuk link & kerangka kode)
 )
 
 func init() {

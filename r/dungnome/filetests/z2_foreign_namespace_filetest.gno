@@ -2,7 +2,7 @@
 // Realm di namespace alamat lain, tx ditandatangani penandatangan default → ditolak. AC-SUB-3
 package quest
 
-import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 
 type greeter struct{}
 

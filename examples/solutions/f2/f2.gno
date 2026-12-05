@@ -1,7 +1,7 @@
 // Solusi referensi F2 (The Render Shrine).
 package f2
 
-import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"
+import "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"
 
 type shrine struct{}
 
