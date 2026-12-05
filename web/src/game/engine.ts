@@ -57,6 +57,33 @@ export function update(p: Player, room: Room, held: Dir | null, dtMs: number, st
   return null;
 }
 
+/**
+ * Jalur terpendek (BFS) dari posisi pemain ke tile pertama yang memenuhi
+ * `goal`, sebagai daftar arah. Dipakai untuk "autopilot" (gnome berjalan sendiri).
+ */
+export function findPath(room: Room, from: { x: number; y: number }, goal: (x: number, y: number) => boolean, stairsOpen: boolean): Dir[] {
+  const key = (x: number, y: number) => `${x},${y}`;
+  const prev = new Map<string, { k: string; d: Dir } | null>([[key(from.x, from.y), null]]);
+  const queue: [number, number][] = [[from.x, from.y]];
+  while (queue.length) {
+    const [x, y] = queue.shift()!;
+    if (goal(x, y) && !(x === from.x && y === from.y)) {
+      const path: Dir[] = [];
+      for (let k = key(x, y), p = prev.get(k); p; k = p.k, p = prev.get(k)) path.unshift(p.d);
+      return path;
+    }
+    for (const d of Object.keys(DELTA) as Dir[]) {
+      const [dx, dy] = DELTA[d];
+      const nx = x + dx;
+      const ny = y + dy;
+      if (prev.has(key(nx, ny)) || !isWalkable(room, nx, ny, stairsOpen)) continue;
+      prev.set(key(nx, ny), { k: key(x, y), d });
+      queue.push([nx, ny]);
+    }
+  }
+  return [];
+}
+
 /** Posisi gambar (dalam satuan tile, pecahan saat bergerak). */
 export function drawPos(p: Player): { x: number; y: number } {
   const t = p.moveT;

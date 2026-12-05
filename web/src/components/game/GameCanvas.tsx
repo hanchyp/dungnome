@@ -4,12 +4,12 @@
 // State yang berubah tiap frame disimpan di ref (bukan state React) supaya
 // tidak memicu render ulang 60× per detik.
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { near, newPlayer, update, isMoving } from "@/game/engine";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { drawPos, findPath, near, newPlayer, update, isMoving } from "@/game/engine";
 import { drawFrame, VIEW_H, VIEW_W } from "@/game/draw";
 import type { Ember } from "@/game/fx";
-import type { Room, RoomObject } from "@/game/room";
-import type { Dir } from "@/game/sprites";
+import { tileAt, type Room, type RoomObject } from "@/game/room";
+import { TILE, type Dir } from "@/game/sprites";
 
 const KEY_DIR: Record<string, Dir> = {
   ArrowUp: "up",
@@ -33,12 +33,20 @@ type Props = {
   onInteract: (o: RoomObject) => void;
   onNearChange: (o: RoomObject | undefined) => void;
   onStairs: () => void;
+  ref?: Ref<GameHandle>;
+};
+
+/** Kendali dari luar: posisi gnome di layar (untuk pusat iris) dan autopilot. */
+export type GameHandle = {
+  playerScreen: () => { x: number; y: number };
+  /** Gnome berjalan sendiri ke tangga; input pemain diabaikan selama berjalan. */
+  walkToStairs: () => boolean;
 };
 
 type Fit = { s: number; res: number };
 
 export function GameCanvas(props: Props) {
-  const { room } = props;
+  const { room, floorIndex, ref: handleRef } = props;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [fit, setFit] = useState<Fit>({ s: 3, res: 3 });
@@ -48,6 +56,22 @@ export function GameCanvas(props: Props) {
   const tapRef = useRef<Dir | null>(null); // ketukan singkat yang dilepas sebelum frame berikutnya
   const nearRef = useRef<RoomObject | undefined>(undefined);
   const fxRef = useRef<{ embers: Ember[] }>({ embers: [] });
+  const autoRef = useRef<Dir[]>([]); // langkah autopilot yang tersisa
+  const fitRef = useRef(fit); // salinan skala untuk dibaca di luar render
+
+  useImperativeHandle(handleRef, () => ({
+    playerScreen: () => {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const { x, y } = drawPos(playerRef.current);
+      const s = fitRef.current.s;
+      return { x: rect.left + (x * TILE + 8) * s, y: rect.top + (y * TILE + 8) * s };
+    },
+    walkToStairs: () => {
+      autoRef.current = findPath(room, playerRef.current, (x, y) => tileAt(room, x, y) === "S", true);
+      return autoRef.current.length > 0;
+    },
+  }));
 
   // Prop terbaru untuk dipakai di dalam loop tanpa me-restart loop.
   const live = useRef(props);
@@ -58,7 +82,8 @@ export function GameCanvas(props: Props) {
   // Ruangan/lantai baru → pemain kembali ke posisi awal.
   useEffect(() => {
     playerRef.current = newPlayer(room);
-  }, [room, props.floorIndex]);
+    autoRef.current = [];
+  }, [room, floorIndex]);
 
   // Skala "contain": ruangan sebesar mungkin tanpa terpotong.
   useEffect(() => {
@@ -66,7 +91,9 @@ export function GameCanvas(props: Props) {
     if (!el) return;
     const ro = new ResizeObserver(() => {
       const s = Math.min(el.clientWidth / VIEW_W, el.clientHeight / VIEW_H);
-      setFit({ s, res: Math.min(8, Math.max(1, Math.ceil(s * (window.devicePixelRatio || 1)))) });
+      const next = { s, res: Math.min(8, Math.max(1, Math.ceil(s * (window.devicePixelRatio || 1)))) };
+      fitRef.current = next;
+      setFit(next);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -126,9 +153,15 @@ export function GameCanvas(props: Props) {
         heldRef.current = [];
         tapRef.current = null;
       }
-      const held = L.paused ? null : (heldRef.current.at(-1) ?? tapRef.current);
+      const auto = autoRef.current.length > 0;
+      let held = L.paused ? null : (heldRef.current.at(-1) ?? tapRef.current);
       if (!isMoving(p)) tapRef.current = null;
-      if (update(p, room, held, dt, L.stairsOpen) === "stairs") L.onStairs();
+      if (auto) held = isMoving(p) ? null : autoRef.current.shift()!; // autopilot menimpa input
+      // autopilot boleh menginjak tangga walau prop stairsOpen belum sempat diperbarui
+      if (update(p, room, held, dt, L.stairsOpen || auto) === "stairs") {
+        autoRef.current = [];
+        L.onStairs();
+      }
 
       const n = L.paused ? nearRef.current : near(p, room);
       if (n !== nearRef.current) {
