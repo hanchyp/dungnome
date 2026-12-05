@@ -11,12 +11,13 @@ import { MenuScene, type ScreenRect } from "@/components/menu/MenuScene";
 import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
+import { gnot, WalletPanel } from "@/components/WalletPanel";
 import { config, gnowebLink } from "@/lib/config";
 import { getFloors, getHall, getStats, type FloorView, type HallEntry, type StatsView } from "@/lib/dungnome";
 import { ALTAR, BOOKSHELF, BOOKSHELF_PALETTE, GNOME_FRAMES, GUARDIAN_PALETTE, LEVEL_PALETTES, SAGE_PALETTE, STONE_PALETTE, TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
 import { KEY, KEY_PALETTE } from "@/game/decor";
 
-type Popup = "how" | "hall" | null;
+type Popup = "how" | "hall" | "wallet" | null;
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -48,9 +49,16 @@ export default function Landing() {
     { label: "How to Play", hint: "controls & the loop", run: () => setPopup("how") },
     { label: "Hall of Heroes", hint: "top delvers on-chain", run: openHall },
     {
-      label: wallet.address ? `Wallet ${short(wallet.address)}` : wallet.installed ? "Connect Adena" : "Get Adena",
-      hint: wallet.address ? (wallet.wrongNetwork ? `switch to ${config.chainId}` : "connected") : "track your progress",
-      run: () => (wallet.installed ? wallet.connect() : window.open("https://adena.app", "_blank", "noopener")),
+      label: wallet.mode === "game" ? "Game Wallet" : wallet.address ? `Adena ${short(wallet.address)}` : "Adena Wallet",
+      hint:
+        wallet.mode === "game"
+          ? wallet.gameBalance === null
+            ? "fund once, play without pop-ups"
+            : `${gnot(wallet.gameBalance)} GNOT${wallet.gameReady ? "" : " · fund it once"}`
+          : wallet.wrongNetwork
+            ? `switch to ${config.chainId}`
+            : "approve every transaction",
+      run: () => setPopup("wallet"),
     },
   ];
 
@@ -58,7 +66,7 @@ export default function Landing() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (popup) {
-        if (e.key === "Escape" || e.key === "Enter") {
+        if (e.key === "Escape" || (e.key === "Enter" && popup !== "wallet")) {
           e.preventDefault();
           setPopup(null);
         }
@@ -164,7 +172,7 @@ export default function Landing() {
       {popup && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-night/70 p-4" onClick={() => setPopup(null)}>
           <div onClick={(e) => e.stopPropagation()} className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-3">
-            {popup === "how" ? <HowToPlay stats={stats} /> : <Hall hall={hall} me={wallet.address} />}
+            {popup === "how" ? <HowToPlay stats={stats} /> : popup === "wallet" ? <WalletPanel /> : <Hall hall={hall} me={wallet.address} />}
             <p className="font-pixel mt-5 text-center text-[9px] text-ash">
               <button onClick={() => setPopup(null)} className="hover:text-bone">
                 [ESC] back to menu

@@ -14,6 +14,7 @@ import { QuestView } from "@/components/game/QuestView";
 import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
+import { gnot, WalletModal } from "@/components/WalletPanel";
 import { roomFor, type RoomObject } from "@/game/room";
 import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
 import { config } from "@/lib/config";
@@ -30,6 +31,9 @@ export default function Game() {
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [transit, setTransit] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [walletOpen, setWalletOpen] = useState(false);
+  const openWallet = useCallback(() => setWalletOpen(true), []);
+  const closeWallet = useCallback(() => setWalletOpen(false), []);
   const game = useRef<GameHandle>(null);
   const iris = useIris();
   const heroBefore = useRef<HeroCardView | null>(null);
@@ -165,7 +169,7 @@ export default function Game() {
         floorIndex={idx}
         stairsOpen={stairsOpen}
         cleared={isCleared}
-        paused={mode === "quest" || !!celebration || transit || !floor}
+        paused={mode === "quest" || !!celebration || transit || !floor || walletOpen}
         onInteract={onInteract}
         onNearChange={setNearObj}
         onStairs={onStairs}
@@ -207,12 +211,19 @@ export default function Game() {
                     {hero?.XP ?? 0} XP · {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
                     {wallet.wrongNetwork && <span className="text-torch"> ({config.chainId}?)</span>}
                   </>
-                ) : (
+                ) : wallet.mode === "adena" ? (
                   <button onClick={wallet.connect} className="pointer-events-auto text-sky underline">
                     {wallet.installed ? "connect Adena" : "get Adena"}
                   </button>
+                ) : (
+                  "…"
                 )}
               </p>
+              <button onClick={openWallet} className="mt-1 text-[10px] text-sky hover:text-bone" title="Game wallet">
+                {wallet.mode === "game"
+                  ? `⚡ ${wallet.gameBalance === null ? "…" : gnot(wallet.gameBalance)} GNOT${wallet.gameBalance !== null && !wallet.gameReady ? " · fund" : ""}`
+                  : "◆ Adena mode"}
+              </button>
             </div>
           </div>
         </Frame>
@@ -271,8 +282,11 @@ export default function Game() {
           onBack={backToRoom}
           onCleared={onCleared}
           onContinue={backToRoom}
+          onOpenWallet={openWallet}
         />
       )}
+
+      {walletOpen && <WalletModal onClose={closeWallet} />}
 
       {celebration && <FloorCleared c={celebration} onGo={onCelebrationGo} />}
 

@@ -1,14 +1,38 @@
 "use client";
 
-// State wallet untuk seluruh aplikasi: alamat yang terhubung + fungsi connect.
-// Komponen lain memakai `useWallet()`.
+// State wallet untuk seluruh aplikasi. Dua mode:
+// - "game"  (default): game wallet di browser menandatangani deploy + Submit
+//   sendiri. Adena hanya dipakai sekali untuk mengisi saldonya.
+// - "adena": setiap transaksi disetujui di popup Adena.
+// `address` selalu alamat yang dipakai bermain (pemilik progres hero).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { connectWallet, getAccount, isAdenaInstalled, onWalletChange } from "@/lib/adena";
+import { callRealm, connectWallet, deployPackage, getAccount, isAdenaInstalled, onWalletChange, sendCoins } from "@/lib/adena";
 import { config } from "@/lib/config";
+import { addressOf, exportKey, gameCall, gameDeploy, importKey, loadOrCreateKey, COST_PER_FLOOR } from "@/lib/gameWallet";
+import { qbalance } from "@/lib/gno/rpc";
+import type { QuestSigner } from "@/lib/quest";
+
+export type WalletMode = "game" | "adena";
 
 type WalletState = {
+  mode: WalletMode;
+  setMode: (m: WalletMode) => void;
+  /** Alamat yang dipakai bermain (game wallet atau Adena, sesuai mode). */
   address: string | null;
+  adenaAddress: string | null;
+  gameAddress: string | null;
+  /** Saldo game wallet dalam ugnot (null = belum diketahui). */
+  gameBalance: number | null;
+  /** Saldo cukup untuk mengerjakan satu lantai lagi. */
+  gameReady: boolean;
+  refreshBalance: () => Promise<void>;
+  /** Mengisi game wallet dari Adena (satu popup). */
+  fundGame: (ugnot: number) => Promise<void>;
+  funding: boolean;
+  exportGameKey: () => string | null;
+  importGameKey: (hex: string) => void;
+  signer: QuestSigner;
   chainId: string | null;
   installed: boolean;
   connecting: boolean;
@@ -21,13 +45,60 @@ const WalletContext = createContext<WalletState | null>(null);
 
 const subscribeNoop = () => () => {};
 
+// Store kecil di atas localStorage, supaya mode & kunci bisa dibaca saat render
+// tanpa hydration mismatch (server selalu melihat nilai default).
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const MODE_KEY = "dungnome:mode";
+const readMode = (): WalletMode => (localStorage.getItem(MODE_KEY) === "adena" ? "adena" : "game");
+
 export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const [address, setAddress] = useState<string | null>(null);
+  const [adenaAddress, setAdenaAddress] = useState<string | null>(null);
   const [chainId, setChainId] = useState<string | null>(null);
   // window.adena hanya ada di browser: di server dianggap belum terpasang.
   const installed = useSyncExternalStore(subscribeNoop, isAdenaInstalled, () => false);
+  const mode = useSyncExternalStore(subscribe, readMode, () => "game" as WalletMode);
+  const gameKey = useSyncExternalStore(subscribe, loadOrCreateKey, () => null);
+  const [derived, setDerived] = useState<{ key: string; address: string } | null>(null);
+  const gameAddress = derived && derived.key === gameKey ? derived.address : null;
+  const [balance, setBalance] = useState<{ addr: string; ugnot: number } | null>(null);
+  const gameBalance = balance && balance.addr === gameAddress ? balance.ugnot : null;
   const [connecting, setConnecting] = useState(false);
+  const [funding, setFunding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Alamat game wallet diturunkan dari kuncinya (async karena library di-import dinamis).
+  useEffect(() => {
+    if (!gameKey) return;
+    let alive = true;
+    addressOf(gameKey).then((address) => alive && setDerived({ key: gameKey, address }));
+    return () => {
+      alive = false;
+    };
+  }, [gameKey]);
+
+  const refreshBalance = useCallback(async () => {
+    if (!gameAddress) return;
+    const ugnot = await qbalance(gameAddress).catch(() => null);
+    if (ugnot !== null) setBalance({ addr: gameAddress, ugnot });
+  }, [gameAddress]);
+
+  // Saldo dibaca saat alamat diketahui, lalu tiap 20 detik selama mode game.
+  useEffect(() => {
+    if (!gameAddress || mode !== "game") return;
+    let alive = true;
+    const tick = () => qbalance(gameAddress).then((ugnot) => alive && setBalance({ addr: gameAddress, ugnot }), () => {});
+    tick();
+    const id = setInterval(tick, 20_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [gameAddress, mode]);
 
   // Baca akun dari Adena (tanpa popup) kalau situs ini sudah pernah diizinkan,
   // dan baca ulang setiap kali pengguna ganti akun/jaringan di Adena.
@@ -38,10 +109,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       getAccount()
         .then((acc) => {
           if (!alive) return;
-          setAddress(acc.address);
+          setAdenaAddress(acc.address);
           setChainId(acc.chainId);
         })
-        .catch(() => alive && setAddress(null));
+        .catch(() => alive && setAdenaAddress(null));
     load();
     onWalletChange(load);
     return () => {
@@ -54,7 +125,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const acc = await connectWallet();
-      setAddress(acc.address);
+      setAdenaAddress(acc.address);
       setChainId(acc.chainId);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -63,17 +134,72 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setMode = useCallback((m: WalletMode) => {
+    localStorage.setItem(MODE_KEY, m);
+    notify();
+  }, []);
+
+  const fundGame = useCallback(
+    async (ugnot: number) => {
+      if (!gameAddress) return;
+      setFunding(true);
+      setError(null);
+      try {
+        await connectWallet(); // memastikan izin + jaringan benar (tanpa popup kalau sudah)
+        await sendCoins(gameAddress, ugnot);
+        await refreshBalance();
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+        throw e;
+      } finally {
+        setFunding(false);
+      }
+    },
+    [gameAddress, refreshBalance],
+  );
+
+  const importGameKey = useCallback((hex: string) => {
+    importKey(hex);
+    notify();
+  }, []);
+
+  const signer = useMemo<QuestSigner>(
+    () =>
+      mode === "game" && gameKey
+        ? {
+            deploy: (pkg) => gameDeploy(gameKey, pkg),
+            call: (path, func) => gameCall(gameKey, path, func),
+          }
+        : {
+            deploy: (pkg) => deployPackage(pkg),
+            call: (path, func) => callRealm({ pkgPath: path, func }),
+          },
+    [mode, gameKey],
+  );
+
   const value = useMemo<WalletState>(
     () => ({
-      address,
+      mode,
+      setMode,
+      address: mode === "game" ? gameAddress : adenaAddress,
+      adenaAddress,
+      gameAddress,
+      gameBalance,
+      gameReady: gameBalance !== null && gameBalance >= COST_PER_FLOOR,
+      refreshBalance,
+      fundGame,
+      funding,
+      exportGameKey: exportKey,
+      importGameKey,
+      signer,
       chainId,
       installed,
       connecting,
       error,
-      wrongNetwork: !!address && !!chainId && chainId !== config.chainId,
+      wrongNetwork: mode === "adena" && !!adenaAddress && !!chainId && chainId !== config.chainId,
       connect,
     }),
-    [address, chainId, installed, connecting, error, connect],
+    [mode, setMode, gameAddress, adenaAddress, gameBalance, refreshBalance, fundGame, funding, importGameKey, signer, chainId, installed, connecting, error, connect],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

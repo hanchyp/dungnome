@@ -6,6 +6,7 @@
 
 import { useState, type ReactNode } from "react";
 import { CHAPTERS, type Block } from "@/content/chapters";
+import { useWallet } from "@/components/WalletProvider";
 import { config } from "@/lib/config";
 import type { FloorView } from "@/lib/dungnome";
 
@@ -79,6 +80,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 type Tab = "learn" | "go" | "pitfalls" | "task" | "deeper";
 
 export function LessonPane({ floor }: { floor: FloorView }) {
+  const { mode } = useWallet();
   const ch = CHAPTERS[floor.ID];
   const [tab, setTab] = useState<Tab>(ch ? "learn" : "task");
   const tabs: { id: Tab; label: string }[] = ch
@@ -143,7 +145,7 @@ export function LessonPane({ floor }: { floor: FloorView }) {
             </details>
             <ol className="flex flex-col gap-1 text-[11px] text-slate">
               <li>1. Fill in the TODO in the code →</li>
-              <li>2. Press Deploy &amp; Submit and approve twice in Adena</li>
+              <li>2. Press Deploy &amp; Submit{mode === "adena" ? " and approve twice in Adena" : " (your game wallet signs it)"}</li>
               <li>3. The altar tests your realm on {config.chainId}</li>
             </ol>
           </div>

@@ -509,6 +509,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 6.10 Deploy Vercel + tautan di README
 - [ ] 6.11 (bertahap) Lantai F5 The Warden's Gate (realm + materi), lalu F6 The Toll Bridge (setelah spike banker)
 - [ ] 6.13 **Polish UI/UX** (10–11 Des). Isi task ini: Claude memberi tahu pengguna "sekarang waktunya polish UI/UX" setelah 6.7–6.9 selesai; detail polesan diputuskan bersama saat itu
+- [x] 6.14 **Game wallet** (approve sekali): kunci acak di localStorage menandatangani deploy + Submit sendiri; isi sekali dari Adena (`/bank.MsgSend`); panel wallet (saldo, cadangan/pulihkan kunci, mode Adena opsional); fee diturunkan (deploy 0,1 GNOT, submit 0,05 GNOT). E2E di browser: F1 lulus tanpa popup, ±0,89 GNOT per lantai (§10.3)
 - [x] 6.12 Main menu fullscreen di `/` (scene dungeon hidup dengan cahaya, partikel, makhluk; logo; menu keyboard; pop-up How to Play & Hall of Heroes; pita berita on-chain); game pindah ke `/play`
 
 ---
@@ -621,6 +622,8 @@ Tujuan: pengalaman "approve sekali" ala Privy. Adena wajib popup per tx, deploy 
 | Biaya | 6,72 GNOT (fee 5+1 GNOT + deposit storage ±0,72). Fee kita kebesaran: gnomcp cukup 20.000 ugnot per 10 jt gas. Untuk integrasi turunkan fee (±100k ugnot deploy, ±50k submit) supaya top-up awal ±5 GNOT cukup untuk semua lantai |
 
 Konsekuensi untuk integrasi: progres hero tercatat di alamat game wallet, bukan alamat Adena. Maka perlu export/import kunci (atau cadangan) dan teks yang jelas di UI. Adena tetap jadi opsi "mode dompet sendiri".
+
+**Integrasi (task 6.14):** mode default di web adalah game wallet. Uji E2E di browser (wallet `g1lzc0…za8x`, diisi 3 GNOT lewat forwarder): deploy → `inert` → `live` → Submit `cleared f1`, layar Floor cleared +100 XP dan Level Up muncul; biaya nyata 0,89 GNOT per lantai dengan fee baru.
 
 ---
 

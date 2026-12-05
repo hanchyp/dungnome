@@ -9,6 +9,8 @@ import { CodeEditor } from "@/components/game/CodeEditor";
 import { LessonPane } from "@/components/game/LessonPane";
 import { Frame } from "@/components/ui/Frame";
 import { useWallet } from "@/components/WalletProvider";
+import { gnot } from "@/components/WalletPanel";
+import { SUGGESTED_FUND } from "@/lib/gameWallet";
 import { config } from "@/lib/config";
 import type { FloorView } from "@/lib/dungnome";
 import { friendlyError, runQuest, type QuestProgress, type QuestStep } from "@/lib/quest";
@@ -20,19 +22,22 @@ type Props = {
   onBack: () => void; // kembali ke ruangan (tanpa lulus)
   onCleared: () => Promise<void> | void; // dipanggil sekali setelah Submit sukses
   onContinue: () => void; // tombol "Continue" setelah lulus
+  onOpenWallet: () => void; // buka panel game wallet (isi saldo, cadangan)
 };
 
-const STEPS: { id: QuestStep; label: string; sub: string }[] = [
-  { id: "deploy", label: "Deploy realm", sub: "sign #1 in Adena" },
+const steps = (game: boolean): { id: QuestStep; label: string; sub: string }[] => [
+  { id: "deploy", label: "Deploy realm", sub: game ? "auto-signed" : "sign #1 in Adena" },
   { id: "approve", label: "Chain activates it", sub: "a few seconds" },
-  { id: "submit", label: "Offer at the altar", sub: "sign #2 in Adena" },
+  { id: "submit", label: "Offer at the altar", sub: game ? "auto-signed" : "sign #2 in Adena" },
   { id: "done", label: "Floor cleared", sub: "XP + badge" },
 ];
 
 const draftKey = (addr: string | null, floor: string) => `dungnome:draft:${addr ?? "anon"}:${floor}`;
 
-export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinue }: Props) {
+export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinue, onOpenWallet }: Props) {
   const wallet = useWallet();
+  const game = wallet.mode === "game";
+  const STEPS = steps(game);
   const [code, setCode] = useState(() => {
     if (typeof window === "undefined") return floor.Starter;
     return localStorage.getItem(draftKey(wallet.address, floor.ID)) ?? floor.Starter;
@@ -61,7 +66,13 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
   }, [onBack, running]);
 
   async function go() {
-    if (!wallet.address) return wallet.connect();
+    if (game) {
+      if (!wallet.gameReady) {
+        if (!wallet.installed) return onOpenWallet();
+        return wallet.fundGame(SUGGESTED_FUND).catch(() => {});
+      }
+    } else if (!wallet.address) return wallet.connect();
+    if (!wallet.address) return;
     setRunning(true);
     setError(null);
     try {
@@ -70,6 +81,7 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
         floorID: floor.ID,
         code,
         deployedPath: deployed?.code === code ? deployed.path : undefined,
+        signer: wallet.signer,
         onProgress: (p) => {
           setProgress(p);
           if (p.step === "approve" && p.path) setDeployed({ path: p.path, code });
@@ -83,6 +95,7 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
       setError(friendlyError(e));
     } finally {
       setRunning(false);
+      if (game) wallet.refreshBalance();
     }
   }
 
@@ -174,9 +187,25 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
               ) : locked ? (
                 <p className="text-xs text-torch">This floor is sealed. Clear the floor below first.</p>
               ) : (
-                <button onClick={go} disabled={running || wallet.connecting} className="btn-pixel w-full bg-moss text-night">
+                <button onClick={go} disabled={running || wallet.connecting || wallet.funding || (game && wallet.gameBalance === null)} className={`btn-pixel w-full text-night ${game && !wallet.gameReady ? "bg-gold" : "bg-moss"}`}>
                   {running
-                    ? "⏳ Working on-chain… keep Adena open"
+                    ? game
+                      ? "⏳ Working on-chain…"
+                      : "⏳ Working on-chain… keep Adena open"
+                    : game
+                      ? wallet.gameBalance === null
+                        ? "Loading game wallet…"
+                        : wallet.funding
+                          ? "⏳ Approve the top-up in Adena…"
+                          : !wallet.gameReady
+                            ? wallet.installed
+                              ? `⚡ Fund game wallet (${gnot(SUGGESTED_FUND)} GNOT · 1 Adena approval)`
+                              : "⚡ Fund game wallet to deploy"
+                            : deployed?.code === code
+                              ? "⚔ Submit again"
+                              : practice
+                                ? "⚔ Deploy & Submit (practice · no XP)"
+                                : "⚔ Deploy & Submit"
                     : !wallet.address
                       ? wallet.installed
                         ? "Connect Adena to deploy"
@@ -187,6 +216,14 @@ export function QuestView({ floor, cleared, locked, onBack, onCleared, onContinu
                           ? "⚔ Deploy & Submit (practice · no XP)"
                           : "⚔ Deploy & Submit"}
                 </button>
+              )}
+              {game && (
+                <p className="text-[10px] text-slate">
+                  game wallet {wallet.gameBalance === null ? "…" : `${gnot(wallet.gameBalance)} GNOT`} ·{" "}
+                  <button onClick={onOpenWallet} className="text-sky underline hover:text-bone">
+                    manage
+                  </button>
+                </p>
               )}
               {deployed && (
                 <p className="truncate text-[10px] text-slate">
