@@ -145,3 +145,56 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ticker-track, .twinkle { animation: none; }
 }
+
+/* Editor kode */
+.editor { background: #12131f; }
+.tk-kw { color: #ef7d57; }
+.tk-str { color: #a7f070; }
+.tk-com { color: #566c86; font-style: italic; }
+.tk-num { color: #ffcd75; }
+.tk-bi { color: #73eff7; }
+.tk-fn { color: #41a6f6; }
+
+/* Tombol pixel besar */
+.btn-pixel {
+  padding: 12px 16px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3), inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 0 0 3px #1a1c2c;
+  transition: filter 0.1s, transform 0.05s;
+}
+.btn-pixel:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-pixel:active:not(:disabled) { transform: translateY(2px); }
+.btn-pixel:disabled { filter: grayscale(0.5) brightness(0.8); cursor: wait; }
+
+/* Langkah on-chain di pop-up quest */
+.step { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
+.step-now { color: #ffcd75; box-shadow: inset 0 0 0 2px #ffcd75; animation: pulse-step 1s steps(2) infinite; }
+.step-ok { color: #38b764; box-shadow: inset 0 0 0 2px #38b764; }
+.step-err { color: #f4f4f4; background: rgba(177, 62, 83, 0.25); box-shadow: inset 0 0 0 2px #b13e53; }
+@keyframes pulse-step { 50% { background: rgba(255, 205, 117, 0.12); } }
+
+/* Chip menara lantai di HUD bawah */
+.tower-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  color: #94b0c2;
+  background: rgba(26, 28, 44, 0.9);
+  box-shadow: 0 0 0 2px #333c57, 0 0 0 4px #1a1c2c;
+}
+.tower-chip:disabled { cursor: not-allowed; }
+.tower-chip.is-done { color: #38b764; }
+.tower-chip.is-here { color: #ffcd75; box-shadow: 0 0 0 2px #ffcd75, 0 0 0 4px #1a1c2c; }
+
+/* Judul lantai yang muncul saat naik tangga */
+.floor-banner { text-shadow: 0 3px 0 #1a1c2c, 0 0 18px rgba(255, 205, 117, 0.5); animation: banner-in 2.2s ease-out forwards; }
+@keyframes banner-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-now, .floor-banner { animation: none; }
+}

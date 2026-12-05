@@ -1,12 +1,13 @@
 "use client";
 
-// Canvas game + loop animasi + input (keyboard & D-pad sentuh).
-// State game yang berubah tiap frame disimpan di ref (bukan state React)
-// supaya tidak memicu render ulang 60× per detik.
+// Canvas game fullscreen + loop animasi + input (keyboard & D-pad sentuh).
+// State yang berubah tiap frame disimpan di ref (bukan state React) supaya
+// tidak memicu render ulang 60× per detik.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { facing, isMoving, newPlayer, update } from "@/game/engine";
+import { near, newPlayer, update, isMoving } from "@/game/engine";
 import { drawFrame, VIEW_H, VIEW_W } from "@/game/draw";
+import type { Ember } from "@/game/fx";
 import type { Room, RoomObject } from "@/game/room";
 import type { Dir } from "@/game/sprites";
 
@@ -25,57 +26,57 @@ const INTERACT_KEYS = new Set(["e", "E", " ", "Enter"]);
 type Props = {
   room: Room;
   level: number;
+  floorIndex: number;
   stairsOpen: boolean;
-  paused: boolean; // true saat dialog/pop-up terbuka
+  cleared: boolean;
+  paused: boolean; // true saat pop-up terbuka
   onInteract: (o: RoomObject) => void;
-  onFacingChange: (o: RoomObject | undefined) => void;
+  onNearChange: (o: RoomObject | undefined) => void;
   onStairs: () => void;
 };
 
-export function GameCanvas({ room, level, stairsOpen, paused, onInteract, onFacingChange, onStairs }: Props) {
+type Fit = { s: number; res: number };
+
+export function GameCanvas(props: Props) {
+  const { room } = props;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scale, setScale] = useState(3);
+  const [fit, setFit] = useState<Fit>({ s: 3, res: 3 });
 
   const playerRef = useRef(newPlayer(room));
   const heldRef = useRef<Dir[]>([]); // arah yang ditekan; yang terakhir menang
-  const facingRef = useRef<RoomObject | undefined>(undefined);
+  const tapRef = useRef<Dir | null>(null); // ketukan singkat yang dilepas sebelum frame berikutnya
+  const nearRef = useRef<RoomObject | undefined>(undefined);
+  const fxRef = useRef<{ embers: Ember[] }>({ embers: [] });
 
   // Prop terbaru untuk dipakai di dalam loop tanpa me-restart loop.
-  const live = useRef({ level, stairsOpen, paused, onInteract, onFacingChange, onStairs });
+  const live = useRef(props);
   useEffect(() => {
-    live.current = { level, stairsOpen, paused, onInteract, onFacingChange, onStairs };
+    live.current = props;
   });
 
-  // Ruangan baru → pemain kembali ke posisi awal.
+  // Ruangan/lantai baru → pemain kembali ke posisi awal.
   useEffect(() => {
     playerRef.current = newPlayer(room);
-  }, [room]);
+  }, [room, props.floorIndex]);
 
-  // Skala integer terbesar yang muat di lebar kontainer (pixel tetap tajam).
+  // Skala "contain": ruangan sebesar mungkin tanpa terpotong.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const fit = () => {
-      const byW = Math.floor(el.clientWidth / VIEW_W);
-      const byH = Math.floor((window.innerHeight - 140) / VIEW_H); // sisakan ruang HUD
-      setScale(Math.max(1, Math.min(5, byW, byH)));
-    };
-    const ro = new ResizeObserver(fit);
+    const ro = new ResizeObserver(() => {
+      const s = Math.min(el.clientWidth / VIEW_W, el.clientHeight / VIEW_H);
+      setFit({ s, res: Math.min(8, Math.max(1, Math.ceil(s * (window.devicePixelRatio || 1)))) });
+    });
     ro.observe(el);
-    window.addEventListener("resize", fit);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", fit);
-    };
+    return () => ro.disconnect();
   }, []);
 
   const interact = useCallback(() => {
-    const o = facingRef.current;
+    const o = nearRef.current;
     if (o && !live.current.paused) live.current.onInteract(o);
   }, []);
 
-  const tapRef = useRef<Dir | null>(null); // ketukan singkat yang dilepas sebelum frame berikutnya
   const press = useCallback((d: Dir) => {
     heldRef.current = [...heldRef.current.filter((x) => x !== d), d];
     tapRef.current = d;
@@ -87,12 +88,13 @@ export function GameCanvas({ room, level, stairsOpen, paused, onInteract, onFaci
   // Keyboard
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (live.current.paused) return;
       const d = KEY_DIR[e.key];
       if (d) {
         e.preventDefault();
         press(d);
       } else if (INTERACT_KEYS.has(e.key) && !e.repeat) {
-        if (!live.current.paused) e.preventDefault();
+        e.preventDefault();
         interact();
       }
     };
@@ -120,36 +122,51 @@ export function GameCanvas({ room, level, stairsOpen, paused, onInteract, onFaci
       last = now;
       const L = live.current;
       const p = playerRef.current;
+      if (L.paused) {
+        heldRef.current = [];
+        tapRef.current = null;
+      }
       const held = L.paused ? null : (heldRef.current.at(-1) ?? tapRef.current);
-      if (!isMoving(p)) tapRef.current = null; // ketukan dipakai untuk langkah berikutnya
+      if (!isMoving(p)) tapRef.current = null;
       if (update(p, room, held, dt, L.stairsOpen) === "stairs") L.onStairs();
 
-      const f = L.paused ? undefined : facing(p, room);
-      if (f !== facingRef.current) {
-        facingRef.current = f;
-        L.onFacingChange(f);
+      const n = L.paused ? nearRef.current : near(p, room);
+      if (n !== nearRef.current) {
+        nearRef.current = n;
+        L.onNearChange(n);
       }
 
       const ctx = canvasRef.current?.getContext("2d");
       if (ctx) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.scale(scale, scale);
-        drawFrame(ctx, { room, player: p, level: L.level, stairsOpen: L.stairsOpen, facing: f, timeMs: now });
+        ctx.setTransform(fit.res, 0, 0, fit.res, 0, 0);
+        drawFrame(ctx, {
+          room,
+          player: p,
+          level: L.level,
+          floorIndex: L.floorIndex,
+          stairsOpen: L.stairsOpen,
+          cleared: L.cleared,
+          nearAltar: n?.kind === "altar",
+          timeMs: now,
+          dtMs: dt,
+          fx: fxRef.current,
+        });
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [room, scale]);
+  }, [room, fit.res]);
 
   return (
-    <div ref={wrapRef} className="w-full">
+    <div ref={wrapRef} className="absolute inset-0 flex items-center justify-center">
       <canvas
         ref={canvasRef}
-        width={VIEW_W * scale}
-        height={VIEW_H * scale}
-        className="pixelated mx-auto block"
-        aria-label="Dungeon room. Move with arrow keys or WASD, interact with E."
+        width={VIEW_W * fit.res}
+        height={VIEW_H * fit.res}
+        className="pixelated block max-w-none"
+        style={{ width: VIEW_W * fit.s, height: VIEW_H * fit.s }}
+        aria-label="Dungeon room. Move with arrow keys or WASD and walk to the altar."
       />
       <Dpad onPress={press} onRelease={release} onInteract={interact} />
     </div>
@@ -161,7 +178,7 @@ function Dpad({ onPress, onRelease, onInteract }: { onPress: (d: Dir) => void; o
   const btn = (d: Dir, label: string, cls: string) => (
     <button
       aria-label={d}
-      className={`absolute h-12 w-12 select-none bg-stone text-bone active:bg-slate ${cls}`}
+      className={`absolute h-12 w-12 select-none bg-stone/90 text-bone shadow-[inset_0_-3px_0_#1a1c2c,0_0_0_2px_#566c86] active:bg-slate ${cls}`}
       onPointerDown={(e) => {
         e.preventDefault();
         onPress(d);
@@ -174,8 +191,8 @@ function Dpad({ onPress, onRelease, onInteract }: { onPress: (d: Dir) => void; o
     </button>
   );
   return (
-    <div className="mt-4 flex items-center justify-between px-4 md:hidden">
-      <div className="relative h-36 w-36 touch-none">
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-end justify-between px-4 md:hidden">
+      <div className="pointer-events-auto relative h-36 w-36 touch-none">
         {btn("up", "▲", "left-12 top-0")}
         {btn("left", "◀", "left-0 top-12")}
         {btn("right", "▶", "left-24 top-12")}
@@ -183,7 +200,7 @@ function Dpad({ onPress, onRelease, onInteract }: { onPress: (d: Dir) => void; o
       </div>
       <button
         aria-label="interact"
-        className="font-pixel h-16 w-16 touch-none select-none rounded-full bg-gold text-sm text-night active:brightness-90"
+        className="font-pixel pointer-events-auto h-16 w-16 touch-none select-none rounded-full bg-gold text-sm text-night shadow-[inset_0_-4px_0_#ef7d57,0_0_0_3px_#1a1c2c] active:brightness-90"
         onPointerDown={(e) => {
           e.preventDefault();
           onInteract();

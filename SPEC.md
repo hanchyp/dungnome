@@ -502,7 +502,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 6.3 Setup Next.js 16 + TS + Tailwind 4 + font pixel (Press Start 2P + JetBrains Mono) + env config (`web/src/lib/config.ts`, `.env.example`); klien chain (`rpc.ts`, decoder `amino.ts`, API bertipe `dungnome.ts` dengan validasi alamat), wallet Adena (`adena.ts`, `WalletProvider`), halaman status sementara; 12 tes vitest dengan fixture asli onyx (5 Des)
 - [x] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, D-pad HP (kamera tidak perlu: satu ruangan muat satu layar, skala integer)
 - [x] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
-- [ ] 6.6 UI overlay: dialog NPC, pelajaran (halaman), kuis, altar Submit + deteksi realm pemain (`vm/qpaths`) + pesan error ramah
+- [x] 6.6 Gameplay disederhanakan (keputusan 5 Des): jalan ke altar → pop-up quest terbuka otomatis berisi pelajaran + editor kode + satu tombol **Deploy & Submit** (MsgAddPackage via Adena → tunggu paket `live` → MsgCall `Submit`; path baru `fNvK` tiap percobaan; draft disimpan di localStorage; pesan error ramah). NPC, kuis, dan rak buku jadi hiasan saja; gamifikasi hanya untuk tampilan. Belum diuji end-to-end dengan Adena pengguna
 - [ ] 6.7 Materi bab mini F1–F4 (MDX): pelajaran 4–6 halaman, Go vs Gno, jebakan umum, 3 soal kuis, link pendalaman
 - [ ] 6.8 Ruangan F1–F4 + animasi lulus / level up / badge
 - [ ] 6.9 Kartu Hero + Hall of Fame (halaman biasa, bisa dibagikan)
