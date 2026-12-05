@@ -1,13 +1,16 @@
 "use client";
 
-// Layar game (/play), fullscreen. Gameplay sengaja sederhana: jalan ke altar
-// → pop-up quest terbuka otomatis (pelajaran + editor kode + Deploy & Submit).
-// Lulus → jeruji tangga terbuka → naik ke lantai berikutnya.
+// Layar game (/play), fullscreen. Gameplay sengaja sederhana:
+//   jalan ke altar → tekan E → transisi iris → tampilan quest penuh
+//   (pelajaran + editor + Deploy & Submit) → lulus → iris kembali ke ruangan
+//   → pop-up "Floor cleared" → gnome berjalan sendiri ke tangga → iris → lantai berikutnya.
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameCanvas } from "@/components/game/GameCanvas";
-import { QuestPanel } from "@/components/game/QuestPanel";
+import { FloorCleared, type Celebration } from "@/components/game/FloorCleared";
+import { GameCanvas, type GameHandle } from "@/components/game/GameCanvas";
+import { screenCenter, useIris } from "@/components/game/Iris";
+import { QuestView } from "@/components/game/QuestView";
 import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
@@ -23,8 +26,14 @@ export default function Game() {
   const [error, setError] = useState<string | null>(null);
   const [floorIdx, setFloorIdx] = useState<number | null>(null);
   const [nearObj, setNearObj] = useState<RoomObject | undefined>();
-  const [questOpen, setQuestOpen] = useState(false);
+  const [mode, setMode] = useState<"room" | "quest">("room");
+  const [celebration, setCelebration] = useState<Celebration | null>(null);
+  const [transit, setTransit] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const game = useRef<GameHandle>(null);
+  const iris = useIris();
+  const heroBefore = useRef<HeroCardView | null>(null);
+  const pending = useRef<Celebration | null>(null);
 
   useEffect(() => {
     getFloors()
@@ -32,13 +41,27 @@ export default function Game() {
       .catch((e) => setError(String(e?.message ?? e)));
   }, []);
 
-  const refreshHero = useCallback(() => {
-    if (!wallet.address) return;
-    getHeroCard(wallet.address)
-      .then(setHero)
-      .catch((e) => setError(String(e?.message ?? e)));
+  const refreshHero = useCallback(async (): Promise<HeroCardView | null> => {
+    if (!wallet.address) return null;
+    try {
+      const h = await getHeroCard(wallet.address);
+      setHero(h);
+      return h;
+    } catch (e) {
+      setError(String((e as Error)?.message ?? e));
+      return null;
+    }
   }, [wallet.address]);
-  useEffect(refreshHero, [refreshHero]);
+  useEffect(() => {
+    if (!wallet.address) return;
+    let alive = true;
+    getHeroCard(wallet.address)
+      .then((h) => alive && setHero(h))
+      .catch((e) => alive && setError(String(e?.message ?? e)));
+    return () => {
+      alive = false;
+    };
+  }, [wallet.address]);
 
   const cleared = useMemo(() => new Set(hero?.Cleared.map((c) => c.Floor)), [hero]);
 
@@ -52,32 +75,81 @@ export default function Game() {
   const hasNext = idx < floors.length - 1;
   const stairsOpen = isCleared && hasNext;
 
-  // Pop-up quest terbuka otomatis saat pemain tiba di altar.
-  const prevNear = useRef<RoomObject | undefined>(undefined);
-  const onNearChange = useCallback(
-    (o: RoomObject | undefined) => {
-      if (o?.kind === "altar" && prevNear.current?.kind !== "altar" && floor) setQuestOpen(true);
-      prevNear.current = o;
-      setNearObj(o);
-    },
-    [floor],
-  );
+  const playerAt = () => game.current?.playerScreen() ?? screenCenter();
 
-  const onInteract = useCallback((o: RoomObject) => {
-    if (o.kind === "altar") setQuestOpen(true);
-  }, []);
-
+  /** Pindah lantai dengan transisi iris (menutup di gnome, membuka di tengah). */
   const goFloor = useCallback(
-    (i: number) => {
-      setQuestOpen(false);
+    async (i: number) => {
+      if (iris.busy.current || i === idx) return;
+      setTransit(true);
+      await iris.close(playerAt());
       setFloorIdx(i);
+      await new Promise((r) => requestAnimationFrame(r));
+      await iris.open(screenCenter());
+      setTransit(false);
       const f = floors[i];
       if (f) {
         setBanner(`${f.ID.toUpperCase()} · ${f.Title}`);
         setTimeout(() => setBanner(null), 2200);
       }
     },
-    [floors],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- iris & playerAt stabil
+    [floors, idx],
+  );
+
+  const openQuest = useCallback(async () => {
+    if (iris.busy.current || !floor) return;
+    heroBefore.current = hero;
+    setTransit(true);
+    await iris.close(playerAt());
+    setMode("quest");
+    await iris.open(screenCenter());
+    setTransit(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- iris & playerAt stabil
+  }, [floor, hero]);
+
+  const backToRoom = useCallback(async () => {
+    if (iris.busy.current) return;
+    setTransit(true);
+    await iris.close(screenCenter());
+    setMode("room");
+    await new Promise((r) => requestAnimationFrame(r));
+    await iris.open(playerAt());
+    setTransit(false);
+    if (pending.current) {
+      setCelebration(pending.current);
+      pending.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- iris & playerAt stabil
+  }, []);
+
+  /** Setelah Submit sukses: baca ulang hero, siapkan data perayaan. */
+  const onCleared = useCallback(async () => {
+    if (!floor) return;
+    const before = heroBefore.current;
+    const after = await refreshHero();
+    pending.current = {
+      floor,
+      xp: after ? after.XP - (before?.XP ?? 0) : floor.XP,
+      level: after?.Level ?? 1,
+      levelName: after?.LevelName ?? "",
+      levelUp: !!after && after.Level > (before?.Level ?? 1),
+      next: floors[idx + 1],
+    };
+  }, [floor, floors, idx, refreshHero]);
+
+  /** Tutup perayaan → gnome berjalan sendiri ke tangga (onStairs memicu pindah lantai). */
+  const onCelebrationGo = useCallback(() => {
+    const next = celebration?.next;
+    setCelebration(null);
+    if (next && !game.current?.walkToStairs()) goFloor(idx + 1);
+  }, [celebration, goFloor, idx]);
+
+  const onInteract = useCallback(
+    (o: RoomObject) => {
+      if (o.kind === "altar") openQuest();
+    },
+    [openQuest],
   );
 
   const onStairs = useCallback(() => goFloor(Math.min(idx + 1, floors.length - 1)), [goFloor, idx, floors.length]);
@@ -93,10 +165,11 @@ export default function Game() {
         floorIndex={idx}
         stairsOpen={stairsOpen}
         cleared={isCleared}
-        paused={questOpen || !floor}
+        paused={mode === "quest" || !!celebration || transit || !floor}
         onInteract={onInteract}
-        onNearChange={onNearChange}
+        onNearChange={setNearObj}
         onStairs={onStairs}
+        ref={game}
       />
       <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_140px_30px_rgba(5,5,15,0.9)]" />
 
@@ -148,15 +221,15 @@ export default function Game() {
       {/* Bawah: menara lantai + petunjuk */}
       <div className="absolute inset-x-0 bottom-4 z-10 hidden flex-col items-center gap-3 md:flex">
         <p className="font-pixel text-[9px] text-bone drop-shadow-[0_2px_0_#000]">
-          {questOpen
+          {mode === "quest" || celebration
             ? ""
             : nearObj?.kind === "altar"
-              ? "[E] open the quest"
+              ? "Press [E] to begin the quest"
               : isCleared
                 ? stairsOpen
                   ? "The gate is open: take the stairs ▲"
                   : "Every floor here is cleared. More floors are coming."
-                : "Walk to the glowing altar ▲"}
+                : "Walk to the glowing altar, then press [E]"}
         </p>
         <div className="flex gap-2">
           {floors.map((f, i) => {
@@ -189,18 +262,21 @@ export default function Game() {
         </div>
       )}
 
-      {questOpen && floor && (
-        <QuestPanel
+      {mode === "quest" && floor && (
+        <QuestView
           key={floor.ID}
           floor={floor}
           cleared={isCleared}
           locked={locked}
-          hasNext={hasNext}
-          onClose={() => setQuestOpen(false)}
-          onCleared={refreshHero}
-          onNext={() => goFloor(idx + 1)}
+          onBack={backToRoom}
+          onCleared={onCleared}
+          onContinue={backToRoom}
         />
       )}
+
+      {celebration && <FloorCleared c={celebration} onGo={onCelebrationGo} />}
+
+      {iris.node}
     </main>
   );
 }

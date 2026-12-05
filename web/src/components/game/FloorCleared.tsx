@@ -1,0 +1,77 @@
+"use client";
+
+// Pop-up perayaan setelah lantai lulus: badge memantul, +XP, level up,
+// konfeti pixel. Tombol (atau E/Enter) memulai gnome berjalan ke tangga.
+
+import { useEffect } from "react";
+import { Frame } from "@/components/ui/Frame";
+import { SpriteIcon } from "@/components/ui/SpriteIcon";
+import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
+import type { FloorView } from "@/lib/dungnome";
+
+export type Celebration = { floor: FloorView; xp: number; level: number; levelName: string; levelUp: boolean; next?: FloorView };
+
+const COLORS = ["#ffcd75", "#ef7d57", "#38b764", "#41a6f6", "#b13e53", "#f4f4f4", "#b36ae0"];
+// konfeti deterministik (bukan Math.random) supaya render tetap murni
+const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
+  left: (i * 37) % 100,
+  delay: ((i * 13) % 20) / 10,
+  dur: 2.2 + ((i * 7) % 10) / 6,
+  color: COLORS[i % COLORS.length],
+  size: 4 + (i % 3) * 2,
+}));
+
+export function FloorCleared({ c, onGo }: { c: Celebration; onGo: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (["e", "E", "Enter", " "].includes(e.key) && !e.repeat) {
+        e.preventDefault();
+        onGo();
+      }
+    };
+    // ditunda sedikit supaya tombol yang baru saja ditekan tidak langsung menutup
+    const t = setTimeout(() => window.addEventListener("keydown", key), 300);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", key);
+    };
+  }, [onGo]);
+
+  return (
+    <div className="absolute inset-0 z-40 flex items-center justify-center overflow-hidden bg-night/60 p-4">
+      {CONFETTI.map((p, i) => (
+        <span
+          key={i}
+          className="confetti"
+          style={{ left: `${p.left}%`, width: p.size, height: p.size, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s` }}
+        />
+      ))}
+      <div className="pop-in">
+        <Frame title="Floor cleared!" className="flex w-[min(92vw,26rem)] flex-col items-center px-6 pb-6 pt-10 text-center">
+          <div className="badge-bounce">
+            {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+            <img src={c.floor.Badge} alt={`${c.floor.Title} badge`} width={100} height={80} className="pixelated" />
+          </div>
+          <p className="font-pixel mt-4 text-xs text-bone">
+            {c.floor.ID.toUpperCase()} · {c.floor.Title}
+          </p>
+          <p className="font-pixel mt-3 text-lg text-moss drop-shadow-[0_3px_0_#1a1c2c]">+{c.xp} XP</p>
+          {c.levelUp && (
+            <div className="level-up mt-4 flex items-center gap-3 bg-gold/15 px-4 py-2 shadow-[inset_0_0_0_2px_#ffcd75]">
+              <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(c.level, 1), 5) - 1]} scale={2} />
+              <p className="font-pixel text-[10px] text-gold">
+                LEVEL UP! Lv {c.level} {c.levelName}
+              </p>
+            </div>
+          )}
+          <p className="mt-4 text-xs text-ash">
+            {c.next ? `The gate to ${c.next.ID.toUpperCase()} · ${c.next.Title} is open.` : "You have conquered every floor here. More are coming."}
+          </p>
+          <button onClick={onGo} className="btn-pixel mt-5 bg-gold text-night">
+            {c.next ? "Climb the stairs ▲" : "Back to the room"} <span className="opacity-60">[E]</span>
+          </button>
+        </Frame>
+      </div>
+    </div>
+  );
+}
