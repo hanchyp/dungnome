@@ -19,15 +19,19 @@
 
 <label>RPC URL <input id="rpc" value="https://rpc.onyx.testnets.gno.land:443"></label>
 <label>Chain ID <input id="chain" value="onyx-1"></label>
-<label>Dungnome realm <input id="realm" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"></label>
+<label>Dungnome realm <input id="realm" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"></label>
 
 <h2>F-1: read the realm (vm/qrender + vm/qeval)</h2>
 <label>Address to look up (Level / XP) <input id="addr" value="g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg"></label>
 <button id="read">Read from chain</button>
 <pre id="out1">(not run yet)</pre>
 
+<h2>F-1b: structured read API (vm/qeval_json + Amino decoder)</h2>
+<button id="readjson">Read Stats / HeroCard / Hall / Floors / Art</button>
+<pre id="out3">(not run yet)</pre>
+
 <h2>F-2: Adena connect + MsgCall</h2>
-<label>Realm to call <input id="player" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome"></label>
+<label>Realm to call <input id="player" value="gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1"></label>
 <label>Function <input id="func" value="SetPaused"></label>
 <label>Args (comma separated, all sent as strings) <input id="args" value="false"></label>
 <button id="connect">Connect Adena</button>
@@ -71,6 +75,70 @@ $('read').onclick = async () => {
     }
     log('out1', `done in ${Math.round(performance.now() - t0)} ms, origin = ${location.origin}`);
   } catch (e) { log('out1', 'FAILED: ' + e.message, 'bad'); }
+};
+
+// ---------- Amino JSON decoder (vm/qeval_json → plain JS values) ----------
+// Struct fields arrive by index; names are fetched once per type via vm/qtype_json.
+const typeFields = new Map();
+async function fieldNames(typeID) {
+  if (!typeFields.has(typeID)) {
+    const t = JSON.parse(await abci('vm/qtype_json', typeID));
+    typeFields.set(typeID, t.type.Base.Fields.map(f => f.Name));
+  }
+  return typeFields.get(typeID);
+}
+const PRIM = { BOOL: '4', STRING: '16' };
+function decodeN(n, kind) {               // base64 8-byte little-endian
+  if (!n) return kind === PRIM.BOOL ? false : 0;
+  const b = Uint8Array.from(atob(n), c => c.charCodeAt(0));
+  const v = new DataView(b.buffer).getBigInt64(0, true);
+  return kind === PRIM.BOOL ? v !== 0n : Number(v);
+}
+async function decode(tv) {
+  const T = tv.T || {}, V = tv.V;
+  switch (T['@type']) {
+    case '/gno.PrimitiveType':
+      if (V && V['@type'] === '/gno.StringValue') return T.value === PRIM.STRING ? V.value : Number(V.value);
+      return T.value === PRIM.STRING ? '' : decodeN(tv.N, T.value);
+    case '/gno.SliceType': {
+      if (!V || !V.Base) return [];
+      const list = (V.Base.List || []).slice(Number(V.Offset), Number(V.Offset) + Number(V.Length));
+      return Promise.all(list.map(decode));
+    }
+    case '/gno.RefType': case '/gno.DeclaredType': {
+      if (V && V['@type'] === '/gno.StructValue') {
+        const names = await fieldNames(T.ID || (T.PkgPath + '.' + T.Name));
+        const vals = await Promise.all(V.Fields.map(decode));
+        return Object.fromEntries(names.map((n, i) => [n, vals[i]]));
+      }
+      throw new Error('unsupported declared value ' + JSON.stringify(V).slice(0, 80));
+    }
+    default: throw new Error('unsupported type ' + T['@type']);
+  }
+}
+async function qevalJSON(expr) {
+  const out = JSON.parse(await abci('vm/qeval_json', $('realm').value + '.' + expr));
+  if (out['@error']) throw new Error(out['@error']);
+  return decode(out.results[0]);
+}
+const short = (v) => JSON.stringify(v, (k, x) => typeof x === 'string' && x.startsWith('data:image') ? x.slice(0, 40) + '…' : x, 1);
+
+$('readjson').onclick = async () => {
+  $('out3').textContent = '';
+  const t0 = performance.now();
+  try {
+    const addr = $('addr').value;
+    const [stats, card, hall, floors, art] = await Promise.all([
+      qevalJSON('Stats()'), qevalJSON(`HeroCard(address("${addr}"))`), qevalJSON('Hall(10)'), qevalJSON('Floors()'), qevalJSON('Art()'),
+    ]);
+    log('out3', 'Stats = ' + short(stats), 'ok');
+    log('out3', 'HeroCard = ' + short(card), 'ok');
+    log('out3', 'Hall(10) = ' + short(hall), 'ok');
+    log('out3', `Floors() = ${floors.length} floors; [0] = ` + short({ ...floors[0], Starter: floors[0].Starter.slice(0, 60) + '…', Lesson: '…' }), 'ok');
+    log('out3', `Art() = ${art.HeroSprites.length} hero sprites, ${art.Badges.length} badges, levels ${art.LevelNames.join(' / ')}`, 'ok');
+    const img = document.createElement('img'); img.src = card.Sprite; img.style.imageRendering = 'pixelated'; $('out3').appendChild(img);
+    log('out3', `done in ${Math.round(performance.now() - t0)} ms (5 queries in parallel)`);
+  } catch (e) { log('out3', 'FAILED: ' + e.message, 'bad'); }
 };
 
 $('connect').onclick = async () => {
