@@ -607,6 +607,21 @@ Realm aktif sekarang: **`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dun
 
 **Spike F-2 ✅:** wallet `default` di-import ke Adena (seed phrase 24 kata dari file key gnomcp, alamat cocok). Dari halaman uji: `AddEstablish` → `GetAccount` → `DoContract` dengan pesan `{type: "/vm.m_call", value: {caller, send: "", pkg_path, func, args}}`, `gasFee: 1000000`, `gasWanted: 10000000`. Panggilan `SetPaused(false)` ke Dungnome (khusus admin) → `status: success`; terverifikasi di chain (sequence akun 3 → 4, `IsPaused()` tetap false). Jaringan onyx-1 ditambahkan di Adena sebagai custom network.
 
+### 10.3 Spike game wallet: approve sekali (5 Des 2026) ✅
+
+Tujuan: pengalaman "approve sekali" ala Privy. Adena wajib popup per tx, deploy dan Submit tidak bisa digabung dalam satu tx (paket `inert` sampai approver menyalakannya), dan session chain tidak bisa menandatangani `addpkg`. Solusinya **game wallet**: kunci acak di browser (localStorage), diisi GNOT sekali dari Adena, lalu menandatangani deploy dan Submit sendiri.
+
+| Item | Hasil |
+|---|---|
+| Library | `@gnolang/gno-js-client@4` + `@gnolang/tm2-js-client@4`: `GnoWallet.fromPrivateKey`, `GnoJSONRPCProvider.create(rpc)`, `deployPackage`, `callMethod`, fee `{gas_wanted: bigint, gas_fee: "<n>ugnot"}` |
+| Script | `web/scripts/spike-game-wallet.mjs` (kunci di file argumen, tidak pernah dicetak) |
+| Wallet uji | `g1rgj0uqsqyuj32vp47s6d3ttysfpcyf0ugs04n6`, diisi 10 GNOT lewat realm dev `r/<default>/tools/forward` (gnomcp tidak bisa kirim ke alamat luar; faucet onyx 403) |
+| Deploy `r/<burner>/dungeon/f1` | sukses (5,4 dtk commit), `inert` → `live` dalam 29 dtk |
+| `Submit` | `"cleared f1"` (2,3 dtk), tanpa popup |
+| Biaya | 6,72 GNOT (fee 5+1 GNOT + deposit storage ±0,72). Fee kita kebesaran: gnomcp cukup 20.000 ugnot per 10 jt gas. Untuk integrasi turunkan fee (±100k ugnot deploy, ±50k submit) supaya top-up awal ±5 GNOT cukup untuk semua lantai |
+
+Konsekuensi untuk integrasi: progres hero tercatat di alamat game wallet, bukan alamat Adena. Maka perlu export/import kunci (atau cadangan) dan teks yang jelas di UI. Adena tetap jadi opsi "mode dompet sendiri".
+
 ---
 
 ## 11. Demo & video
