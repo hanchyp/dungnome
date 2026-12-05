@@ -410,6 +410,18 @@ Dungnome SHALL mencatat XP, level, dan urutan lantai, dan MUST tidak memberi XP 
 | AC-READ-3 | `guildgate.Apply` oleh hero Lv1 | panic `"requires level 2"` |
 | AC-READ-4 | `guildgate.Apply` oleh hero Lv ≥ 2 | terdaftar sebagai reviewer |
 
+### Requirement API: Read API terstruktur untuk web
+Getter SHALL mengembalikan struct baru (bukan objek tersimpan) supaya `vm/qeval_json` mengembalikan nilai inline, dan MUST tidak membocorkan slice state yang bisa diubah klien.
+
+| ID | WHEN | THEN |
+|---|---|---|
+| AC-API-1 | `Floors()` | semua lantai berurutan, berisi lore/lesson/iface/starter (path realm ini terisi)/hint + badge data URI |
+| AC-API-2 | `HeroCard(addr)` untuk alamat baru | `Exists=false`, Level 1, XP 0, `NextLevelXP=100`, sprite level 1 |
+| AC-API-3 | `HeroCard(addr)` setelah lulus F1+F2 | XP, level, nama level, `Cleared` urut lantai, sprite sesuai level |
+| AC-API-4 | `Hall(limit)` | urut XP menurun, `Rank` mulai 1; limit di luar 1..50 → 50 |
+| AC-API-5 | `Floors()[i].Recent` diubah klien | state realm tidak berubah (salinan) |
+| AC-API-6 | `Art()` | 5 sprite hero, nama & ambang level, badge per lantai, gembok |
+
 ### Requirement ADMIN: Kendali darurat
 Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 
@@ -486,7 +498,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 
 **6. Web game (Next.js), lihat §5B**
 - [x] 6.1 Spike F-1 (baca onyx dari browser) & F-2 (Adena `MsgCall`), keduanya ✅ 5 Des (§10.1)
-- [ ] 6.2 Read API JSON di realm + redeploy (path baru) + tes
+- [x] 6.2 Read API terstruktur di realm (`Floors`, `HeroCard`, `Hall`, `Stats`, `Art`, dibaca via `vm/qeval_json`) + redeploy ke `…/dungnome/v1` + tes (5 Des, §10.2)
 - [ ] 6.3 Setup Next.js + TS + Tailwind + font pixel + env config; port `abci()` & Adena dari `spike/web`
 - [ ] 6.4 Engine: tilemap, gerak per tile, tabrakan, interaksi `E`, kamera, D-pad HP
 - [ ] 6.5 Aset pixel: tileset, gnome jalan 4 arah (warna per level), NPC penjaga, altar, prasasti, tangga
@@ -577,6 +589,19 @@ Catatan:
 - Gas `Submit` di chain asli ±7,7 jt (lebih besar dari 0,5 jt di spike lokal); `-gas-wanted 30000000` di halaman lantai masih cukup.
 
 **Spike F-1 ✅:** RPC onyx mengirim `access-control-allow-origin: *` (preflight `OPTIONS` → 204). Dari browser (`localhost`), `vm/qrender` dan `vm/qeval` (`TotalClears`, `HeroCount`, `Level`, `XP`, `Cleared`) berhasil; 6 query berurutan ±2,7 dtk, jadi di web query dijalankan paralel. Format data: qrender `"<pkgpath>:<path>"`, qeval `"<pkgpath>.<expr>"`, hasil base64 di `result.response.ResponseBase.Data`. Halaman uji: `spike/web/index.html` (server: `.claude/launch.json` → `spike-web`).
+
+### 10.2 Redeploy v1 dengan read API (5 Des 2026)
+
+Realm aktif sekarang: **`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1`** (path lama `…/dungnome` tetap ada di chain tapi tidak dipakai lagi; package Gno tidak bisa di-upgrade, jadi versi baru = path baru).
+
+| Item | Nilai |
+|---|---|
+| `r/…/dungnome/v1` | live, tx `73c4754b289e…`, gas 49 jt; source on-chain identik byte-per-byte dengan lokal |
+| Solusi F1 hero-alice `r/<hero-alice>/dungeon/v1/f1` | sempat `inert` beberapa detik (menunggu approver gpao), lalu live |
+| `Submit` F1 | `"cleared f1"`, tx `a900a13da614…`, gas 8,2 jt |
+| gnoweb | https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v1 |
+
+**Read API (pola dari referensi gno: jangan bangun JSON di realm).** Getter mengembalikan struct baru; node meng-encode Amino JSON lewat `vm/qeval_json`. Struct datang dengan field per indeks; nama field diambil sekali per tipe lewat `vm/qtype_json` (`<realm>.FloorView`, dst.) lalu di-cache. Decoder JS ±50 baris ada di `spike/web/index.html` (fungsi `decode`), dites dari browser: `Stats`, `HeroCard`, `Hall(10)`, `Floors`, `Art` ter-decode benar, 5 query paralel ±1,5 dtk. Primitive: string di `V.StringValue`, angka/bool di `N` (base64 8 byte little-endian), nilai nol bisa tanpa `N`/`V`.
 
 **Spike F-2 ✅:** wallet `default` di-import ke Adena (seed phrase 24 kata dari file key gnomcp, alamat cocok). Dari halaman uji: `AddEstablish` → `GetAccount` → `DoContract` dengan pesan `{type: "/vm.m_call", value: {caller, send: "", pkg_path, func, args}}`, `gasFee: 1000000`, `gasWanted: 10000000`. Panggilan `SetPaused(false)` ke Dungnome (khusus admin) → `status: success`; terverifikasi di chain (sequence akun 3 → 4, `IsPaused()` tetap false). Jaringan onyx-1 ditambahkan di Adena sebagai custom network.
 
