@@ -78,3 +78,13 @@ export async function qevalJSON<T>(pkgPath: string, expr: string): Promise<T> {
   if (out["@error"]) throw new GnoQueryError(out["@error"], "vm/qeval_json", expr);
   return (await decodeTyped(out.results[0], qtypeFields)) as T;
 }
+
+/** Status paket di chain: "live", "absent", "inert" (menunggu approver onyx), dst. */
+export async function qpkgStatus(pkgPath: string): Promise<string> {
+  const raw = await abciQuery("vm/qpkgmeta_json", pkgPath);
+  try {
+    return (JSON.parse(raw) as { status?: string }).status ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}

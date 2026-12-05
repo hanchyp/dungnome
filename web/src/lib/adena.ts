@@ -18,12 +18,21 @@ type AdenaMsgCall = {
   value: { caller: string; send: string; pkg_path: string; func: string; args: string[] };
 };
 
+type AdenaMsgAddPkg = {
+  type: "/vm.m_addpkg";
+  value: {
+    creator: string;
+    deposit: string;
+    package: { name: string; path: string; files: { name: string; body: string }[] };
+  };
+};
+
 type AdenaAPI = {
   AddEstablish(name: string): Promise<AdenaResponse>;
   GetAccount(): Promise<AdenaResponse<AdenaAccount>>;
   SwitchNetwork(chainId: string): Promise<AdenaResponse>;
   AddNetwork(net: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaResponse>;
-  DoContract(tx: { messages: AdenaMsgCall[]; gasFee: number; gasWanted: number; memo?: string }): Promise<
+  DoContract(tx: { messages: (AdenaMsgCall | AdenaMsgAddPkg)[]; gasFee: number; gasWanted: number; memo?: string }): Promise<
     AdenaResponse<{ hash?: string; height?: string }>
   >;
   On?(event: "changedAccount" | "changedNetwork", cb: (v: unknown) => void): void;
@@ -103,6 +112,34 @@ export async function callRealm(opts: {
     ],
     gasFee: opts.gasFee ?? 1_000_000, // 1 GNOT (ugnot)
     gasWanted: opts.gasWanted ?? 20_000_000,
+  });
+  if (res.status !== "success") throw new WalletError(res.message || res.type, res);
+  return res.data ?? {};
+}
+
+/**
+ * Men-deploy paket (realm) lewat Adena: MsgAddPackage, ditandatangani pengguna.
+ * Bentuk pesan mengikuti dokumentasi Adena (creator, deposit, package{name,path,files}).
+ * Deploy Dungnome sendiri butuh ±50 juta gas; realm pemain jauh lebih kecil.
+ */
+export async function deployPackage(opts: {
+  path: string;
+  name: string;
+  files: { name: string; body: string }[];
+  gasWanted?: number;
+  gasFee?: number;
+}): Promise<CallResult> {
+  const a = adena();
+  const { address } = await getAccount();
+  const res = await a.DoContract({
+    messages: [
+      {
+        type: "/vm.m_addpkg",
+        value: { creator: address, deposit: "", package: { name: opts.name, path: opts.path, files: opts.files } },
+      },
+    ],
+    gasFee: opts.gasFee ?? 5_000_000,
+    gasWanted: opts.gasWanted ?? 50_000_000,
   });
   if (res.status !== "success") throw new WalletError(res.message || res.type, res);
   return res.data ?? {};
