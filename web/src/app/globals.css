@@ -241,3 +241,19 @@ body {
 .lesson-tab { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
 .lesson-tab:hover { color: #f4f4f4; }
 .lesson-tab.is-on { color: #1a1c2c; background: #ffcd75; box-shadow: inset 0 -3px 0 #ef7d57; }
+
+/* Kartu hero: XP bar mengisi dari kosong saat halaman dibuka */
+.xp-fill {
+  width: var(--pct);
+  animation: xp-fill 1.2s steps(12) both 0.3s;
+}
+@keyframes xp-fill {
+  from {
+    width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-fill {
+    animation: none;
+  }
+}

@@ -86,3 +86,14 @@ export async function getPlayerRealms(addr: string): Promise<string[]> {
 /** Tebakan path realm pemain untuk satu lantai (konvensi di halaman lantai). */
 export const suggestedRealmPath = (addr: string, floorID: string) =>
   `gno.land/r/${assertAddress(addr)}/dungeon/${floorID}`;
+
+/** Progres XP di dalam level saat ini (0..100). */
+export function levelProgress(xp: number, level: number, nextXP: number, thresholds: number[] | undefined): number {
+  if (!nextXP) return 100;
+  const base = thresholds?.[level - 1] ?? 0;
+  const span = nextXP - base;
+  return span > 0 ? Math.max(0, Math.min(100, Math.round(((xp - base) / span) * 100))) : 0;
+}
+
+/** Cermin levelThresholds di dungnome.gno (Art() memberi nilai aslinya dari chain). */
+export const LEVEL_XP = [0, 100, 250, 500, 700];
