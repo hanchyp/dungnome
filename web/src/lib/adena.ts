@@ -2,6 +2,7 @@
 // Alur yang sudah terbukti di spike F-2: AddEstablish → GetAccount → DoContract.
 
 import { config } from "./config";
+import { FEES } from "./gameWallet";
 
 type AdenaResponse<T = unknown> = {
   code: number;
@@ -27,12 +28,17 @@ type AdenaMsgAddPkg = {
   };
 };
 
+type AdenaMsgSend = {
+  type: "/bank.MsgSend";
+  value: { from_address: string; to_address: string; amount: string };
+};
+
 type AdenaAPI = {
   AddEstablish(name: string): Promise<AdenaResponse>;
   GetAccount(): Promise<AdenaResponse<AdenaAccount>>;
   SwitchNetwork(chainId: string): Promise<AdenaResponse>;
   AddNetwork(net: { chainId: string; chainName: string; rpcUrl: string }): Promise<AdenaResponse>;
-  DoContract(tx: { messages: (AdenaMsgCall | AdenaMsgAddPkg)[]; gasFee: number; gasWanted: number; memo?: string }): Promise<
+  DoContract(tx: { messages: (AdenaMsgCall | AdenaMsgAddPkg | AdenaMsgSend)[]; gasFee: number; gasWanted: number; memo?: string }): Promise<
     AdenaResponse<{ hash?: string; height?: string }>
   >;
   On?(event: "changedAccount" | "changedNetwork", cb: (v: unknown) => void): void;
@@ -110,8 +116,8 @@ export async function callRealm(opts: {
         value: { caller: address, send: opts.send ?? "", pkg_path: opts.pkgPath, func: opts.func, args: opts.args ?? [] },
       },
     ],
-    gasFee: opts.gasFee ?? 1_000_000, // 1 GNOT (ugnot)
-    gasWanted: opts.gasWanted ?? 20_000_000,
+    gasFee: opts.gasFee ?? FEES.call.gasFee,
+    gasWanted: opts.gasWanted ?? FEES.call.gasWanted,
   });
   if (res.status !== "success") throw new WalletError(res.message || res.type, res);
   return res.data ?? {};
@@ -138,8 +144,21 @@ export async function deployPackage(opts: {
         value: { creator: address, deposit: "", package: { name: opts.name, path: opts.path, files: opts.files } },
       },
     ],
-    gasFee: opts.gasFee ?? 5_000_000,
-    gasWanted: opts.gasWanted ?? 50_000_000,
+    gasFee: opts.gasFee ?? FEES.deploy.gasFee,
+    gasWanted: opts.gasWanted ?? FEES.deploy.gasWanted,
+  });
+  if (res.status !== "success") throw new WalletError(res.message || res.type, res);
+  return res.data ?? {};
+}
+
+/** Mengirim ugnot dari akun Adena ke alamat lain (dipakai untuk mengisi game wallet). */
+export async function sendCoins(to: string, ugnot: number): Promise<CallResult> {
+  const a = adena();
+  const { address } = await getAccount();
+  const res = await a.DoContract({
+    messages: [{ type: "/bank.MsgSend", value: { from_address: address, to_address: to, amount: `${ugnot}ugnot` } }],
+    gasFee: 20_000,
+    gasWanted: 2_000_000,
   });
   if (res.status !== "success") throw new WalletError(res.message || res.type, res);
   return res.data ?? {};

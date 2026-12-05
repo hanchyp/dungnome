@@ -88,3 +88,10 @@ export async function qpkgStatus(pkgPath: string): Promise<string> {
     return "unknown";
   }
 }
+
+/** Saldo ugnot sebuah alamat (0 kalau akun belum pernah menerima koin). */
+export async function qbalance(addr: string): Promise<number> {
+  const raw = await abciQuery(`bank/balances/${addr}`, "");
+  const m = raw.match(/(\d+)ugnot/);
+  return m ? Number(m[1]) : 0;
+}

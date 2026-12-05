@@ -3,7 +3,6 @@
 // Paket di Gno tidak bisa diubah, jadi tiap percobaan ulang memakai path baru
 // (f1, f1v2, f1v3, …) dan nama package di kode disesuaikan.
 
-import { callRealm, deployPackage } from "./adena";
 import { qpkgStatus } from "./gno/rpc";
 import { getPlayerRealms, isAddress } from "./dungnome";
 
@@ -26,6 +25,12 @@ export function withPackageName(code: string, name: string): string {
 }
 
 export const gnomod = (path: string) => `module = "${path}"\ngno = "0.9"\n`;
+
+/** Siapa yang menandatangani: Adena (popup per tx) atau game wallet (otomatis). */
+export type QuestSigner = {
+  deploy(pkg: { path: string; name: string; files: { name: string; body: string }[] }): Promise<unknown>;
+  call(path: string, func: string): Promise<unknown>;
+};
 
 export type QuestStep = "deploy" | "approve" | "submit" | "done";
 
@@ -56,6 +61,7 @@ export async function runQuest(opts: {
   floorID: string;
   code: string;
   deployedPath?: string;
+  signer: QuestSigner;
   onProgress: (p: QuestProgress) => void;
 }): Promise<{ path: string; result: string }> {
   if (!isAddress(opts.addr)) throw new Error("invalid address");
@@ -65,7 +71,7 @@ export async function runQuest(opts: {
     const next = nextRealmPath(opts.addr, opts.floorID, existing);
     path = next.path;
     opts.onProgress({ step: "deploy", path });
-    await deployPackage({
+    await opts.signer.deploy({
       path,
       name: next.name,
       files: [
@@ -77,7 +83,7 @@ export async function runQuest(opts: {
   opts.onProgress({ step: "approve", path });
   await waitLive(path, (status) => opts.onProgress({ step: "approve", path, status }));
   opts.onProgress({ step: "submit", path });
-  await callRealm({ pkgPath: path, func: "Submit" });
+  await opts.signer.call(path, "Submit");
   opts.onProgress({ step: "done", path });
   return { path, result: "cleared" };
 }
