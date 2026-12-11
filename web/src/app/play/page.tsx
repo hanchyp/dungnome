@@ -224,7 +224,7 @@ export default function Game() {
       <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_140px_30px_rgba(5,5,15,0.9)]" />
 
       {/* Top-left HUD: floor */}
-      <div className="absolute left-4 top-5 z-10 max-w-[46vw]">
+      <div className="absolute inset-x-4 top-5 z-10 md:right-auto md:max-w-[46vw]">
         <Frame className="px-4 py-2.5">
           <div className="flex items-center gap-3">
             <Link href="/" className="font-pixel text-[9px] text-ash hover:text-bone" title="Main menu">
@@ -239,8 +239,8 @@ export default function Game() {
         </Frame>
       </div>
 
-      {/* HUD kanan atas: hero */}
-      <div className="absolute right-4 top-5 z-10">
+      {/* Top-right HUD: hero (below the floor HUD on phones, so they do not overlap) */}
+      <div className="absolute right-4 top-[5.75rem] z-10 md:top-5">
         <Frame className="px-3 py-2">
           <div className="flex items-center gap-3">
             <SpriteIcon sprite={gnomeFramesFor(lvl).down[0]} palette={LEVEL_PALETTES[lvl - 1]} scale={2} />
@@ -269,10 +269,10 @@ export default function Game() {
                   "…"
                 )}
               </p>
-              <button onClick={() => setJournalOpen(true)} className="mr-3 mt-1 text-[10px] text-gold hover:text-bone" title="Journal: progress, certificates, daily quests">
-                📖 Journal [J]{streakDays > 0 && ` · 🔥${streakDays}`}
+              <button onClick={() => setJournalOpen(true)} className="mr-3 mt-1 py-2 text-[10px] text-gold hover:text-bone md:py-0" title="Journal: progress, certificates, daily quests">
+                📖 Journal<span className="hidden md:inline"> [J]</span>{streakDays > 0 && ` · 🔥${streakDays}`}
               </button>
-              <button onClick={openWallet} className="mt-1 text-[10px] text-sky hover:text-bone" title="Game wallet">
+              <button onClick={openWallet} className="mt-1 py-2 text-[10px] text-sky hover:text-bone md:py-0" title="Game wallet">
                 {wallet.mode === "game"
                   ? `⚡ ${wallet.gameBalance === null ? "…" : gnot(wallet.gameBalance)} GNOT${wallet.gameBalance !== null && !wallet.gameReady ? " · fund" : ""}`
                   : "◆ Adena mode"}

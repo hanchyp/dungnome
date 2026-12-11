@@ -230,7 +230,7 @@ export function QuestView({
       </header>
       <div className="flex min-h-0 flex-1 p-3 sm:p-6">
         <Frame className="flex min-h-0 w-full flex-col px-4 pb-4 pt-5 sm:px-6">
-          <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:overflow-hidden">
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:overflow-hidden">
             <LessonPane
               floor={floor}
               task={<TaskInfo floor={floor} adena={!game} />}
