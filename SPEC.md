@@ -439,6 +439,8 @@ Kode: `spike/v2/` (core + `floors/f5` + `floors/f6`, sekali pakai). `gno test` +
 | S9 | Handshake familiar dua kunci | ✅ hero tidak bisa menerima agent yang belum mengikat; orang lain tidak bisa mengklaim agent milik hero | `TestFamiliarHandshake` |
 | S10 | Checker cross ke method crossing pemain (interface dengan `cur realm`) dan mendeteksi bug penandatangan-vs-pemanggil | ✅ vault yang mencatat `unsafe.OriginCaller()` gagal dengan pesan yang menjelaskan; vault dengan `cur.Previous().Address()` lulus | `a_f5_ok`, `b_f5_origin_bug` |
 
+Catatan (11 Des): level tertinggi (5) tercapai di 1000 XP, padahal total XP menara sekarang ±2050. Perlu tabel level baru sebelum deploy onyx.
+
 Gotcha (11 Des): `avl.Tree.Get(k)` di `p/nt/avl/v0` mengembalikan **satu nilai** (`any`, `nil` kalau tidak ada), bukan `(value, found)`.
 
 Gotcha baru: di unit test, callback `uassert.AbortsWithMessage` ditulis `func() { … }` (memakai `cur` milik test). `func(cur realm)` membuat panggilan seolah berasal dari realm test, bukan dari user.
@@ -622,8 +624,8 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 7.6 (stretch) F8 Toll Bridge
 - [x] 7.7 Halaman hero diperjelas: kode lantai (O1…) + `block #…` (pengguna sempat mengira nomor block = nomor lantai)
 - [x] 7.8 Aturan jalur: Babak II terbuka setelah O1 (§5C.7)
-- [ ] 7.9 Proyek akhir per babak sebagai floor pack: Guestbook (Babak II), Boss vault (Babak III)
-- [ ] 7.10 Sertifikat soulbound grc721 per babak + Gno Builder (`ClaimCertificate`, SVG, halaman gnoweb, read API)
+- [x] 7.9 Proyek akhir per babak sebagai floor pack: Guestbook (Babak II), Boss vault (Babak III) ✅ (11 Des: format `floorkit.FormatProject` + `Steps`; `floors/p2` (+ realm `p2/visitor`) dan `floors/p3` (+ realm penyerang `p3/lich`); pesan gagal diawali `step N:`; P2 = Act 2 Order 9 (250 XP), P3 = Act 3 Order 9 (300 XP), jadi F5 butuh P2)
+- [x] 7.10 Sertifikat soulbound grc721 per babak + Gno Builder (`ClaimCertificate`, SVG, halaman gnoweb, read API) ✅ (11 Des: realm `r/<ns>/dungnome/certs` memakai `p/nt/grc721/v0` + `metadata/v0`; hanya `issuer` (core v2, bisa dipindah admin lewat `SetIssuer`) yang boleh `Issue`; extension `soulbound` memveto transfer; read API gaya GRC721: `Name/Symbol/TotalSupply/BalanceOf/OwnerOf/TokenURI/Has/Get`; core `ClaimCertificate(kind)` + `Certificates(addr)` + bagian di halaman hero. Gas klaim ±23M di gnodev. **[V] belum:** apakah Adena menampilkan koleksi ini)
 - [ ] 7.11 Web: dashboard track, pemutar lesson (lesson kiri, editor/quiz kanan), klaim sertifikat, daily quest + streak off-chain
 - [ ] 7.12 Materi dipecah jadi lesson pendek + soal cek untuk semua lantai
 - [ ] 7.13 Elective tambahan (opsional)
@@ -640,7 +642,7 @@ Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan di
 | **0. Persiapan** ✅ | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
 | **1. Core v2** ✅ | Task 7.1 | Semua tes lulus, Babak I bisa dimainkan di gnodev |
 | **2. Floor pack** ✅ | 7.2 (F1–F7 + filetest pack sungguhan), 7.7, 7.8 | Satu hero menamatkan O1→F7 di gnodev |
-| **3. Proyek akhir + sertifikat** | 7.9, 7.10 | Sertifikat babak bisa diklaim di gnodev |
+| **3. Proyek akhir + sertifikat** ✅ | 7.9, 7.10 | Sertifikat babak bisa diklaim di gnodev |
 | **4. Deploy onyx** | 7.3 (core sekali, lalu semua pack), uji end-to-end lewat gnomcp | Semua lantai + sertifikat jalan di onyx |
 | **5. Web ala HackQuest** | 7.4, 7.11 | Track bisa dimainkan dari browser dengan game wallet |
 | **6. Materi lesson** | 7.12, 7.5 | Semua lantai punya lesson + soal cek |
