@@ -8,6 +8,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { CHAPTERS, type Block } from "@/content/chapters";
 import { lessonsFor, type Check } from "@/content/lessons";
 import type { FloorView } from "@/lib/dungnome";
+import { track } from "@/lib/streak";
 
 /** Mini markdown: `code`, **bold**, *italic*. */
 export function md(text: string): ReactNode[] {
@@ -133,6 +134,7 @@ export function LessonPane({ floor, task }: { floor: FloorView; task: ReactNode 
     if (i + 1 <= done) return;
     setDone(i + 1);
     localStorage.setItem(progressKey(floor.ID), String(i + 1));
+    track("lesson");
   };
 
   const taskPage = lessons.length; // the last page is the task

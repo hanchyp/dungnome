@@ -14,6 +14,7 @@ import { useWallet } from "@/components/WalletProvider";
 import { config, gnowebLink } from "@/lib/config";
 import type { FloorView, HeroCardView } from "@/lib/dungnome";
 import { friendlyError } from "@/lib/quest";
+import { track } from "@/lib/streak";
 
 type Props = {
   floor: FloorView;
@@ -58,6 +59,7 @@ export function ProofPanel({ floor, hero, cleared, locked, ensureReady, onCleare
       if (isEnter) await wallet.signer.call(config.realmPath, "Enter");
       else await wallet.signer.call(config.realmPath, "Answer", [floor.ID, answer.trim()]);
       await onCleared();
+      track("floor");
       setSuccess(true);
     } catch (e) {
       console.error("[dungnome] proof failed", e);

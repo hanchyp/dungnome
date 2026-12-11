@@ -9,6 +9,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FloorCleared, type Celebration } from "@/components/game/FloorCleared";
 import { GameCanvas, type GameHandle } from "@/components/game/GameCanvas";
+import { Journal, useStreak } from "@/components/game/Journal";
+import { ShrineModal, shrineKinds } from "@/components/game/ShrineModal";
+import { useEnsureReady } from "@/components/game/useEnsureReady";
 import { screenCenter, useIris } from "@/components/game/Iris";
 import { QuestView } from "@/components/game/QuestView";
 import { Frame } from "@/components/ui/Frame";
@@ -18,6 +21,7 @@ import { gnot, WalletModal } from "@/components/WalletPanel";
 import { roomFor, type RoomObject } from "@/game/room";
 import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 import { config } from "@/lib/config";
+import { currentStreak } from "@/lib/streak";
 import {
   getCertificates,
   getFloors,
@@ -45,6 +49,13 @@ export default function Game() {
   const [walletOpen, setWalletOpen] = useState(false);
   const openWallet = useCallback(() => setWalletOpen(true), []);
   const closeWallet = useCallback(() => setWalletOpen(false), []);
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [shrineOpen, setShrineOpen] = useState(false);
+  const closeJournal = useCallback(() => setJournalOpen(false), []);
+  const closeShrine = useCallback(() => setShrineOpen(false), []);
+  const ensureReady = useEnsureReady(openWallet);
+  const streak = useStreak();
+  const streakDays = streak ? currentStreak(streak) : 0;
   const game = useRef<GameHandle>(null);
   const iris = useIris();
   const heroBefore = useRef<HeroCardView | null>(null);
@@ -172,9 +183,21 @@ export default function Game() {
   const onInteract = useCallback(
     (o: RoomObject) => {
       if (o.kind === "altar") openQuest();
+      if (o.kind === "shrine") setShrineOpen(true);
     },
     [openQuest],
   );
+
+  // J opens the Journal while walking around.
+  const roomFree = mode === "room" && !celebration && !transit && !walletOpen && !shrineOpen;
+  useEffect(() => {
+    if (!roomFree || journalOpen) return;
+    const key = (e: KeyboardEvent) => {
+      if ((e.key === "j" || e.key === "J") && !e.repeat) setJournalOpen(true);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [roomFree, journalOpen]);
 
   const onStairs = useCallback(() => goFloor(Math.min(idx + 1, floors.length - 1)), [goFloor, idx, floors.length]);
 
@@ -191,7 +214,7 @@ export default function Game() {
         shrineReady={shrineReady}
         stairsOpen={stairsOpen}
         cleared={isCleared}
-        paused={mode === "quest" || !!celebration || transit || !floor || walletOpen}
+        paused={mode === "quest" || !!celebration || transit || !floor || walletOpen || journalOpen || shrineOpen}
         onInteract={onInteract}
         onNearChange={setNearObj}
         onStairs={onStairs}
@@ -245,6 +268,9 @@ export default function Game() {
                   "…"
                 )}
               </p>
+              <button onClick={() => setJournalOpen(true)} className="mr-3 mt-1 text-[10px] text-gold hover:text-bone" title="Journal: progress, certificates, daily quests">
+                📖 Journal [J]{streakDays > 0 && ` · 🔥${streakDays}`}
+              </button>
               <button onClick={openWallet} className="mt-1 text-[10px] text-sky hover:text-bone" title="Game wallet">
                 {wallet.mode === "game"
                   ? `⚡ ${wallet.gameBalance === null ? "…" : gnot(wallet.gameBalance)} GNOT${wallet.gameBalance !== null && !wallet.gameReady ? " · fund" : ""}`
@@ -327,6 +353,33 @@ export default function Game() {
       )}
 
       {walletOpen && <WalletModal onClose={closeWallet} />}
+
+      {journalOpen && (
+        <Journal
+          floors={floors}
+          hero={hero}
+          certs={certs}
+          here={idx}
+          onGo={(i) => {
+            setJournalOpen(false);
+            goFloor(i);
+          }}
+          onClose={closeJournal}
+        />
+      )}
+
+      {shrineOpen && (
+        <ShrineModal
+          certs={shrineKinds(act)
+            .map((k) => certs.find((c) => c.Kind === k))
+            .filter((c) => !!c)}
+          ensureReady={ensureReady}
+          onClaimed={async () => {
+            await refreshHero();
+          }}
+          onClose={closeShrine}
+        />
+      )}
 
       {celebration && <FloorCleared c={celebration} onGo={onCelebrationGo} heroHref={wallet.address ? `/hero/${wallet.address}` : undefined} />}
 

@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import { CodeEditor } from "@/components/game/CodeEditor";
 import { LessonPane, md } from "@/components/game/LessonPane";
 import { ProofPanel } from "@/components/game/ProofPanel";
+import { useEnsureReady } from "@/components/game/useEnsureReady";
+import { track } from "@/lib/streak";
 import { Frame } from "@/components/ui/Frame";
 import { useWallet } from "@/components/WalletProvider";
 import { gnot } from "@/components/WalletPanel";
@@ -159,20 +161,7 @@ export function QuestView({
     return () => window.removeEventListener("keydown", key);
   }, [onBack, running]);
 
-  /** Make sure a signer can pay: fund the game wallet or connect Adena. False = not yet. */
-  async function ensureReady(): Promise<boolean> {
-    if (game) {
-      if (!wallet.gameReady) {
-        if (!wallet.installed) onOpenWallet();
-        else await wallet.fundGame(SUGGESTED_FUND).catch(() => {});
-        return false;
-      }
-    } else if (!wallet.address) {
-      await wallet.connect();
-      return false;
-    }
-    return !!wallet.address;
-  }
+  const ensureReady = useEnsureReady(onOpenWallet);
 
   async function go() {
     if (!(await ensureReady()) || !wallet.address) return;
@@ -192,6 +181,7 @@ export function QuestView({
         },
       });
       await onCleared();
+      track("floor");
       setSuccess(true);
     } catch (e) {
       // pesan lengkap (termasuk respons Adena) untuk debugging di DevTools

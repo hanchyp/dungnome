@@ -6,7 +6,7 @@
 import { useEffect } from "react";
 import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
-import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
+import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 import type { FloorView } from "@/lib/dungnome";
 
 export type Celebration = { floor: FloorView; xp: number; level: number; levelName: string; levelUp: boolean; next?: FloorView };
@@ -62,7 +62,7 @@ export function FloorCleared({ c, onGo, heroHref }: { c: Celebration; onGo: () =
           )}
           {c.levelUp && (
             <div className="level-up mt-4 flex items-center gap-3 bg-gold/15 px-4 py-2 shadow-[inset_0_0_0_2px_#ffcd75]">
-              <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(c.level, 1), 5) - 1]} scale={2} />
+              <SpriteIcon sprite={gnomeFramesFor(clampLevel(c.level)).down[0]} palette={LEVEL_PALETTES[clampLevel(c.level) - 1]} scale={2} />
               <p className="font-pixel text-[10px] text-gold">
                 LEVEL UP! Lv {c.level} {c.levelName}
               </p>

@@ -13,7 +13,7 @@ import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
 import { config, gnowebLink } from "@/lib/config";
 import { getArt, getFloors, getHall, getHeroCard, isAddress, LEVEL_XP, levelProgress, type ArtView, type FloorView, type HeroCardView } from "@/lib/dungnome";
-import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
+import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 
 type Data = { hero: HeroCardView; floors: FloorView[]; rank: number | null; art: ArtView | null };
 
@@ -97,7 +97,7 @@ function Message({ title, body }: { title: string; body: string }) {
 
 function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copied: boolean; onCopy: () => void }) {
   const { hero, floors, rank, art } = data;
-  const level = Math.min(Math.max(hero.Level, 1), 5);
+  const level = clampLevel(hero.Level);
   const pct = levelProgress(hero.XP, hero.Level, hero.NextLevelXP, art?.LevelThresholds ?? LEVEL_XP);
   const cleared = new Map(hero.Cleared.map((c) => [c.Floor, c.Height]));
   const tweet = `I reached Lv ${hero.Level} ${hero.LevelName} in Dungnome, a pixel dungeon where every floor is a Gno realm I deploy on-chain.`;
@@ -107,7 +107,7 @@ function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copie
       {/* Sprite + nama */}
       <div className="flex items-center gap-5">
         <div className="badge-bounce shrink-0 bg-night/60 p-3 shadow-[inset_0_0_0_2px_#333c57]">
-          <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[level - 1]} scale={5} />
+          <SpriteIcon sprite={gnomeFramesFor(level).down[0]} palette={LEVEL_PALETTES[level - 1]} scale={5} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-pixel text-sm text-gold drop-shadow-[0_3px_0_#1a1c2c]">

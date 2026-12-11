@@ -15,7 +15,7 @@ import { useWallet } from "@/components/WalletProvider";
 import { gnot, WalletPanel } from "@/components/WalletPanel";
 import { config, gnowebLink } from "@/lib/config";
 import { getFloors, getHall, getHeroCard, getStats, type FloorView, type HallEntry, type HeroCardView, type StatsView } from "@/lib/dungnome";
-import { ALTAR, BOOKSHELF, BOOKSHELF_PALETTE, GNOME_FRAMES, GUARDIAN_PALETTE, LEVEL_PALETTES, SAGE_PALETTE, STAIRS, STAIRS_PALETTE, STONE_PALETTE, TABLET, TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
+import { ALTAR, BOOKSHELF, BOOKSHELF_PALETTE, clampLevel, GNOME_FRAMES, gnomeFramesFor, GUARDIAN_PALETTE, LEVEL_PALETTES, SAGE_PALETTE, STAIRS, STAIRS_PALETTE, STONE_PALETTE, TABLET, TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
 import { COIN_FRAMES, COIN_PALETTE, KEY, KEY_PALETTE, SHIELD, SHIELD_PALETTE } from "@/game/decor";
 
 type Popup = "how" | "hall" | "wallet" | null;
@@ -188,7 +188,7 @@ export default function Landing() {
                     className={`menu-item flex w-full items-center gap-3 py-[clamp(0.3rem,0.6vw,0.5rem)] pl-2 pr-4 text-left outline-none ${i === sel ? "is-sel" : ""}`}
                   >
                     <span className={`menu-cursor w-6 ${i === sel ? "" : "invisible"}`} aria-hidden>
-                      <SpriteIcon sprite={GNOME_FRAMES.right[0]} palette={LEVEL_PALETTES[Math.min(Math.max(me?.Level ?? 1, 1), 5) - 1]} scale={1.5} />
+                      <SpriteIcon sprite={gnomeFramesFor(clampLevel(me?.Level ?? 1)).right[0]} palette={LEVEL_PALETTES[clampLevel(me?.Level ?? 1) - 1]} scale={1.5} />
                     </span>
                     <span className="menu-icon" aria-hidden>
                       {it.icon}
@@ -214,7 +214,7 @@ export default function Landing() {
           className={`hero-strip absolute right-3 top-10 z-10 hidden items-center gap-3 px-3 py-1.5 text-[10px] text-ash hover:text-bone sm:flex ${opened ? "menu-in" : ""}`}
           style={{ "--i": 9 } as React.CSSProperties}
         >
-          <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(me.Level, 1), 5) - 1]} scale={1.25} />
+          <SpriteIcon sprite={gnomeFramesFor(clampLevel(me.Level)).down[0]} palette={LEVEL_PALETTES[clampLevel(me.Level) - 1]} scale={1.25} />
           <span className="font-pixel text-[8px] text-gold">
             Lv {me.Level} {me.LevelName}
           </span>
@@ -328,7 +328,7 @@ function Hall({ hall, me }: { hall: HallEntry[] | null; me: string | null }) {
                 className={`flex items-center gap-3 px-3 py-1.5 hover:bg-stone/60 ${h.Addr === me ? "bg-gold/15 shadow-[inset_0_0_0_2px_#ffcd75]" : "bg-night/60"}`}
               >
                 <span className={`font-pixel w-7 text-[11px] ${h.Rank <= 3 ? "text-gold" : "text-ash"}`}>#{h.Rank}</span>
-                <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[Math.min(Math.max(h.Level, 1), 5) - 1]} scale={2} />
+                <SpriteIcon sprite={gnomeFramesFor(clampLevel(h.Level)).down[0]} palette={LEVEL_PALETTES[clampLevel(h.Level) - 1]} scale={2} />
                 <span className="flex-1 truncate text-xs">{short(h.Addr)}</span>
                 <span className="text-[11px] text-ash">{h.Floors} floors</span>
                 <span className="font-pixel w-20 text-right text-[10px] text-moss">{h.XP} XP</span>
