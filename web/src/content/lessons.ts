@@ -150,6 +150,334 @@ export const LESSONS: Record<string, Lesson[]> = {
       },
     },
   ],
+
+  // ---------------- Act II · The Inner Halls ----------------
+  f1: [
+    {
+      title: "Realms and crossing",
+      blocks: CHAPTERS.f1.learn.slice(0, 3),
+      check: {
+        q: "Your realm calls `a.Hello`, which is declared as `func Hello(cur realm) string`. How do you call it?",
+        options: ["`a.Hello()`", "`a.Hello(cur)`", "`a.Hello(cross(cur))`", "`cross(a.Hello)`"],
+        answer: 2,
+        why: "A function whose first parameter is `cur realm` is a crossing function. From another realm you pass `cross(cur)`.",
+      },
+    },
+    {
+      title: "Who called?",
+      blocks: CHAPTERS.f1.learn.slice(3),
+      check: {
+        q: "Inside a crossing function, what does `cur.Previous()` give you?",
+        options: ["The realm's own address", "The realm or wallet that called this function", "The validator that made the block", "The previous transaction"],
+        answer: 1,
+        why: "`cur.Previous()` is the caller one step back: a wallet for a direct MsgCall, or the realm that crossed into you.",
+      },
+    },
+    {
+      title: "Go vs Gno",
+      blocks: CHAPTERS.f1.goVsGno,
+      check: {
+        q: "You found a bug in a realm you already deployed. How do you ship the fix?",
+        options: ["Edit it in place with a new MsgAddPackage", "Deploy the fix at a new path", "Restart the realm", "Gno patches it automatically"],
+        answer: 1,
+        why: "Deployed code is immutable. A new version lives at a new path, which is why your retries become `f1v2`, `f1v3`, …",
+      },
+    },
+    {
+      title: "Pitfalls",
+      blocks: CHAPTERS.f1.pitfalls,
+      check: {
+        q: "Why does `return \"Hello, Ada!\"` fail this floor?",
+        options: ["Gno strings must be built with Sprintf", "The names come from a seed, so the greeting must use `name`", "Greet must panic on empty names", "It is missing `cross(cur)`"],
+        answer: 1,
+        why: "The altar tests your realm with names derived from a seed you cannot predict. Only a real `\"Hello, \" + name + \"!\"` passes.",
+      },
+    },
+  ],
+  f2: [
+    {
+      title: "Render pages",
+      blocks: CHAPTERS.f2.learn.slice(0, 3),
+      check: {
+        q: "Someone opens `gno.land/r/me/app:hall` in gnoweb. What does it cost them?",
+        options: ["A little gas", "Nothing: Render runs as a free query", "One GNOT per page", "It needs a signature"],
+        answer: 1,
+        why: "Render is not a transaction. gnoweb runs it as a query, so readers pay nothing and nothing it changes is saved.",
+      },
+    },
+    {
+      title: "Markdown as a string",
+      blocks: CHAPTERS.f2.learn.slice(3),
+      check: {
+        q: "Which string renders as a heading followed by a two-item list?",
+        options: ["`\"#Shrine- candle- bell\"`", "`\"# Shrine\\n- candle\\n- bell\"`", "`\"<h1>Shrine</h1><li>candle</li>\"`", "`\"# Shrine - candle - bell\"`"],
+        answer: 1,
+        why: "Each Markdown line needs `\\n` between them, a space after `#`, and `- ` before each item. Raw HTML is dropped.",
+      },
+    },
+    {
+      title: "Go vs Gno",
+      blocks: CHAPTERS.f2.goVsGno,
+      check: {
+        q: "Your Render function increments a page-view counter. What happens?",
+        options: ["The count goes up on every view", "The change is discarded: Render runs as a read-only query", "The chain charges the reader", "It panics at deploy"],
+        answer: 1,
+        why: "Render runs through a free query, so state changes inside it are never saved. Keep Render read-only.",
+      },
+    },
+    {
+      title: "Pitfalls",
+      blocks: CHAPTERS.f2.pitfalls,
+      check: {
+        q: "You put a visitor's message straight into your Render output. What should you do first?",
+        options: ["Nothing, Markdown is safe", "Escape it, e.g. with `sanitize.InlineText`", "Convert it to HTML", "Base64-encode it"],
+        answer: 1,
+        why: "User text could inject links or layout into your page. Escape it before it reaches Markdown.",
+      },
+    },
+  ],
+  f3: [
+    {
+      title: "State is just variables",
+      blocks: CHAPTERS.f3.learn.slice(0, 1),
+      check: {
+        q: "A transaction sets a global and then panics. What is saved?",
+        options: ["The new value", "Nothing: a panic rolls back every change", "Half of the change", "Only the gas fee is refunded"],
+        answer: 1,
+        why: "Changes are saved only when the transaction succeeds. A panic reverts everything (the fee is still paid).",
+      },
+    },
+    {
+      title: "avl.Tree",
+      blocks: CHAPTERS.f3.learn.slice(1),
+      check: {
+        q: "What does `tree.Get(\"bob\")` return in `avl/v0` when bob is missing?",
+        options: ["`(nil, false)`", "`nil`", "It panics", "An empty string"],
+        answer: 1,
+        why: "In `avl/v0`, `Get` returns a single `any`, and `nil` when the key is missing. Check for nil before `v.(int)`.",
+      },
+    },
+    {
+      title: "Go vs Gno",
+      blocks: CHAPTERS.f3.goVsGno,
+      check: {
+        q: "A function returns an `error` after it already changed state. Is the change kept?",
+        options: ["Yes: only a panic reverts", "No: any error reverts", "Only if the caller ignores it", "Errors are not allowed in realms"],
+        answer: 0,
+        why: "Returning an error does not revert anything. Check first, change state last, or panic when you need a rollback.",
+      },
+    },
+    {
+      title: "Pitfalls",
+      blocks: CHAPTERS.f3.pitfalls,
+      check: {
+        q: "Why keep realm globals lowercase?",
+        options: ["Style only", "Exported globals can be changed by any importing realm", "Uppercase globals are not saved", "Lowercase is faster"],
+        answer: 1,
+        why: "An exported variable is reachable by other realms. Keep state private and expose functions that check the caller.",
+      },
+    },
+  ],
+  f4: [
+    {
+      title: "Calling another realm",
+      blocks: CHAPTERS.f4.learn.slice(0, 3),
+      check: {
+        q: "`dungnome.Seal(msg string) string` has no `cur realm`. How do you call it?",
+        options: ["`dungnome.Seal(cross(cur), msg)`", "`dungnome.Seal(msg)`", "Through a MsgCall only", "You cannot call another realm"],
+        answer: 1,
+        why: "Non-crossing functions are called like any library function. There is nothing to cross.",
+      },
+    },
+    {
+      title: "Read-only values",
+      blocks: CHAPTERS.f4.learn.slice(3),
+      check: {
+        q: "You read a slice that another realm exports and append to it. What happens?",
+        options: ["The other realm sees the change", "It panics: values from another realm are read-only", "It works but is not saved", "Gno copies it silently"],
+        answer: 1,
+        why: "Objects owned by another realm are read-only to you. To change them, call a function of that realm and let it decide.",
+      },
+    },
+    {
+      title: "Go vs Gno",
+      blocks: CHAPTERS.f4.goVsGno,
+      check: {
+        q: "Can a `/p/` package import a `/r/` realm?",
+        options: ["Yes", "No: pure packages cannot import realms", "Only with cross", "Only on testnet"],
+        answer: 1,
+        why: "Pure packages must stay stateless and reusable, so they may only import other pure packages.",
+      },
+    },
+    {
+      title: "Pitfalls",
+      blocks: CHAPTERS.f4.pitfalls,
+      check: {
+        q: "When do you use `cross(cur)`?",
+        options: ["On every call to another realm", "Only for functions that take `cur realm`", "Never inside a realm", "Only in tests"],
+        answer: 1,
+        why: "Crossing changes who is acting. It is only for crossing functions, the ones whose first parameter is `cur realm`.",
+      },
+    },
+  ],
+  p2: [
+    {
+      title: "Plan the realm",
+      blocks: [
+        { p: "Time for a whole realm on your own: a **guestbook**. Anyone may sign it once (signing again replaces the message), and its page lists every entry." },
+        { list: ["**State**: one `avl.Tree`, address → message", "**Write**: a crossing method `Sign(cur realm, msg string) error`", "**Read**: `Count()` and `Page(path)` for the Markdown page"] },
+        { tip: "Write the tests in your head first: what must happen for a good message, an empty one, a second signature?" },
+      ],
+      check: {
+        q: "Which key should the guestbook use for an entry?",
+        options: ["The message text", "The caller's address", "A counter", "The block height"],
+        answer: 1,
+        why: "Keying by address gives one entry per visitor, and `Set` on the same key replaces the old message.",
+      },
+    },
+    {
+      title: "Sign as the caller",
+      blocks: [
+        { p: "Inside `Sign`, the visitor is `cur.Previous().Address()`: a wallet that called directly, or a realm that called your guestbook. Never accept the visitor's address as an argument." },
+        { code: "func (b *book) Sign(cur realm, msg string) error {\n    who := cur.Previous().Address()\n    // validate msg first, then store\n    b.entries.Set(who.String(), msg)\n    return nil\n}" },
+      ],
+      check: {
+        q: "A realm calls your `Sign` on behalf of its user. Whose address does `cur.Previous()` give?",
+        options: ["The user's wallet", "The calling realm's address", "Your realm's address", "Zero"],
+        answer: 1,
+        why: "`cur.Previous()` is the immediate caller. When a realm crosses into you, that realm is the visitor.",
+      },
+    },
+    {
+      title: "Validate, then store",
+      blocks: [
+        { p: "Return an `error` and store **nothing** when the message is empty, only spaces, or longer than 140 bytes. Since an error does not revert state, validate before you call `Set`." },
+        { p: "`Page` returns `# Guestbook` on the first line, then `- <address>: <message>` for each entry in key order." },
+      ],
+      check: {
+        q: "Your Sign stores the message, then returns an error because it is too long. What is on-chain?",
+        options: ["Nothing: errors revert", "The too-long message", "An empty entry", "The previous message"],
+        answer: 1,
+        why: "Errors do not roll back. Check the message first and only store a valid one.",
+      },
+    },
+  ],
+
+  // ---------------- Act III · The Deep ----------------
+  f5: [
+    {
+      title: "Two kinds of caller",
+      blocks: [
+        { p: "There are two ways to ask \"who\" in Gno:" },
+        { list: ["`cur.Previous()`: whoever called **this** crossing function, a wallet or a realm", "`unsafe.OriginCaller()`: the account that **signed the transaction**, possibly several realms away"] },
+        { code: "user wallet → realm A → your vault\n\ninside your vault:\n  cur.Previous()        = realm A\n  unsafe.OriginCaller() = user wallet" },
+      ],
+      check: {
+        q: "A user calls realm A, and realm A deposits into your vault. Who is `cur.Previous()` inside `Deposit`?",
+        options: ["The user's wallet", "Realm A", "Your vault", "The validator"],
+        answer: 1,
+        why: "`cur.Previous()` is the immediate caller: realm A. The signer is only the origin of the transaction.",
+      },
+    },
+    {
+      title: "Why the signer is dangerous",
+      blocks: [
+        { p: "If a vault credits `OriginCaller`, any realm in the middle can act **in the user's name**: a game the user plays could withdraw from the user's vault balance while the user only meant to play." },
+        { warn: "Never take identity from `unsafe.OriginCaller()` for authorization, and never from an address argument." },
+        { p: "This floor's vault has exactly that bug, in both methods. Find it and fix it." },
+      ],
+      check: {
+        q: "Which line should a vault use to find the account to credit?",
+        options: ["`unsafe.OriginCaller()`", "`cur.Previous().Address()`", "An `owner address` argument", "`chain.PackageAddress(cur.PkgPath())`"],
+        answer: 1,
+        why: "Credit whoever actually called you. Anything else lets a middle realm, or an argument, pick the account.",
+      },
+    },
+  ],
+  f6: [
+    {
+      title: "GRC20 tokens",
+      blocks: [
+        { p: "**GRC20** is Gno's fungible token standard, in `gno.land/p/nt/grc20/v0`. `grc20.NewToken(name, symbol, decimals, id, cur)` returns two things:" },
+        { list: ["`*Token`: the public, read-only side (balances, supply, name)", "`*PrivateLedger`: mint, burn and move balances. Keep it private to your realm"] },
+      ],
+      check: {
+        q: "Who should hold the `*PrivateLedger`?",
+        options: ["Anyone who imports your realm", "Only your realm, in an unexported variable", "The token holders", "Every validator"],
+        answer: 1,
+        why: "The ledger can mint unlimited tokens. Exporting it would let any realm print money.",
+      },
+    },
+    {
+      title: "init and events",
+      blocks: [
+        { p: "`init(cur realm)` runs once, when the realm is deployed: the place to create the token and mint the first supply. During `init`, the deployer is `unsafe.OriginCaller()`." },
+        { p: "GRC20 also emits events (`NewToken`, `Transfer`) with `chain.Emit`. Indexers and explorers read them; on-chain code cannot." },
+      ],
+      check: {
+        q: "Can another realm read the `Transfer` events your token emits?",
+        options: ["Yes, with chain.Events()", "No: events are for off-chain indexers", "Only the token realm can", "Only in tests"],
+        answer: 1,
+        why: "Events are written to the transaction result for indexers. Realms that need data must read state instead.",
+      },
+    },
+  ],
+  f7: [
+    {
+      title: "Everyone can call you",
+      blocks: [
+        { p: "Every exported function of a realm can be called by every wallet and every realm. A function that changes state must check **who** is calling and refuse everyone else." },
+        { code: "func (k *keeper) SetMotto(cur realm, motto string) error {\n    if cur.Previous().Address() != k.owner {\n        return errors.New(\"only the owner\")\n    }\n    k.motto = motto\n    return nil\n}" },
+      ],
+      check: {
+        q: "Your `SetMotto` has no caller check. Who can change the motto?",
+        options: ["Only you", "Only wallets", "Anyone: every wallet and every realm", "Nobody"],
+        answer: 2,
+        why: "Exported means callable by all. Access control is something you write, not a default.",
+      },
+    },
+    {
+      title: "Realms have addresses",
+      blocks: [
+        { p: "Realms are accounts too. `chain.PackageAddress(path)` gives the address of the realm at `path`, so an owner can be a realm as easily as a wallet." },
+        { tip: "Refuse with a returned `error`, not a panic, so a calling realm can handle the refusal." },
+      ],
+      check: {
+        q: "The keeper's owner is a realm. How do you get its address to compare?",
+        options: ["`unsafe.OriginCaller()`", "`chain.PackageAddress(path)`", "Ask the realm for it in an argument", "Realms have no address"],
+        answer: 1,
+        why: "`chain.PackageAddress` derives a realm's address from its path, the same address `cur.Previous()` shows when it calls you.",
+      },
+    },
+  ],
+  p3: [
+    {
+      title: "Meet the Lich",
+      blocks: [
+        { p: "The boss of the tower: a small **treasury**. Realms deposit and withdraw, and the owner can pause it in an emergency. The Lich is a realm that will try everything to rob it." },
+        { list: ["Credit the **caller**, never an argument or the signer", "Refuse `amount <= 0`: withdrawing `-100` would add 100", "Refuse withdrawals above the balance", "Only the owner may pause; a paused vault refuses everyone"] },
+      ],
+      check: {
+        q: "Your Withdraw only checks `amount > balance`. The Lich withdraws `-100`. What happens?",
+        options: ["It is refused", "The Lich's balance grows by 100", "It panics", "The vault pauses"],
+        answer: 1,
+        why: "`balance - (-100)` adds 100. Always refuse amounts of zero or less.",
+      },
+    },
+    {
+      title: "Order of checks",
+      blocks: [
+        { p: "In every method, check in a fixed order and return early: **paused → amount → balance**, then change state last. Because errors do not revert, a late check after a write leaves the vault broken." },
+        { warn: "A pause that only the owner should control must compare `cur.Previous().Address()` with the owner. Anyone else gets an error." },
+      ],
+      check: {
+        q: "Where should the state change go in `Withdraw`?",
+        options: ["First, then validate", "After every check has passed", "In Render", "In init"],
+        answer: 1,
+        why: "Validate everything first. A returned error keeps earlier writes, so writing last is what keeps the vault safe.",
+      },
+    },
+  ],
 };
 
 /** Lessons for a floor: hand-written ones, else built from its chapter, else the chain lesson. */

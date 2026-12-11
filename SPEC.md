@@ -833,3 +833,5 @@ Konsekuensi untuk integrasi: progres hero tercatat di alamat game wallet, bukan 
 - Stdlib tersedia: `crypto/sha256`, `encoding/base64`, `encoding/hex`, `strings`, `strconv`, `sort`, `time`, `chain`, `chain/runtime`, `chain/runtime/unsafe`, `chain/banker`, `testing`
 - Docs: https://docs.gno.land · Faucet: https://faucet.gno.land · Explorer: https://gnoscan.io
 - Strategi umum & analisis kompetitor: `../STRATEGI.md`
+
+- **7.12 Lesson F1–P3 ✅ (12 Des):** tiap lantai Babak II/III dipecah jadi 2–4 lesson pendek + soal cek di `web/src/content/lessons.ts` (F1–F4 memakai isi bab lama; P2, F5–F7, P3 ditulis baru).
