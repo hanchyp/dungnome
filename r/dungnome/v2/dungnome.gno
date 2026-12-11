@@ -288,7 +288,9 @@ func FamiliarOf(addr address) string {
 }
 
 // levelThresholds[i] is the minimum XP for level i+1.
-var levelThresholds = []int{0, 150, 400, 700, 1000}
+// Act I is worth about 200 XP, Act II about 650, Act III about 750: level 7
+// means the whole tower is cleared.
+var levelThresholds = []int{0, 150, 400, 700, 1000, 1300, 1600}
 
 func levelFor(xp int) int {
 	lvl := 0

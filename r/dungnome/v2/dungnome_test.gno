@@ -315,6 +315,12 @@ func TestLevels(t *testing.T) {
 	uassert.Equal(t, 2, levelFor(150))
 	uassert.Equal(t, 4, levelFor(999))
 	uassert.Equal(t, 5, levelFor(1000))
+	uassert.Equal(t, 6, levelFor(1599))
+	uassert.Equal(t, 7, levelFor(1600))
+	uassert.Equal(t, 7, levelFor(5000))
+	uassert.Equal(t, len(levelThresholds), len(levelNames))
+	uassert.Equal(t, len(levelThresholds), len(heroImg))
+	uassert.Equal(t, len(levelThresholds), len(levelSprites))
 }
 
 // ---------------- API and pages ----------------

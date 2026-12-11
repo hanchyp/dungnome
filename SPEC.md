@@ -439,7 +439,7 @@ Kode: `spike/v2/` (core + `floors/f5` + `floors/f6`, sekali pakai). `gno test` +
 | S9 | Handshake familiar dua kunci | ✅ hero tidak bisa menerima agent yang belum mengikat; orang lain tidak bisa mengklaim agent milik hero | `TestFamiliarHandshake` |
 | S10 | Checker cross ke method crossing pemain (interface dengan `cur realm`) dan mendeteksi bug penandatangan-vs-pemanggil | ✅ vault yang mencatat `unsafe.OriginCaller()` gagal dengan pesan yang menjelaskan; vault dengan `cur.Previous().Address()` lulus | `a_f5_ok`, `b_f5_origin_bug` |
 
-Catatan (11 Des): level tertinggi (5) tercapai di 1000 XP, padahal total XP menara sekarang ±2050. Perlu tabel level baru sebelum deploy onyx.
+Level (11 Des): 7 level, ambang `{0, 150, 400, 700, 1000, 1300, 1600}` XP: Apprentice, Delver, Rune Keeper, Warden, **Artificer** (sprite kacamata), Champion, **Tower Master** (mahkota + jubah). Babak I ≈200 XP, Babak II ≈650, Babak III ≈750, jadi level 7 = menara tamat (tanpa first blood). Web harus membaca `LevelNames`/`HeroSprites` dari `Art()`, bukan menganggap 5 level.
 
 Gotcha (11 Des): `avl.Tree.Get(k)` di `p/nt/avl/v0` mengembalikan **satu nilai** (`any`, `nil` kalau tidak ada), bukan `(value, found)`.
 
