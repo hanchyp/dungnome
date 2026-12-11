@@ -1,7 +1,7 @@
-// Aset pixel art game, digambar sendiri sebagai "sprite string" (sama dengan
-// cara realm menggambar sprite on-chain): satu karakter = satu pixel, karakter
-// yang tidak ada di palet = transparan. Sprite di-"bake" sekali ke canvas kecil
-// lalu digambar ulang dengan skala integer supaya tetap tajam.
+// The game's pixel art, hand-drawn as "sprite strings" (the same way the
+// realm draws sprites on-chain): one character = one pixel, a character
+// missing from the palette = transparent. A sprite is baked once to a small canvas
+// and redrawn at an integer scale so it stays sharp.
 
 export type Sprite = readonly string[];
 export type Palette = Readonly<Record<string, string>>;
@@ -70,7 +70,7 @@ const GNOME_RIGHT: Sprite = [
   "...nnn..nnn.....",
 ];
 
-// Frame langkah: hanya dua baris kaki yang berubah.
+// Step frame: only the two rows of feet change.
 function stepFrame(s: Sprite, feet: [string, string]): Sprite {
   return [...s.slice(0, 14), feet[0], feet[1]];
 }
@@ -167,7 +167,7 @@ const LEVEL_FRAMES = LEVEL_PALETTES.map((_, i) => framesFor(i + 1));
 /** Walking frames of the player gnome at a level (1..MAX_LEVEL). */
 export const gnomeFramesFor = (level: number) => LEVEL_FRAMES[clampLevel(level) - 1];
 
-/** Gnome batu penjaga lantai. */
+/** The stone gnome guarding a floor. */
 export const GUARDIAN_PALETTE = gnomePalette("#566c86", "#333c57", "#566c86", {
   f: "#94b0c2",
   w: "#c2c3c7",
@@ -370,7 +370,7 @@ export const BOOKSHELF_PALETTE: Palette = {
   y: "#ffcd75",
 };
 
-// Tangga naik: anak tangga makin gelap ke atas.
+// Stairs up: the steps get darker towards the top.
 export const STAIRS: Sprite = [
   "kkkkkkkkkkkkkkkk",
   "kddddddddddddddk",
@@ -391,7 +391,7 @@ export const STAIRS: Sprite = [
 ];
 export const STAIRS_PALETTE: Palette = { k: "#1a1c2c", d: "#333c57", s: "#566c86", l: "#94b0c2", b: "#c2c3c7" };
 
-// Jeruji yang menutup tangga selama lantai belum lulus.
+// Bars that close the stairs until the floor is cleared.
 export const GATE: Sprite = [
   "kkkkkkkkkkkkkkkk",
   "k.g..g..g..g..gk",
@@ -416,7 +416,7 @@ export const GATE_PALETTE: Palette = { k: "#1a1c2c", g: "#566c86", y: "#ffcd75",
 
 const cache = new Map<string, HTMLCanvasElement>();
 
-/** Menggambar sprite ke canvas kecil (sekali), lalu cache. */
+/** Draws a sprite to a small canvas (once), then caches it. */
 export function bake(sprite: Sprite, palette: Palette, key: string): HTMLCanvasElement {
   const hit = cache.get(key);
   if (hit) return hit;
@@ -437,7 +437,7 @@ export function bake(sprite: Sprite, palette: Palette, key: string): HTMLCanvasE
   return c;
 }
 
-/** Tile lantai batu: dasar gelap + bintik acak tapi deterministik per varian. */
+/** Stone floor tile: a dark base + random but per-variant deterministic speckles. */
 export function bakeFloor(variant: number): HTMLCanvasElement {
   const key = "floor" + variant;
   const hit = cache.get(key);
@@ -452,7 +452,7 @@ export function bakeFloor(variant: number): HTMLCanvasElement {
   ctx.fillRect(TILE - 1, 0, 1, TILE);
   let seed = variant * 9301 + 49297;
   const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  // ubin pecah jadi 4 lempeng kecil dengan sorot di tepi atas-kiri
+  // the tile is split into 4 small slabs with a highlight on the top-left edge
   ctx.fillStyle = "#30365180";
   ctx.fillRect(0, 0, TILE - 1, 1);
   ctx.fillRect(0, 0, 1, TILE - 1);
@@ -483,7 +483,7 @@ export function bakeFloor(variant: number): HTMLCanvasElement {
   return c;
 }
 
-/** Tile dinding: "face" = bata (dinding yang menghadap kamera), "top" = puncak dinding. */
+/** Wall tile: "face" = bricks (a wall facing the camera), "top" = the top of a wall. */
 export function bakeWall(kind: "face" | "top", variant = 0): HTMLCanvasElement {
   const key = `wall-${kind}${variant}`;
   const hit = cache.get(key);
@@ -516,7 +516,7 @@ export function bakeWall(kind: "face" | "top", variant = 0): HTMLCanvasElement {
       }
     }
     if (variant === 1) {
-      // lumut merambat dari bawah
+      // moss creeping up from below
       ctx.fillStyle = "#257179";
       ctx.fillRect(1, 10, 4, 2);
       ctx.fillRect(9, 11, 5, 1);

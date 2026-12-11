@@ -1,13 +1,13 @@
-// Decoder Amino JSON (hasil vm/qeval_json) → nilai JavaScript biasa.
+// Amino JSON decoder (output of vm/qeval_json) → plain JavaScript values.
 //
-// Bentuk TypedValue: { T: tipe, V?: nilai, N?: angka } (lihat
-// docs/builders/query-state-api.md di repo gno). Field struct datang per
-// INDEKS, jadi nama field diminta lewat `resolveFields(typeID)`, yang di
-// aplikasi memanggil vm/qtype_json (dan di tes memakai fixture).
+// TypedValue shape: { T: type, V?: value, N?: number } (see
+// docs/builders/query-state-api.md in the gno repo). Struct fields come by
+// INDEX, so field names are requested through `resolveFields(typeID)`, which in
+// the app calls vm/qtype_json (and in tests uses a fixture).
 //
-// Yang didukung: primitive (string, bool, int*, uint*), slice, dan struct
-// bertipe deklarasi. Itu cukup untuk read API Dungnome; tipe lain sengaja
-// melempar error supaya tidak diam-diam salah baca.
+// Supported: primitives (string, bool, int*, uint*), slices, and declared
+// struct types. That is enough for the Dungnome read API; other types
+// throw on purpose so nothing is silently misread.
 
 export type TypedValue = {
   T?: { "@type": string; value?: string; ID?: string; PkgPath?: string; Name?: string };
@@ -24,12 +24,12 @@ export type TypedValue = {
 
 export type FieldResolver = (typeID: string) => Promise<string[]>;
 
-// ID primitive (pangkat dua) dari gnovm.
+// Primitive IDs (powers of two) from gnovm.
 const KIND = { bool: "4", string: "16" } as const;
 const UNSIGNED = new Set(["2048", "4096", "8192", "32768", "65536"]); // uint, uint8..uint64
 
 function decodeNumeric(n: string | undefined, kind: string | undefined): number | boolean {
-  if (!n) return kind === KIND.bool ? false : 0; // nilai nol tidak punya N
+  if (!n) return kind === KIND.bool ? false : 0; // zero values have no N
   const bytes = Uint8Array.from(atob(n), (c) => c.charCodeAt(0));
   const view = new DataView(bytes.buffer);
   const v = UNSIGNED.has(kind ?? "") ? view.getBigUint64(0, true) : view.getBigInt64(0, true);
@@ -43,7 +43,7 @@ export async function decodeTyped(tv: TypedValue, resolveFields: FieldResolver):
   switch (T["@type"]) {
     case "/gno.PrimitiveType": {
       if (V && V["@type"] === "/gno.StringValue") {
-        // string; int/uint besar juga bisa datang sebagai StringValue
+        // string; large int/uint can also arrive as a StringValue
         return T.value === KIND.string ? (V.value ?? "") : Number(V.value);
       }
       if (T.value === KIND.string) return "";

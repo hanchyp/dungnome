@@ -1,8 +1,8 @@
 "use client";
 
-// Canvas game fullscreen + loop animasi + input (keyboard & D-pad sentuh).
-// State yang berubah tiap frame disimpan di ref (bukan state React) supaya
-// tidak memicu render ulang 60× per detik.
+// Full-screen game canvas + animation loop + input (keyboard and touch D-pad).
+// State that changes every frame lives in refs (not React state) so it does
+// not trigger 60 re-renders per second.
 
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { drawPos, findPath, near, newPlayer, update, isMoving } from "@/game/engine";
@@ -32,17 +32,17 @@ type Props = {
   familiar: boolean;
   stairsOpen: boolean;
   cleared: boolean;
-  paused: boolean; // true saat pop-up terbuka
+  paused: boolean; // true while a pop-up is open
   onInteract: (o: RoomObject) => void;
   onNearChange: (o: RoomObject | undefined) => void;
   onStairs: () => void;
   ref?: Ref<GameHandle>;
 };
 
-/** Kendali dari luar: posisi gnome di layar (untuk pusat iris) dan autopilot. */
+/** Control from outside: the gnome's position on screen (for the iris centre) and the autopilot. */
 export type GameHandle = {
   playerScreen: () => { x: number; y: number };
-  /** Gnome berjalan sendiri ke tangga; input pemain diabaikan selama berjalan. */
+  /** The gnome walks to the stairs by itself; player input is ignored while it walks. */
   walkToStairs: () => boolean;
 };
 
@@ -55,12 +55,12 @@ export function GameCanvas(props: Props) {
   const [fit, setFit] = useState<Fit>({ s: 3, res: 3 });
 
   const playerRef = useRef(newPlayer(room));
-  const heldRef = useRef<Dir[]>([]); // arah yang ditekan; yang terakhir menang
-  const tapRef = useRef<Dir | null>(null); // ketukan singkat yang dilepas sebelum frame berikutnya
+  const heldRef = useRef<Dir[]>([]); // directions held down; the last one wins
+  const tapRef = useRef<Dir | null>(null); // a short tap released before the next frame
   const nearRef = useRef<RoomObject | undefined>(undefined);
   const fxRef = useRef<{ embers: Ember[] }>({ embers: [] });
-  const autoRef = useRef<Dir[]>([]); // langkah autopilot yang tersisa
-  const fitRef = useRef(fit); // salinan skala untuk dibaca di luar render
+  const autoRef = useRef<Dir[]>([]); // remaining autopilot steps
+  const fitRef = useRef(fit); // copy of the scale, read outside render
 
   useImperativeHandle(handleRef, () => ({
     playerScreen: () => {
@@ -76,19 +76,19 @@ export function GameCanvas(props: Props) {
     },
   }));
 
-  // Prop terbaru untuk dipakai di dalam loop tanpa me-restart loop.
+  // Latest props, used inside the loop without restarting it.
   const live = useRef(props);
   useEffect(() => {
     live.current = props;
   });
 
-  // Ruangan/lantai baru → pemain kembali ke posisi awal.
+  // New room/floor → the player goes back to the start position.
   useEffect(() => {
     playerRef.current = newPlayer(room);
     autoRef.current = [];
   }, [room, floorIndex]);
 
-  // Skala "contain": ruangan sebesar mungkin tanpa terpotong.
+  // "Contain" scale: the room as large as possible without being cut off.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -107,8 +107,8 @@ export function GameCanvas(props: Props) {
     if (o && !live.current.paused) live.current.onInteract(o);
   }, []);
 
-  // `repeat` = event auto-repeat dari keyboard saat tombol ditahan: bukan ketukan
-  // baru, jadi tidak boleh mengisi tapRef (kalau iya, gnome melangkah lagi setelah dilepas).
+  // `repeat` = keyboard auto-repeat while a key is held: not a new tap, so it
+  // must not fill tapRef (otherwise the gnome steps again after the key is released).
   const press = useCallback((d: Dir, repeat = false) => {
     heldRef.current = [...heldRef.current.filter((x) => x !== d), d];
     if (!repeat) tapRef.current = d;
@@ -150,7 +150,7 @@ export function GameCanvas(props: Props) {
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(50, now - last); // batasi lompatan saat tab tidak aktif
+      const dt = Math.min(50, now - last); // cap jumps while the tab is inactive
       last = now;
       const L = live.current;
       const p = playerRef.current;
@@ -162,13 +162,13 @@ export function GameCanvas(props: Props) {
       let held = L.paused ? null : (heldRef.current.at(-1) ?? tapRef.current);
       const stepsBefore = p.steps;
       if (auto) held = isMoving(p) ? null : autoRef.current.shift()!; // autopilot menimpa input
-      // autopilot boleh menginjak tangga walau prop stairsOpen belum sempat diperbarui
+      // the autopilot may step on the stairs even if the stairsOpen prop has not updated yet
       if (update(p, room, held, dt, L.stairsOpen || auto) === "stairs") {
         autoRef.current = [];
         L.onStairs();
       }
-      // Ketukan habis begitu dipakai: langkah dimulai, atau gnome diam (sudah menoleh/terhalang).
-      // Jadi setelah tombol dilepas tidak ada langkah "sisa".
+      // A tap is used up once spent: a step started, or the gnome stands still (turned or blocked).
+      // So after the key is released there is no "left-over" step.
       if (p.steps !== stepsBefore || !isMoving(p)) tapRef.current = null;
 
       const n = L.paused ? nearRef.current : near(p, room);
@@ -218,7 +218,7 @@ export function GameCanvas(props: Props) {
   );
 }
 
-/** D-pad sentuh untuk HP (disembunyikan di layar lebar). */
+/** Touch D-pad for phones (hidden on wide screens). */
 function Dpad({ onPress, onRelease, onInteract }: { onPress: (d: Dir) => void; onRelease: (d: Dir) => void; onInteract: () => void }) {
   const btn = (d: Dir, label: string, cls: string) => (
     <button

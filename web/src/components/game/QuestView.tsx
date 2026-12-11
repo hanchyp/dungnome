@@ -29,9 +29,9 @@ type Props = {
   hero: HeroCardView | null;
   cleared: boolean;
   locked: boolean; // the floor before it is not cleared yet
-  onBack: () => void; // kembali ke ruangan (tanpa lulus)
-  onCleared: () => Promise<void> | void; // dipanggil sekali setelah Submit sukses
-  onContinue: () => void; // tombol "Continue" setelah lulus
+  onBack: () => void; // back to the room (without clearing)
+  onCleared: () => Promise<void> | void; // called once after a successful Submit
+  onContinue: () => void; // the "Continue" button after clearing
   onOpenWallet: () => void; // buka panel game wallet (isi saldo, cadangan)
 };
 
@@ -139,10 +139,10 @@ export function QuestView({
   const [progress, setProgress] = useState<QuestProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  // Mode latihan: lantai yang sudah lulus bisa dikerjakan ulang (deploy + Submit
-  // sungguhan; realm membalas "already cleared" tanpa XP) untuk mencoba alurnya lagi.
+  // Practice mode: a cleared floor can be done again (a real deploy + Submit;
+  // the realm answers "already cleared" without XP) to try the flow once more.
   const [practice, setPractice] = useState(false);
-  // deploy terakhir yang sukses + kodenya: kalau submit gagal dan kode tidak diubah, tidak perlu deploy ulang
+  // the last successful deploy + its code: if submit failed and the code is unchanged, no need to deploy again
   const [deployed, setDeployed] = useState<{
     path: string;
     code: string;
@@ -184,7 +184,7 @@ export function QuestView({
       track("floor");
       setSuccess(true);
     } catch (e) {
-      // pesan lengkap (termasuk respons Adena) untuk debugging di DevTools
+      // full message (including the Adena response) for debugging in DevTools
       console.error(
         "[dungnome] quest failed",
         e,
@@ -213,7 +213,7 @@ export function QuestView({
           ◀ ROOM <span className="text-slate">[ESC]</span>
         </button>
         <span className="h-6 w-0.5 bg-stone" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI from the chain */}
         <img
           src={floor.Badge}
           alt=""

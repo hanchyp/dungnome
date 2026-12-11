@@ -1,9 +1,9 @@
 "use client";
 
-// Layar game (/play), fullscreen. Gameplay sengaja sederhana:
-//   jalan ke altar → tekan E → transisi iris → tampilan quest penuh
-//   (pelajaran + editor + Deploy & Submit) → lulus → iris kembali ke ruangan
-//   → pop-up "Floor cleared" → gnome berjalan sendiri ke tangga → iris → lantai berikutnya.
+// The game screen (/play), full screen. Gameplay is deliberately simple:
+//   walk to the altar → press E → iris transition → full quest view
+//   (lessons + editor or proof + Deploy & Submit) → cleared → iris back to the room
+//   → "Floor cleared" pop-up → the gnome walks to the stairs → iris → next floor.
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -95,7 +95,7 @@ export default function Game() {
 
   const cleared = useMemo(() => new Set(hero?.Cleared.map((c) => c.Floor)), [hero]);
 
-  // Mulai di lantai pertama yang belum lulus, kecuali pemain sudah memilih.
+  // Start on the first floor not yet cleared, unless the player picked one.
   const autoIdx = Math.max(0, floors.findIndex((f) => !cleared.has(f.ID)));
   const idx = floorIdx ?? autoIdx;
   const floor = floors[idx];
@@ -110,7 +110,7 @@ export default function Game() {
 
   const playerAt = () => game.current?.playerScreen() ?? screenCenter();
 
-  /** Pindah lantai dengan transisi iris (menutup di gnome, membuka di tengah). */
+  /** Change floor with the iris transition (closes on the gnome, opens in the middle). */
   const goFloor = useCallback(
     async (i: number) => {
       if (iris.busy.current || i === idx) return;
@@ -133,7 +133,7 @@ export default function Game() {
   const openQuest = useCallback(async () => {
     if (iris.busy.current || !floor) return;
     heroBefore.current = hero;
-    // kunci lantai ini: kalau tidak, autoIdx pindah ke lantai berikutnya begitu lulus
+    // pin this floor: otherwise autoIdx jumps to the next floor as soon as it is cleared
     setFloorIdx(idx);
     setTransit(true);
     await iris.close(playerAt());
@@ -173,7 +173,7 @@ export default function Game() {
     };
   }, [floor, floors, idx, refreshHero]);
 
-  /** Tutup perayaan → gnome berjalan sendiri ke tangga (onStairs memicu pindah lantai). */
+  /** Close the celebration → the gnome walks to the stairs (onStairs changes floor). */
   const onCelebrationGo = useCallback(() => {
     const next = celebration?.next;
     setCelebration(null);
@@ -223,7 +223,7 @@ export default function Game() {
       />
       <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_140px_30px_rgba(5,5,15,0.9)]" />
 
-      {/* HUD kiri atas: lantai */}
+      {/* Top-left HUD: floor */}
       <div className="absolute left-4 top-5 z-10 max-w-[46vw]">
         <Frame className="px-4 py-2.5">
           <div className="flex items-center gap-3">
@@ -282,7 +282,7 @@ export default function Game() {
         </Frame>
       </div>
 
-      {/* Bawah: menara lantai + petunjuk */}
+      {/* Bottom: tower floors + hint */}
       <div className="absolute inset-x-0 bottom-4 z-10 hidden flex-col items-center gap-3 md:flex">
         <p className="font-pixel text-[9px] text-bone drop-shadow-[0_2px_0_#000]">
           {mode === "quest" || celebration
@@ -318,7 +318,7 @@ export default function Game() {
                 title={f.Title}
                 className={`tower-chip ${i === idx ? "is-here" : ""} ${cleared.has(f.ID) ? "is-done" : ""}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI from the chain */}
                 <img src={f.Badge} alt="" width={25} height={20} className={`pixelated ${open ? "" : "opacity-30 grayscale"}`} />
                 <span className="font-pixel text-[8px]">{f.ID.toUpperCase()}</span>
               </button>

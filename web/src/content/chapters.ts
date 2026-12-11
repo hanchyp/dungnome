@@ -1,8 +1,8 @@
-// Bab mini per lantai (task 6.7). Ditampilkan di tab kiri tampilan quest.
-// Isi diselaraskan dengan referensi Gno (interrealm, render, memory, build)
-// dan dengan perilaku realm Dungnome (floors.gno). Bahasa Inggris: audiens global.
+// Mini chapters per floor (task 6.7), used as lessons in the quest view.
+// The content follows the Gno references (interrealm, render, memory, build)
+// and the behaviour of the Dungnome floor checkers. English: global audience.
 //
-// Format teks: `kode`, **tebal**, *miring* (dirender oleh md() di QuestView).
+// Text format: `code`, **bold**, *italic* (rendered by md() in LessonPane).
 
 export type Block =
   | { p: string }

@@ -1,6 +1,6 @@
 "use client";
 
-// Halaman status: ringkasan menara, hero card, dan statistik realm (tanpa game).
+// Status page: tower summary, hero card and realm statistics (no game).
 
 import { useEffect, useState } from "react";
 import { useWallet } from "@/components/WalletProvider";
@@ -65,7 +65,7 @@ export default function StatusPage() {
 
       {hero && (
         <section className="panel mb-8 flex items-center gap-6 p-5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- data URI SVG dari chain */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG data URI from the chain */}
           <img src={hero.Sprite} alt={hero.LevelName} width={96} height={96} className="pixelated" />
           <div>
             <p className="font-pixel text-sm text-gold">
@@ -85,7 +85,7 @@ export default function StatusPage() {
         <ul className="flex flex-col-reverse gap-3">
           {floors.map((f) => (
             <li key={f.ID} className="flex items-center gap-4 bg-night/60 p-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- data URI SVG dari chain */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG data URI from the chain */}
               <img src={f.Badge} alt="" width={50} height={40} className="pixelated" />
               <div className="flex-1">
                 <p className="text-sm">

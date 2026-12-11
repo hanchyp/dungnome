@@ -93,7 +93,7 @@ const ROOMS: Record<string, RoomDef> = {
       "################",
     ],
   },
-  // F1 · The Greeting Hall: aula penyambutan dengan kolam rune dan dua penjaga
+  // F1 · The Greeting Hall: a welcome hall with a rune pool and two guards
   f1: {
     slimeY: 8,
     map: [
@@ -129,7 +129,7 @@ const ROOMS: Record<string, RoomDef> = {
       "################",
     ],
   },
-  // F3 · The Vault: gudang harta (state yang tersimpan) dengan sumur rune di sudut
+  // F3 · The Vault: a treasure store (persisted state) with a rune well in the corner
   f3: {
     slimeY: 6,
     map: [
@@ -147,7 +147,7 @@ const ROOMS: Record<string, RoomDef> = {
       "################",
     ],
   },
-  // F4 · The Herald's Crossing: dua sisi yang tersambung jembatan (realm memanggil realm)
+  // F4 · The Herald's Crossing: two sides joined by a bridge (a realm calling a realm)
   f4: {
     slimeY: 4,
     map: [
@@ -287,7 +287,7 @@ function parse({ map, slimeY }: RoomDef): Room {
         if (ch === "C") objects.push({ kind: "shrine", x, y });
         if (ch === "@") spawn = { x, y };
         if (DECOR.includes(ch)) decor.push({ ch, x, y });
-        // di peta tile, objek & dekorasi berdiri di atas lantai
+        // on the tile map, objects and decoration stand on the floor
         return ch === "A" || ch === "C" || ch === "@" || DECOR.includes(ch) ? "." : ch;
       })
       .join(""),
@@ -311,7 +311,7 @@ export const objectAt = (room: Room, x: number, y: number) => room.objects.find(
 
 export const isWall = (ch: string) => ch === "#" || ch === "T";
 
-/** Bisakah pemain berdiri di (x, y)? Tangga hanya bisa diinjak kalau terbuka. */
+/** Can the player stand on (x, y)? Stairs can only be stepped on when open. */
 export function isWalkable(room: Room, x: number, y: number, stairsOpen: boolean): boolean {
   const ch = tileAt(room, x, y);
   if (ch === "S") return stairsOpen;
@@ -320,7 +320,7 @@ export function isWalkable(room: Room, x: number, y: number, stairsOpen: boolean
   return !objectAt(room, x, y);
 }
 
-/** Dinding bata (menghadap kamera) kalau tile di bawahnya bukan dinding. */
+/** A brick wall (facing the camera) if the tile below it is not a wall. */
 export function wallFace(room: Room, x: number, y: number): boolean {
   return !isWall(tileAt(room, x, y + 1));
 }

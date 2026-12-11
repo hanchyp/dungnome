@@ -3,7 +3,7 @@ import { JetBrains_Mono, Press_Start_2P } from "next/font/google";
 import { WalletProvider } from "@/components/WalletProvider";
 import "./globals.css";
 
-// Font judul bergaya pixel + font mono yang nyaman dibaca untuk teks & kode.
+// Pixel-style title font + a readable mono font for text and code.
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 

@@ -1,9 +1,9 @@
-// Sprite dekorasi (untuk main menu dan ruangan lantai nanti). Format sama
-// dengan sprites.ts: satu karakter = satu pixel, "." = transparan.
+// Decoration sprites (for the main menu and the floor rooms). Same format
+// as sprites.ts: one character = one pixel, "." = transparent.
 
 import { TILE, type Palette, type Sprite } from "./sprites";
 
-/** Panji bergambar topi gnome, digantung di dinding. */
+/** A banner with a gnome hat, hanging on the wall. */
 export const BANNER: Sprite = [
   "..kkkkkkkkkkkk..",
   "...drrrrrrrrd...",
@@ -25,7 +25,7 @@ export const BANNER: Sprite = [
 export const BANNER_RED: Palette = { k: "#333c57", r: "#b13e53", d: "#5d275d", y: "#ffcd75", f: "#f4f4f4" };
 export const BANNER_BLUE: Palette = { k: "#333c57", r: "#3b5dc9", d: "#29366f", y: "#ffcd75", f: "#f4f4f4" };
 
-/** Sarang laba-laba di pojok kiri atas (cermin untuk pojok kanan). */
+/** Cobweb in the top-left corner (mirrored for the right corner). */
 export const COBWEB: Sprite = [
   "wwwwwwwwwwww....",
   "ww...w....w.....",

@@ -11,7 +11,7 @@ describe("address validation (guards expressions sent to vm/qeval_json)", () => 
     expect(isAddress("")).toBe(false);
     expect(isAddress("g1short")).toBe(false);
     expect(isAddress("G1CDVHLXW4KH6FFEJCQF53PC356NJ6PA2S8Z6PPG")).toBe(false); // huruf besar
-    expect(isAddress("g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppb")).toBe(false); // 'b' bukan bech32
+    expect(isAddress("g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppb")).toBe(false); // 'b' is not bech32
     expect(isAddress('g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg")) + Admin(')).toBe(false);
   });
 

@@ -1,9 +1,9 @@
 "use client";
 
-// Layar judul: gerbang batu dungeon yang tertutup, judul besar dengan huruf
-// yang jatuh satu per satu, segel rune berdenyut, dan ajakan "press to open".
-// Tombol apa pun / klik / tap: segel menyala, kedua daun gerbang bergeser
-// membuka, lalu onOpen() dipanggil dan menu di belakangnya terlihat.
+// Title screen: a closed stone dungeon gate, a big title whose letters
+// drop one by one, a pulsing rune seal, and a "press to open" prompt.
+// Any key / click / tap: the seal lights up, both gate doors slide
+// open, then onOpen() is called and the menu behind it shows.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
@@ -30,7 +30,7 @@ export function TitleGate({ stats, onOpen }: { stats: StatsView | null; onOpen: 
     const key = (e: KeyboardEvent) => {
       if (["Shift", "Control", "Alt", "Meta", "Tab"].includes(e.key)) return;
       e.preventDefault();
-      e.stopImmediatePropagation(); // tombol pembuka tidak ikut memilih item menu
+      e.stopImmediatePropagation(); // the opening key does not also pick a menu item
       open();
     };
     window.addEventListener("keydown", key, true);
@@ -58,7 +58,7 @@ export function TitleGate({ stats, onOpen }: { stats: StatsView | null; onOpen: 
         <div className="gate-band top-[72%]" />
       </div>
 
-      {/* Segel rune di tengah sambungan */}
+      {/* Rune seal in the middle of the seam */}
       <div className="gate-seal" aria-hidden />
       <div className="gate-seal-ring" aria-hidden />
 

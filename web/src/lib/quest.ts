@@ -1,15 +1,15 @@
-// Alur "kerjakan lantai" dari browser: tulis kode → deploy realm pemain
-// (MsgAddPackage) → tunggu paket live → panggil Submit (MsgCall).
-// Paket di Gno tidak bisa diubah, jadi tiap percobaan ulang memakai path baru
-// (f1, f1v2, f1v3, …) dan nama package di kode disesuaikan.
+// The "do a floor" flow from the browser: write code → deploy the player realm
+// (MsgAddPackage) → wait until the package is live → call Submit (MsgCall).
+// Packages in Gno cannot be changed, so every retry uses a new path
+// (f1, f1v2, f1v3, …) and the package name in the code is adjusted.
 
 import { qpkgStatus } from "./gno/rpc";
 import { getPlayerRealms, isAddress } from "./dungnome";
 
-/** Nama package untuk percobaan ke-n (1 = "f1", 2 = "f1v2", …). */
+/** Package name for attempt n (1 = "f1", 2 = "f1v2", …). */
 export const attemptName = (floorID: string, n: number) => (n <= 1 ? floorID : `${floorID}v${n}`);
 
-/** Path realm pertama yang belum dipakai pemain untuk lantai ini. */
+/** The first realm path the player has not used yet for this floor. */
 export function nextRealmPath(addr: string, floorID: string, existing: string[]): { path: string; name: string } {
   const base = `gno.land/r/${addr}/dungeon/`;
   const taken = new Set(existing);
@@ -19,14 +19,14 @@ export function nextRealmPath(addr: string, floorID: string, existing: string[])
   }
 }
 
-/** Mengganti baris `package xxx` pertama supaya cocok dengan nama path. */
+/** Replaces the first `package xxx` line so it matches the path name. */
 export function withPackageName(code: string, name: string): string {
   return /^\s*package\s+\w+/m.test(code) ? code.replace(/^(\s*)package\s+\w+/m, `$1package ${name}`) : `package ${name}\n\n${code}`;
 }
 
 export const gnomod = (path: string) => `module = "${path}"\ngno = "0.9"\n`;
 
-/** Siapa yang menandatangani: Adena (popup per tx) atau game wallet (otomatis). */
+/** Who signs: Adena (a popup per tx) or the game wallet (automatic). */
 export type QuestSigner = {
   deploy(pkg: { path: string; name: string; files: { name: string; body: string }[] }): Promise<unknown>;
   call(path: string, func: string, args?: string[]): Promise<unknown>;
@@ -38,7 +38,7 @@ export type QuestProgress = { step: QuestStep; path?: string; status?: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Menunggu paket live. Di onyx paket baru berstatus "inert" sampai approver mengaktifkannya. */
+/** Waits until the package is live. On onyx a new package is "inert" until an approver activates it. */
 export async function waitLive(path: string, onStatus: (s: string) => void, timeoutMs = 180_000): Promise<void> {
   const until = Date.now() + timeoutMs;
   for (;;) {
@@ -53,8 +53,8 @@ export async function waitLive(path: string, onStatus: (s: string) => void, time
 }
 
 /**
- * Menjalankan seluruh alur. Kalau `deployedPath` diisi (deploy sebelumnya
- * sukses tapi submit gagal dan kode tidak diubah), langsung ke submit.
+ * Runs the whole flow. If `deployedPath` is set (the previous deploy
+ * succeeded but submit failed and the code is unchanged), it goes straight to submit.
  */
 export async function runQuest(opts: {
   addr: string;
@@ -88,7 +88,7 @@ export async function runQuest(opts: {
   return { path, result: "cleared" };
 }
 
-/** Pesan error Adena/VM yang panjang → inti pesannya. */
+/** A long Adena/VM error message → its core. */
 export function friendlyError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
   // tm2-js-client keeps the VM panic in .log and only says "unknown error: /abci.StringError" in .message

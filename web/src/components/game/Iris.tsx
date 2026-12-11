@@ -1,8 +1,8 @@
 "use client";
 
-// Transisi "iris" (lingkaran hitam) ala game retro: layar menutup menjadi
-// lingkaran yang mengecil ke satu titik, lalu membuka lagi dari titik lain.
-// Radius dibulatkan per 6px supaya tepinya terasa pixel art.
+// Retro-game "iris" transition (a black circle): the screen closes into a
+// circle that shrinks to one point, then opens again from another point.
+// The radius is rounded to 6px steps so the edge feels like pixel art.
 
 import { useCallback, useRef, useState } from "react";
 
@@ -43,7 +43,7 @@ export function useIris() {
     [animate],
   );
 
-  /** Membuka layar dari titik `at`. */
+  /** Opens the screen from point `at`. */
   const open = useCallback(
     async (at: Pt) => {
       await animate(at, 0, maxR());

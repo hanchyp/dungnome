@@ -1,5 +1,5 @@
-// Logika game murni (tanpa canvas/React): posisi pemain, gerak per tile,
-// tabrakan, dan objek yang sedang dihadapi. Dipanggil tiap frame oleh loop.
+// Pure game logic (no canvas/React): player position, tile-by-tile movement,
+// collisions, and the object being faced. Called every frame by the loop.
 
 import { isWalkable, objectAt, tileAt, type Room, type RoomObject } from "./room";
 import type { Dir } from "./sprites";
@@ -13,7 +13,7 @@ export type Player = {
   fromY: number;
   dir: Dir;
   moveT: number; // 0..1 progres langkah; 1 = diam
-  steps: number; // jumlah langkah (untuk animasi kaki)
+  steps: number; // number of steps taken (for the feet animation)
 };
 
 export const DELTA: Record<Dir, [number, number]> = {
@@ -31,8 +31,8 @@ export function newPlayer(room: Room): Player {
 export const isMoving = (p: Player) => p.moveT < 1;
 
 /**
- * Maju satu frame. `held` = arah yang sedang ditekan (atau null).
- * Mengembalikan "stairs" kalau pemain baru saja sampai di tangga.
+ * Advance one frame. `held` = the direction being held (or null).
+ * Returns "stairs" if the player just reached the stairs.
  */
 export function update(p: Player, room: Room, held: Dir | null, dtMs: number, stairsOpen: boolean): "stairs" | null {
   if (isMoving(p)) {
@@ -42,7 +42,7 @@ export function update(p: Player, room: Room, held: Dir | null, dtMs: number, st
   }
   if (!held) return null;
 
-  p.dir = held; // menoleh walaupun tidak bisa maju
+  p.dir = held; // turn even when it cannot move
   const [dx, dy] = DELTA[held];
   const nx = p.x + dx;
   const ny = p.y + dy;
@@ -58,8 +58,8 @@ export function update(p: Player, room: Room, held: Dir | null, dtMs: number, st
 }
 
 /**
- * Jalur terpendek (BFS) dari posisi pemain ke tile pertama yang memenuhi
- * `goal`, sebagai daftar arah. Dipakai untuk "autopilot" (gnome berjalan sendiri).
+ * Shortest path (BFS) from the player to the first tile that satisfies
+ * `goal`, as a list of directions. Used by the autopilot (the gnome walks by itself).
  */
 export function findPath(room: Room, from: { x: number; y: number }, goal: (x: number, y: number) => boolean, stairsOpen: boolean): Dir[] {
   const key = (x: number, y: number) => `${x},${y}`;
@@ -84,19 +84,19 @@ export function findPath(room: Room, from: { x: number; y: number }, goal: (x: n
   return [];
 }
 
-/** Posisi gambar (dalam satuan tile, pecahan saat bergerak). */
+/** Draw position (in tiles, fractional while moving). */
 export function drawPos(p: Player): { x: number; y: number } {
   const t = p.moveT;
   return { x: p.fromX + (p.x - p.fromX) * t, y: p.fromY + (p.y - p.fromY) * t };
 }
 
-/** Objek interaktif yang bersebelahan dengan pemain (4 arah, hanya saat diam). */
+/** Interactive object next to the player (4 directions, only while standing still). */
 export function near(p: Player, room: Room): RoomObject | undefined {
   if (isMoving(p)) return undefined;
   return facing(p, room) ?? (Object.values(DELTA).map(([dx, dy]) => objectAt(room, p.x + dx, p.y + dy)).find((o) => o?.kind === "altar" || o?.kind === "shrine"));
 }
 
-/** Objek di tile yang sedang dihadapi pemain (hanya saat diam). */
+/** Object on the tile the player is facing (only while standing still). */
 export function facing(p: Player, room: Room): RoomObject | undefined {
   if (isMoving(p)) return undefined;
   const [dx, dy] = DELTA[p.dir];

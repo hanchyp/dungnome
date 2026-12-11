@@ -1,11 +1,11 @@
-// Klien RPC Gno minimal: ABCI query lewat JSON-RPC, langsung dari browser.
-// RPC onyx mengizinkan CORS (`access-control-allow-origin: *`, spike F-1),
-// jadi tidak perlu backend/proxy.
+// Minimal Gno RPC client: ABCI queries over JSON-RPC, straight from the browser.
+// The onyx RPC allows CORS (`access-control-allow-origin: *`, spike F-1),
+// so no backend/proxy is needed.
 
 import { config } from "../config";
 import { decodeTyped, type TypedValue } from "./amino";
 
-// Base64 yang aman untuk UTF-8 (output realm bisa berisi non-ASCII).
+// UTF-8-safe Base64 (realm output can contain non-ASCII).
 const b64enc = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (b: string) => new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
 
@@ -20,7 +20,7 @@ export class GnoQueryError extends Error {
   }
 }
 
-/** Satu ABCI query. Mengembalikan isi `Data` yang sudah di-decode (teks). */
+/** One ABCI query. Returns the decoded `Data` (text). */
 export async function abciQuery(path: string, data: string, rpcUrl: string = config.rpcUrl): Promise<string> {
   const res = await fetch(rpcUrl, {
     method: "POST",
@@ -36,7 +36,7 @@ export async function abciQuery(path: string, data: string, rpcUrl: string = con
   return base.Data ? b64dec(base.Data) : "";
 }
 
-// Pesan error VM panjang (dengan stack trace); ambil inti pesannya saja.
+// VM error messages are long (with a stack trace); keep just the core message.
 function firstLine(log: string | undefined): string {
   if (!log) return "";
   const m = log.match(/Data: (.*)/) ?? log.match(/VM panic: (.*)/);
@@ -46,16 +46,16 @@ function firstLine(log: string | undefined): string {
 /** Markdown hasil Render(path) sebuah realm. */
 export const qrender = (pkgPath: string, renderPath = "") => abciQuery("vm/qrender", `${pkgPath}:${renderPath}`);
 
-/** Hasil ekspresi dalam bentuk teks, mis. "(150 int)". */
+/** The result of an expression as text, e.g. "(150 int)". */
 export const qeval = (pkgPath: string, expr: string) => abciQuery("vm/qeval", `${pkgPath}.${expr}`);
 
-/** Daftar package di bawah sebuah prefix, mis. "gno.land/r/g1abc.../". */
+/** Packages under a prefix, e.g. "gno.land/r/g1abc.../". */
 export async function qpaths(prefix: string): Promise<string[]> {
   const out = await abciQuery("vm/qpaths", prefix);
   return out.split("\n").map((s) => s.trim()).filter(Boolean);
 }
 
-// Nama field per tipe tidak pernah berubah untuk satu path package, jadi cache selamanya.
+// Field names per type never change for a package path, so cache them forever.
 const fieldCache = new Map<string, Promise<string[]>>();
 
 export function qtypeFields(typeID: string): Promise<string[]> {
@@ -71,7 +71,7 @@ export function qtypeFields(typeID: string): Promise<string[]> {
   return p;
 }
 
-/** Evaluasi ekspresi lewat vm/qeval_json lalu decode nilai kembalian pertama. */
+/** Evaluates an expression through vm/qeval_json and decodes the first return value. */
 export async function qevalJSON<T>(pkgPath: string, expr: string): Promise<T> {
   const raw = await abciQuery("vm/qeval_json", `${pkgPath}.${expr}`);
   const out = JSON.parse(raw) as { results: TypedValue[]; "@error"?: string };
@@ -79,7 +79,7 @@ export async function qevalJSON<T>(pkgPath: string, expr: string): Promise<T> {
   return (await decodeTyped(out.results[0], qtypeFields)) as T;
 }
 
-/** Status paket di chain: "live", "absent", "inert" (menunggu approver onyx), dst. */
+/** Package status on the chain: "live", "absent", "inert" (waiting for an onyx approver), etc. */
 export async function qpkgStatus(pkgPath: string): Promise<string> {
   const raw = await abciQuery("vm/qpkgmeta_json", pkgPath);
   try {
@@ -89,7 +89,7 @@ export async function qpkgStatus(pkgPath: string): Promise<string> {
   }
 }
 
-/** Saldo ugnot sebuah alamat (0 kalau akun belum pernah menerima koin). */
+/** The ugnot balance of an address (0 if the account never received coins). */
 export async function qbalance(addr: string): Promise<number> {
   const raw = await abciQuery(`bank/balances/${addr}`, "");
   const m = raw.match(/(\d+)ugnot/);

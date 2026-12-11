@@ -1,5 +1,5 @@
-// Menggambar satu frame ruangan ke canvas. Semua koordinat dalam pixel logis
-// (ruangan 256×192); canvas sudah di-scale oleh pemanggil.
+// Draws one frame of a room to the canvas. All coordinates are in logical pixels
+// (the room is 256×192); the caller has already scaled the canvas.
 
 import { drawPos, isMoving, type Player } from "./engine";
 import { drawEmbers, drawFireflies, drawLighting, drawRuneCircle, tickEmbers, type Ember, type Light } from "./fx";
@@ -92,7 +92,7 @@ export type DrawState = {
 
 const hash = (x: number, y: number) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
-// Warna panji per lantai: merah, biru, hijau, ungu, emas, …
+// Banner colours per floor: red, blue, green, purple, gold, …
 const BANNERS: Palette[] = [
   BANNER_RED,
   BANNER_BLUE,
@@ -153,7 +153,7 @@ function lightsFor(room: Room, s: DrawState): Light[] {
   return L;
 }
 
-/** Lantai yang diapit kolam di kiri dan kanan (≤2 tile) = jembatan kayu. */
+/** Floor between pools on the left and right (≤2 tiles) = a wooden bridge. */
 function isBridge(room: Room, x: number, y: number): boolean {
   const pool = (dx: number) => tileAt(room, x + dx, y) === "~";
   return (pool(-1) || (tileAt(room, x - 1, y) === "." && pool(-2))) && (pool(1) || (tileAt(room, x + 1, y) === "." && pool(2)));
@@ -215,7 +215,7 @@ function drawWallDecor(ctx: CanvasRenderingContext2D, s: DrawState) {
   put(ctx, VINES, VINES_PALETTE, "vines", 12 * TILE, 0, true);
   put(ctx, COBWEB, COBWEB_PALETTE, "web", 3 * TILE, TILE);
   put(ctx, COBWEB, COBWEB_PALETTE, "web", 12 * TILE, TILE, true);
-  // sarang di sudut bawah hanya kalau lantainya kosong (bukan kolam/dekorasi)
+  // a cobweb in the bottom corner only if that floor tile is empty (no pool/decoration)
   if (tileAt(s.room, 14, 9) === "." && !s.room.decor.some((d) => d.x === 14 && d.y === 9))
     put(ctx, COBWEB, COBWEB_PALETTE, "web", 14 * TILE, 9 * TILE, true);
 }
@@ -288,7 +288,7 @@ function drawOwl(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.restore();
 }
 
-/** Slime yang mondar-mandir pelan di sisi kanan ruangan (hiasan). */
+/** A slime pacing slowly on the right side of the room (decoration). */
 function drawSlime(ctx: CanvasRenderingContext2D, s: DrawState) {
   const t = s.timeMs;
   const x = 10 * TILE + Math.round(Math.sin(t / 2600) * 22);
@@ -304,7 +304,7 @@ function drawBat(ctx: CanvasRenderingContext2D, t: number) {
   ctx.drawImage(bake(BAT_FRAMES[f], BAT_PALETTE, "bat" + f), Math.round(x), Math.round(y));
 }
 
-/** Penanda quest di atas altar: "!" emas yang memantul (atau ✔ kalau sudah lulus). */
+/** Quest marker above the altar: a bouncing gold "!" (or ✔ once cleared). */
 function drawQuestMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
   const altar = s.room.objects.find((o) => o.kind === "altar");
   if (!altar) return;
@@ -314,7 +314,7 @@ function drawQuestMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.fillStyle = "#1a1c2c";
   ctx.fillRect(cx - 4, top - 1, 9, 12);
   if (s.nearAltar && !s.cleared) {
-    // keycap "E": tekan E untuk mulai
+    // keycap "E": press E to start
     ctx.fillStyle = "#f4f4f4";
     ctx.fillRect(cx - 4, top - 1, 9, 12);
     ctx.fillStyle = "#94b0c2";
@@ -334,7 +334,7 @@ function drawQuestMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
   }
 }
 
-/** Panah di lantai yang menuntun pemain baru ke altar. */
+/** Arrows on the floor that guide a new player to the altar. */
 function drawGuide(ctx: CanvasRenderingContext2D, s: DrawState) {
   if (s.cleared || s.nearAltar) return;
   const altar = s.room.objects.find((o) => o.kind === "altar");
@@ -382,7 +382,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
 
   const altar = s.room.objects.find((o) => o.kind === "altar");
   if (altar) drawRuneCircle(ctx, altar.x * TILE + 8, altar.y * TILE + 11, 22, 11, s.timeMs, s.nearAltar ? 0.3 : 0);
-  // karpet dari tangga ke altar
+  // carpet from the stairs to the altar
   if (altar) {
     ctx.fillStyle = "#6b2438";
     ctx.fillRect(7 * TILE + 2, TILE, 2 * TILE - 4, (altar.y - 1) * TILE - 2);
@@ -393,7 +393,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
   drawWallDecor(ctx, s);
   drawGuide(ctx, s);
 
-  // dekorasi + altar + pemain, diurutkan berdasar baris
+  // decoration + altar + player, sorted by row
   const items: { y: number; draw: () => void }[] = [
     ...s.room.decor.map((d) => ({ y: d.y, draw: () => drawDecor(ctx, d, s) })),
     ...(altar ? [{ y: altar.y, draw: () => put(ctx, ALTAR, STONE_PALETTE, "altar", altar.x * TILE, altar.y * TILE) }] : []),

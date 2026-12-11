@@ -1,7 +1,7 @@
 "use client";
 
-// Panel game wallet: alamat + saldo, isi sekali dari Adena, cadangan kunci
-// (tampilkan/salin, pulihkan), dan pilihan memakai Adena untuk setiap tx.
+// Game wallet panel: address + balance, a one-time top-up from Adena, key backup
+// (show/copy, restore), and the option to use Adena for every tx.
 
 import { useEffect, useState } from "react";
 import { Frame } from "@/components/ui/Frame";
@@ -150,7 +150,7 @@ export function WalletPanel() {
   );
 }
 
-/** WalletPanel sebagai pop-up di atas game/menu. ESC menutup (fase capture, supaya tidak ikut menutup quest). */
+/** WalletPanel as a pop-up over the game/menu. ESC closes it (capture phase, so it does not also close the quest). */
 export function WalletModal({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

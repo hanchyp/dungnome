@@ -1,5 +1,5 @@
-// Pembungkus tipis untuk wallet Adena (extension browser, `window.adena`).
-// Alur yang sudah terbukti di spike F-2: AddEstablish → GetAccount → DoContract.
+// A thin wrapper for the Adena wallet (browser extension, `window.adena`).
+// The flow proven in spike F-2: AddEstablish → GetAccount → DoContract.
 
 import { config } from "./config";
 import { FEES } from "./gameWallet";
@@ -64,11 +64,11 @@ function adena(): AdenaAPI {
   return window.adena!;
 }
 
-/** Meminta izin ke Adena, memastikan jaringan benar, lalu mengembalikan alamat. */
+/** Asks Adena for permission, makes sure the network is right, then returns the address. */
 export async function connectWallet(): Promise<AdenaAccount> {
   const a = adena();
   const est = await a.AddEstablish("Dungnome");
-  // "ALREADY_CONNECTED" juga dianggap sukses
+  // "ALREADY_CONNECTED" also counts as success
   if (est.status !== "success" && !/ALREADY/i.test(est.type)) throw new WalletError(est.message, est);
   await ensureNetwork();
   return getAccount();
@@ -80,7 +80,7 @@ export async function getAccount(): Promise<AdenaAccount> {
   return res.data;
 }
 
-/** Pindah ke chain Dungnome; kalau belum dikenal Adena, tambahkan dulu. */
+/** Switches to the Dungnome chain; if Adena does not know it yet, adds it first. */
 export async function ensureNetwork(): Promise<void> {
   const a = adena();
   const acc = await getAccount();
@@ -96,8 +96,8 @@ export async function ensureNetwork(): Promise<void> {
 export type CallResult = { hash?: string; height?: string };
 
 /**
- * Mengirim MsgCall lewat Adena (pengguna menyetujui di popup).
- * Submit di chain asli ±8 juta gas; batas default 20 juta memberi ruang.
+ * Sends a MsgCall through Adena (the user approves it in the popup).
+ * On gnodev a Submit uses 13-24M gas; the default limit leaves room.
  */
 export async function callRealm(opts: {
   pkgPath: string;
@@ -124,9 +124,9 @@ export async function callRealm(opts: {
 }
 
 /**
- * Men-deploy paket (realm) lewat Adena: MsgAddPackage, ditandatangani pengguna.
- * Bentuk pesan mengikuti dokumentasi Adena (creator, deposit, package{name,path,files}).
- * Deploy Dungnome sendiri butuh ±50 juta gas; realm pemain jauh lebih kecil.
+ * Deploys a package (realm) through Adena: MsgAddPackage, signed by the user.
+ * The message shape follows the Adena docs (creator, deposit, package{name,path,files}).
+ * Deploying Dungnome itself needs about 50M gas; player realms are much smaller.
  */
 export async function deployPackage(opts: {
   path: string;
@@ -151,7 +151,7 @@ export async function deployPackage(opts: {
   return res.data ?? {};
 }
 
-/** Mengirim ugnot dari akun Adena ke alamat lain (dipakai untuk mengisi game wallet). */
+/** Sends ugnot from the Adena account to another address (used to fund the game wallet). */
 export async function sendCoins(to: string, ugnot: number): Promise<CallResult> {
   const a = adena();
   const { address } = await getAccount();
@@ -164,7 +164,7 @@ export async function sendCoins(to: string, ugnot: number): Promise<CallResult> 
   return res.data ?? {};
 }
 
-/** Berlangganan perubahan akun/jaringan di Adena (kalau didukung versi Adena). */
+/** Subscribes to account/network changes in Adena (if the Adena version supports it). */
 export function onWalletChange(cb: () => void): void {
   const a = isAdenaInstalled() ? window.adena! : undefined;
   a?.On?.("changedAccount", cb);

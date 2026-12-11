@@ -1,6 +1,6 @@
-// Scene latar main menu: dungeon lebar (32×18 tile) yang "hidup": gnome
-// berkeliaran, obor berkedip dengan cahaya bertingkat, bara, kunang-kunang,
-// kelelawar, laba-laba. Logo & menu digambar React di area kosong bawah.
+// Main menu background scene: a wide dungeon (32×18 tiles) that "lives": gnomes
+// wander around, torches flicker with stepped light, embers, fireflies,
+// bats, a spider. The logo and menu are drawn by React in the empty area below.
 
 import { DELTA, STEP_MS, drawPos, isMoving, newPlayer, type Player } from "./engine";
 import { drawEmbers, drawFireflies, drawLighting, drawRuneCircle, tickEmbers, type Ember, type Light } from "./fx";
@@ -70,7 +70,7 @@ import {
   type Sprite,
 } from "./sprites";
 
-// " " kosong · # dinding · T dinding+obor · . lantai · ~ kolam · S tangga
+// " " empty · # wall · T wall+torch · . floor · ~ pool · S stairs
 const MAP = [
   " ###T#####T####SS####T#####T### ",
   " #~~~.........................# ",
@@ -113,7 +113,7 @@ const anim =
     return [frames[i], p, k + i];
   };
 
-// Dekorasi di dinding (digambar sebelum aktor, tidak menghalangi).
+// Wall decoration (drawn before the actors, does not block).
 const WALL_DECOR: Decor[] = [
   { x: 3, y: 0, draw: still(VINES, VINES_PALETTE, "vines") },
   { x: 6, y: 0, draw: still(BANNER, BANNER_RED, "banner-r") },
@@ -136,7 +136,7 @@ const WALL_DECOR: Decor[] = [
   { x: 29, y: 10, draw: still(COBWEB, COBWEB_PALETTE, "web"), mirror: true },
 ];
 
-// Benda di lantai (menghalangi gnome, diurutkan dengan aktor berdasar y).
+// Floor items (block gnomes, sorted with the actors by y).
 const FLOOR_DECOR: Decor[] = [
   { x: 22, y: 1, draw: still(BOOKSHELF, BOOKSHELF_PALETTE, "bookshelf") },
   { x: 23, y: 1, draw: still(BOOKSHELF, BOOKSHELF_PALETTE, "bookshelf") },
@@ -223,7 +223,7 @@ export function newScene(): SceneState {
 
 const DIRS: Dir[] = ["up", "down", "left", "right"];
 
-/** Gerakkan gnome yang berkeliaran + partikel. */
+/** Move the wandering gnomes + particles. */
 export function updateScene(s: SceneState, dt: number, now: number) {
   for (const a of s.actors) {
     const p = a.p;
@@ -309,7 +309,7 @@ function drawParticles(ctx: CanvasRenderingContext2D, s: SceneState, t: number) 
     ],
     t,
   );
-  // kilau koin di peti
+  // coin sparkle in the chest
   if (Math.floor(t / 180) % 9 === 0) {
     ctx.fillStyle = "#fff6a0";
     const sx = 9 * TILE + 6;
@@ -320,7 +320,7 @@ function drawParticles(ctx: CanvasRenderingContext2D, s: SceneState, t: number) 
 }
 
 function drawCreatures(ctx: CanvasRenderingContext2D, t: number) {
-  // laba-laba naik-turun di benangnya, di pojok kanan atas
+  // a spider going up and down its thread in the top-right corner
   const len = 10 + Math.round((Math.sin(t / 1400) + 1) * 14);
   const sx = 29 * TILE + 4;
   ctx.fillStyle = "rgba(194,195,199,0.5)";
@@ -365,7 +365,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: SceneState, t: numbe
         if (ch === "T") ctx.drawImage(bake(TORCH_FRAMES[torch], TORCH_PALETTE, "torch" + torch), px, py);
       } else if (ch === ".") {
         ctx.drawImage(bakeFloor(h % 8), px, py);
-        // bayangan dinding di lantai tepat di bawah dinding
+        // wall shadow on the floor right below a wall
         if (isWall(tile(x, y - 1))) {
           ctx.fillStyle = "rgba(0,0,0,0.3)";
           ctx.fillRect(px, py, TILE, 3);
@@ -374,13 +374,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: SceneState, t: numbe
         ctx.drawImage(bakePool((pool + x + y) % 2), px, py);
       } else if (ch === "S") {
         ctx.drawImage(bake(STAIRS, STAIRS_PALETTE, "stairs"), px, py);
-        // tangga kanan bawah terkunci: pengingat bahwa lantai dibuka satu per satu
+        // the bottom-right stairs are locked: a reminder that floors open one by one
         if (y > 0 && x > 16) ctx.drawImage(bake(GATE, GATE_PALETTE, "gate"), px, py);
       }
     }
   }
 
-  // Karpet dari tangga atas ke altar
+  // Carpet from the top stairs to the altar
   ctx.fillStyle = "#6b2438";
   ctx.fillRect(15 * TILE + 2, TILE, 2 * TILE - 4, 4 * TILE);
   ctx.fillStyle = "#8a2f48";
@@ -392,7 +392,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, s: SceneState, t: numbe
   drawRuneCircle(ctx, 15 * TILE + 8, 5 * TILE + 10, 26, 14, t);
   for (const d of WALL_DECOR) drawDecor(ctx, d, t);
 
-  // Benda lantai + aktor, diurutkan berdasar baris
+  // Floor items + actors, sorted by row
   type Item = { y: number; draw: () => void };
   const items: Item[] = [
     ...FLOOR_DECOR.map((d) => ({ y: d.y, draw: () => drawDecor(ctx, d, t) })),

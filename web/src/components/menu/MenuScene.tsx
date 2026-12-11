@@ -1,8 +1,8 @@
 "use client";
 
-// Canvas latar main menu, fullscreen ala "background-size: cover": scene
-// diperbesar sampai menutupi layar, pusatnya tetap di tengah. Posisi ruang
-// kosong (tempat logo & menu) dilaporkan ke induk dalam pixel layar.
+// Main menu background canvas, full screen like "background-size: cover": the scene
+// is scaled up until it covers the screen, centred. The position of the empty
+// space (where the logo and menu go) is reported to the parent in screen pixels.
 
 import { useEffect, useRef, useState } from "react";
 import { SCENE_H, SCENE_W, VOID_RECT, drawScene, newScene, updateScene } from "@/game/menuScene";
@@ -29,7 +29,7 @@ export function MenuScene({ onVoidRect }: { onVoidRect: (r: ScreenRect) => void 
       const s = Math.max(vw / SCENE_W, vh / SCENE_H);
       const x = (vw - SCENE_W * s) / 2;
       const y = (vh - SCENE_H * s) / 2;
-      // resolusi internal = skala integer di atasnya, supaya pixel tetap tajam
+      // internal resolution = the integer scale above it, so pixels stay sharp
       setFit({ s, x, y, res: Math.min(6, Math.max(1, Math.ceil(s * (window.devicePixelRatio || 1)))) });
       const top = y + VOID_RECT.y * s;
       const left = x + VOID_RECT.x * s;

@@ -1,7 +1,7 @@
-// Efek visual bersama (main menu & ruangan game): cahaya bertingkat ala pixel
-// art, bara api dari obor, dan kunang-kunang.
+// Shared visual effects (main menu and game rooms): stepped pixel-art
+// lighting, embers from torches, and fireflies.
 
-/** [x, y, radius, warna glow "r,g,b", kekuatan glow, berkedip?] dalam pixel logis. */
+/** [x, y, radius, glow colour "r,g,b", glow strength, flickers?] in logical pixels. */
 export type Light = [number, number, number, string, number, boolean];
 
 export type Ember = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string };
@@ -31,9 +31,9 @@ function stepped(g: CanvasRenderingContext2D, x: number, y: number, r: number, r
 }
 
 /**
- * Menggelapkan scene lalu "melubangi" kegelapan di tiap sumber cahaya, plus
- * glow berwarna (additive). Dihitung di resolusi logis dan digambar tanpa
- * smoothing, jadi tepi cahaya bertingkat seperti pixel art.
+ * Darkens the scene, then "punches holes" in the dark at each light source, plus
+ * a coloured (additive) glow. Computed at logical resolution and drawn without
+ * smoothing, so the light edges are stepped like pixel art.
  */
 export function drawLighting(ctx: CanvasRenderingContext2D, w: number, h: number, lights: Light[], t: number, darkness = 0.58) {
   const dark = offscreen("dark", w, h);
@@ -57,7 +57,7 @@ export function drawLighting(ctx: CanvasRenderingContext2D, w: number, h: number
   ctx.globalCompositeOperation = "source-over";
 }
 
-/** Memunculkan & menggerakkan bara dari cahaya yang berkedip (obor/kandil). */
+/** Spawns and moves embers from flickering lights (torches/candelabras). */
 export function tickEmbers(embers: Ember[], lights: Light[], dt: number): Ember[] {
   for (const [x, y, , , , flick] of lights) {
     if (flick && Math.random() < dt / 260) {
@@ -89,7 +89,7 @@ export function drawEmbers(ctx: CanvasRenderingContext2D, embers: Ember[]) {
   ctx.globalAlpha = 1;
 }
 
-/** Kunang-kunang yang mengorbit titik pusatnya dan berkedip. */
+/** Fireflies orbiting their centre point and blinking. */
 export function drawFireflies(ctx: CanvasRenderingContext2D, flies: [number, number, string][], t: number) {
   flies.forEach(([cx, cy, c], i) => {
     const x = Math.round(cx + Math.sin(t / 900 + i * 2.1) * 18);
@@ -104,7 +104,7 @@ export function drawFireflies(ctx: CanvasRenderingContext2D, flies: [number, num
   ctx.globalAlpha = 1;
 }
 
-/** Lingkaran rune berdenyut (elips) di sekitar titik pusat. */
+/** A pulsing (elliptical) rune circle around a centre point. */
 export function drawRuneCircle(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, t: number, boost = 0) {
   const a = Math.min(1, 0.45 + 0.35 * Math.sin(t / 500) + boost);
   ctx.fillStyle = `rgba(115,239,247,${a})`;

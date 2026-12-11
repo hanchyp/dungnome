@@ -1,5 +1,5 @@
-// Tes decoder memakai jawaban ASLI dari onyx (scripts/capture-fixtures.mjs),
-// jadi yang diuji adalah format yang benar-benar dikirim node, bukan tebakan.
+// The decoder tests use REAL responses from onyx (scripts/capture-fixtures.mjs),
+// so they test the format the node actually sends, not a guess.
 
 import { describe, expect, it } from "vitest";
 import fixture from "./__fixtures__/onyx.json";
@@ -21,7 +21,7 @@ describe("decodeTyped with real onyx responses", () => {
     expect(s.RealmPath).toBe(fixture.realm);
     expect(s.Floors).toBe(4);
     expect(typeof s.Heroes).toBe("number");
-    expect(s.Paused).toBe(false); // bool nol tanpa N
+    expect(s.Paused).toBe(false); // a zero bool has no N
   });
 
   it("decodes HeroCard() of a hero who cleared F1, including nested ClearView and int64", async () => {

@@ -1,8 +1,8 @@
 "use client";
 
-// Kartu hero yang bisa dibagikan: /hero/<alamat>. Semua data dibaca langsung
-// dari realm Dungnome (HeroCard, Floors, Hall, Art), jadi kartu ini bukti
-// on-chain, bukan klaim. Latar: scene dungeon yang sama dengan main menu.
+// Shareable hero card: /hero/<address>. All data is read straight from the
+// Dungnome realm (HeroCard, Floors, Hall, Art), so the card is on-chain
+// proof, not a claim. Background: the same dungeon scene as the main menu.
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -19,7 +19,7 @@ type Data = { hero: HeroCardView; floors: FloorView[]; rank: number | null; art:
 
 const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-4)}`;
 
-// useParams() harus di dalam <Suspense> (Next 16): alamat baru diketahui saat runtime.
+// useParams() must be inside <Suspense> (Next 16): the address is only known at runtime.
 export default function HeroRoute() {
   return (
     <Suspense fallback={<main className="h-dvh w-full bg-night" />}>
@@ -133,7 +133,7 @@ function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copie
         <Stat label="FIRST BLOODS" value={String(hero.FirstBloods)} />
       </dl>
 
-      {/* Badge per lantai */}
+      {/* Badge per floor */}
       <div>
         <p className="font-pixel mb-2 text-[9px] text-gold">BADGES</p>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -141,7 +141,7 @@ function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copie
             const h = cleared.get(f.ID);
             return (
               <li key={f.ID} className={`flex flex-col items-center gap-1 p-2 text-center ${h ? "bg-gold/10 shadow-[inset_0_0_0_2px_#ffcd75]" : "bg-night/60"}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI from the chain */}
                 <img src={f.Badge} alt={`${f.Title} badge`} width={50} height={40} className={`pixelated ${h ? "" : "opacity-25 grayscale"}`} />
                 <span className="font-pixel text-[8px] text-bone">{f.ID.toUpperCase()}</span>
                 <span className="text-[10px] text-ash">{h ? `block ${h}` : "sealed"}</span>

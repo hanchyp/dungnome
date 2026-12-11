@@ -1,7 +1,7 @@
 "use client";
 
-// Pop-up perayaan setelah lantai lulus: badge memantul, +XP, level up,
-// konfeti pixel. Tombol (atau E/Enter) memulai gnome berjalan ke tangga.
+// Celebration pop-up after a floor is cleared: bouncing badge, +XP, level up,
+// pixel confetti. The button (or E/Enter) starts the gnome walking to the stairs.
 
 import { useEffect } from "react";
 import { Frame } from "@/components/ui/Frame";
@@ -12,7 +12,7 @@ import type { FloorView } from "@/lib/dungnome";
 export type Celebration = { floor: FloorView; xp: number; level: number; levelName: string; levelUp: boolean; next?: FloorView };
 
 const COLORS = ["#ffcd75", "#ef7d57", "#38b764", "#41a6f6", "#b13e53", "#f4f4f4", "#b36ae0"];
-// konfeti deterministik (bukan Math.random) supaya render tetap murni
+// deterministic confetti (not Math.random) so rendering stays pure
 const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
   left: (i * 37) % 100,
   delay: ((i * 13) % 20) / 10,
@@ -29,7 +29,7 @@ export function FloorCleared({ c, onGo, heroHref }: { c: Celebration; onGo: () =
         onGo();
       }
     };
-    // ditunda sedikit supaya tombol yang baru saja ditekan tidak langsung menutup
+    // delayed a little so the key that was just pressed does not close it at once
     const t = setTimeout(() => window.addEventListener("keydown", key), 300);
     return () => {
       clearTimeout(t);
@@ -49,7 +49,7 @@ export function FloorCleared({ c, onGo, heroHref }: { c: Celebration; onGo: () =
       <div className="pop-in">
         <Frame title="Floor cleared!" className="flex w-[min(92vw,26rem)] flex-col items-center px-6 pb-6 pt-10 text-center">
           <div className="badge-bounce">
-            {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI dari chain */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- badge SVG data URI from the chain */}
             <img src={c.floor.Badge} alt={`${c.floor.Title} badge`} width={100} height={80} className="pixelated" />
           </div>
           <p className="font-pixel mt-4 text-xs text-bone">

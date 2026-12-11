@@ -1,5 +1,5 @@
-// Panel pixel berornamen: bingkai batu berlapis, paku emas di sudut, dan
-// papan judul (plaque) merah opsional di atas.
+// Ornate pixel panel: a layered stone frame, gold studs in the corners, and
+// an optional red title plaque on top.
 
 import type { ReactNode } from "react";
 

@@ -1,7 +1,7 @@
 "use client";
 
-// Editor kode ringan tanpa dependensi: textarea transparan di atas <pre>
-// yang diwarnai (keyword, string, komentar), plus nomor baris. Tab = 1 tab.
+// Lightweight code editor without dependencies: a transparent textarea over a
+// highlighted <pre> (keywords, strings, comments), plus line numbers. Tab = 1 tab.
 
 import { useMemo, useRef } from "react";
 
@@ -14,7 +14,7 @@ function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-/** Pewarnaan sederhana per token; cukup untuk kode realm pendek. */
+/** Simple per-token highlighting; enough for short realm code. */
 export function highlight(code: string): string {
   const re = /(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|`[^`]*`)|\b(\d+)\b|\b([A-Za-z_]\w*)\b/g;
   let out = "";
@@ -66,7 +66,7 @@ export function CodeEditor({ value, onChange, disabled }: { value: string; onCha
             if (gutterRef.current) gutterRef.current.scrollTop = t.scrollTop;
           }}
           onKeyDown={(e) => {
-            e.stopPropagation(); // jangan gerakkan gnome saat mengetik
+            e.stopPropagation(); // do not move the gnome while typing
             if (e.key === "Tab") {
               e.preventDefault();
               const t = e.currentTarget;

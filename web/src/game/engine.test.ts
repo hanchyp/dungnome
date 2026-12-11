@@ -22,8 +22,8 @@ describe("findPath", () => {
   });
 });
 
-// Tiap lantai harus tetap bisa dimainkan: altar terjangkau dari posisi awal,
-// tangga terbuka terjangkau, dan aturan tata letak yang dipakai renderer terpenuhi.
+// Every floor must stay playable: the altar is reachable from the start,
+// the open stairs are reachable, and the layout rules the renderer relies on hold.
 describe.each(ROOM_IDS)("room %s", (id) => {
   const room = roomFor(id);
   const altar = room.objects.find((o) => o.kind === "altar")!;

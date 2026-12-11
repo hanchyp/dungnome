@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Palet dungeon (SPEC §4), sama dengan sprite on-chain. */
+/* Dungeon palette (SPEC §4), same as the on-chain sprites. */
 @theme {
   --color-night: #1a1c2c;
   --color-stone: #333c57;
@@ -24,7 +24,7 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Sprite pixel art tetap tajam saat diperbesar. */
+/* Pixel art sprites stay sharp when scaled up. */
 .pixelated {
   image-rendering: pixelated;
 }
@@ -38,7 +38,7 @@ body {
     6px 6px 0 4px #0d0e17;
 }
 
-/* Logo main menu: huruf batu dengan sisi tebal dan garis gelap */
+/* Main menu logo: stone letters with a thick side and a dark outline */
 .logo {
   color: #c2d3e0;
   letter-spacing: 0.04em;
@@ -167,14 +167,14 @@ body {
 .btn-pixel:active:not(:disabled) { transform: translateY(2px); }
 .btn-pixel:disabled { filter: grayscale(0.5) brightness(0.8); cursor: wait; }
 
-/* Langkah on-chain di pop-up quest */
+/* On-chain steps in the quest view */
 .step { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
 .step-now { color: #ffcd75; box-shadow: inset 0 0 0 2px #ffcd75; animation: pulse-step 1s steps(2) infinite; }
 .step-ok { color: #38b764; box-shadow: inset 0 0 0 2px #38b764; }
 .step-err { color: #f4f4f4; background: rgba(177, 62, 83, 0.25); box-shadow: inset 0 0 0 2px #b13e53; }
 @keyframes pulse-step { 50% { background: rgba(255, 205, 117, 0.12); } }
 
-/* Chip menara lantai di HUD bawah */
+/* Tower floor chips in the bottom HUD */
 .tower-chip {
   display: flex;
   align-items: center;
@@ -188,7 +188,7 @@ body {
 .tower-chip.is-done { color: #38b764; }
 .tower-chip.is-here { color: #ffcd75; box-shadow: 0 0 0 2px #ffcd75, 0 0 0 4px #1a1c2c; }
 
-/* Judul lantai yang muncul saat naik tangga */
+/* Floor title shown when climbing the stairs */
 .floor-banner { text-shadow: 0 3px 0 #1a1c2c, 0 0 18px rgba(255, 205, 117, 0.5); animation: banner-in 2.2s ease-out forwards; }
 @keyframes banner-in {
   0% { opacity: 0; transform: translateY(8px); }
@@ -209,7 +209,7 @@ body {
   background-size: 48px 24px, 48px 48px, 100% 100%;
 }
 
-/* Perayaan lantai lulus */
+/* Floor cleared celebration */
 .confetti {
   position: absolute;
   top: -12px;
@@ -237,7 +237,7 @@ body {
   .confetti { display: none; }
 }
 
-/* Tab bab mini di tampilan quest */
+/* Lesson tabs in the quest view */
 .lesson-tab { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
 .lesson-tab:hover { color: #f4f4f4; }
 .lesson-tab.is-on { color: #1a1c2c; background: #ffcd75; box-shadow: inset 0 -3px 0 #ef7d57; }
@@ -250,7 +250,7 @@ body {
 .quiz-option.is-right { background: #38b76426; box-shadow: inset 0 0 0 2px #38b764; }
 .quiz-option.is-wrong { background: #b13e5326; box-shadow: inset 0 0 0 2px #b13e53; }
 
-/* Kartu hero: XP bar mengisi dari kosong saat halaman dibuka */
+/* Hero card: the XP bar fills from empty when the page opens */
 .xp-fill {
   width: var(--pct);
   animation: xp-fill 1.2s steps(12) both 0.3s;
@@ -275,7 +275,7 @@ body {
   top: 0;
   bottom: 0;
   width: 50.5%;
-  /* bata pixel: tile 32×16 dengan baris berselang, digambar 2× tanpa smoothing */
+  /* pixel bricks: a 32×16 tile with offset rows, drawn 2× without smoothing */
   background-color: #262b44;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'%3E%3Crect width='32' height='16' fill='%231a1c2c'/%3E%3Crect x='1' y='1' width='14' height='6' fill='%23333c57'/%3E%3Crect x='17' y='1' width='14' height='6' fill='%232e3550'/%3E%3Crect x='-7' y='9' width='14' height='6' fill='%232e3550'/%3E%3Crect x='9' y='9' width='14' height='6' fill='%23333c57'/%3E%3Crect x='25' y='9' width='14' height='6' fill='%2329304a'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%23414b6b'/%3E%3Crect x='9' y='9' width='14' height='1' fill='%23414b6b'/%3E%3C/svg%3E");
   background-size: 64px 32px;
@@ -304,7 +304,7 @@ body {
     linear-gradient(#566c86 0 3px, #333c57 3px 15px, #1a1c2c 15px);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
 }
-/* segel rune di sambungan gerbang */
+/* rune seal on the gate seam */
 .gate-seal {
   position: absolute;
   left: 50%;
@@ -418,7 +418,7 @@ body {
   }
 }
 
-/* menu muncul bertahap setelah gerbang terbuka */
+/* the menu appears step by step after the gate opens */
 .menu-in {
   animation: menu-in 0.45s steps(5) both;
   animation-delay: calc(var(--i, 0) * 90ms + 0.1s);
@@ -442,7 +442,7 @@ body {
   }
 }
 
-/* cahaya obor yang berkedip di dinding gerbang */
+/* torchlight flickering on the gate walls */
 .torch-glow {
   position: relative;
   isolation: isolate; /* display diatur kelas Tailwind (hidden sm:inline-block) */
@@ -467,7 +467,7 @@ body {
     transform: translate(-50%, -50%) scale(1.04);
   }
 }
-/* lingkaran batu di sekeliling segel */
+/* stone ring around the seal */
 .gate-seal-ring {
   position: absolute;
   left: 50%;
@@ -493,7 +493,7 @@ body {
 .menu-item {
   position: relative;
 }
-/* sudut braket emas di item terpilih */
+/* gold bracket corners on the selected item */
 .menu-item.is-sel::before,
 .menu-item.is-sel::after {
   content: "";
@@ -521,7 +521,7 @@ body {
     transform: translate(2px, -2px);
   }
 }
-/* slot ikon: kotak batu kecil, menyala emas saat terpilih */
+/* icon slot: a small stone box that glows gold when selected */
 .menu-icon {
   display: inline-flex;
   align-items: center;

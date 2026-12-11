@@ -640,7 +640,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
   - Pemutar lesson (`LessonPane`): lesson pendek + soal cek, progres di localStorage; isi O1–O4 di `content/lessons.ts`, lantai lain sementara dari `chapters.ts`/teks chain (Sprint 5).
   - `ProofPanel` untuk O1–O4 (Enter, rune di gnoweb, block, forge); `ShrineModal` (ClaimCertificate + gambar dari realm certs); `Journal` [J] (progres per babak, lesson, sertifikat, streak + daily quest off-chain `lib/streak.ts`).
   - Gotcha: tm2-js-client menaruh panic VM di `err.log`, `message` hanya "unknown error: /abci.StringError" → `friendlyError` membaca `log`.
-  - Belum: UI familiar (Bind/AcceptFamiliar) + burung hantu pengikut; terjemahan komentar Indonesia lama di web/src.
+  - UI familiar di Journal (AcceptFamiliar; agent memanggil BindFamiliar lewat gnomcp) + burung hantu yang mengikuti gnome ✅; komentar web/src sudah bahasa Inggris semua ✅.
 - [ ] 7.12 Materi dipecah jadi lesson pendek + soal cek untuk semua lantai
 - [ ] 7.13 Elective tambahan (opsional)
 - Task lama yang digantikan: 5.1 `guildgate` (dibuang; floor pack sudah jadi bukti composability), 6.11 (masuk 7.2)

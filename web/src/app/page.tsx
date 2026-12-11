@@ -1,8 +1,8 @@
 "use client";
 
-// Main menu fullscreen: scene dungeon hidup sebagai latar, logo & menu di
-// ruang kosong scene, pita berita on-chain di atas, dan pop-up How to Play /
-// Hall of Heroes yang terbuka di dalam scene (bukan halaman terpisah).
+// Full-screen main menu: a living dungeon scene as the background, logo and menu
+// in the scene's empty space, an on-chain news ribbon on top, and How to Play /
+// Hall of Heroes pop-ups that open inside the scene (not separate pages).
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,7 +22,7 @@ type Popup = "how" | "hall" | "wallet" | null;
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-// Gerbang judul tampil sekali per sesi browser; kembali dari /play langsung ke menu.
+// The title gate shows once per browser session; coming back from /play goes straight to the menu.
 const GATE_KEY = "dungnome:gate";
 const subscribeNoop = () => () => {};
 const gateSeen = () => sessionStorage.getItem(GATE_KEY) === "open";
@@ -46,12 +46,12 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    // data on-chain hanya pemanis; menu tetap jalan kalau RPC gagal
+    // on-chain data is a bonus; the menu still works if the RPC fails
     getStats().then(setStats).catch(() => {});
     getFloors().then(setFloors).catch(() => {});
   }, []);
 
-  // ringkasan hero untuk strip di bawah menu (data on-chain, opsional)
+  // hero summary for the strip under the menu (on-chain data, optional)
   useEffect(() => {
     if (!wallet.address) return;
     let alive = true;
@@ -120,7 +120,7 @@ export default function Landing() {
     return () => window.removeEventListener("keydown", key);
   });
 
-  // Layar sempit: menu di tengah layar, bukan di ruang kosong scene.
+  // Narrow screens: the menu sits in the middle of the screen, not in the scene's empty space.
   const narrow = !voidRect || voidRect.width < 440 || voidRect.height < 230;
   const menuStyle = narrow ? undefined : voidRect;
 
