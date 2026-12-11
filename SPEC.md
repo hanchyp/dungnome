@@ -410,7 +410,7 @@ Kode: `spike/v2/` (core + `floors/f5` + `floors/f6`, sekali pakai). `gno test` +
 
 | # | Pertanyaan | Hasil | Bukti |
 |---|---|---|---|
-| S6 | Floor pack mendaftar sendiri di `init(cur realm)`, core menyimpan nilai `Trial` milik realm lain lalu memanggilnya dari `Submit` | ✅ `init(cur realm)` didukung (dipakai juga oleh `r/demo/defi/foo20`). Registrasi tersimpan saat deploy pack, lalu dibaca `Submit` di `main`. Realm di luar `…/floors/` ditolak. **[V]** ulangi lintas tx sungguhan di onyx saat Sprint 2 (onyx timeout saat spike) | `a_f5_ok`, `d_register_outside` |
+| S6 | Floor pack mendaftar sendiri di `init(cur realm)`, core menyimpan nilai `Trial` milik realm lain lalu memanggilnya dari `Submit` | ✅ `init(cur realm)` didukung (dipakai juga oleh `r/demo/defi/foo20`). Registrasi tersimpan saat deploy pack, lalu dibaca `Submit` di `main`. Realm di luar `…/floors/` ditolak. ✅ Lintas tx sungguhan di gnodev lokal (11 Des): pack terdaftar saat deploy; realm pemain di-deploy di tx terpisah; `SubmitF5` lulus, versi bug ditolak dengan pesannya, `SubmitF6` lulus, `Enter` lalu `Answer("o3", <block>)` lulus dan jawaban salah ditolak. Ulangi di onyx saat Sprint 2 | `a_f5_ok`, `d_register_outside` |
 | S7 | `Enter`/`Answer` hanya dari wallet; jawaban per pemain tidak bisa disalin | ✅ dari realm ditolak; pemain lain yang belum `Enter` tidak bisa memakai jawaban hero | `e_enter_from_code`, `TestEnterAnswer` |
 | S8 | Token GRC20 buatan pemain bisa dibaca checker | ✅ `grc20.NewToken(name, sym, dec, 0, cur)` di `init(cur)` realm pemain, checker membaca `GetSymbol`/`BalanceOf` | `c_f6_token` |
 | S9 | Handshake familiar dua kunci | ✅ hero tidak bisa menerima agent yang belum mengikat; orang lain tidak bisa mengklaim agent milik hero | `TestFamiliarHandshake` |
