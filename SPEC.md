@@ -311,6 +311,8 @@ Kunci jawaban pilihan ganda tidak disimpan on-chain (terbaca publik; hash pun bi
 
 ### 5C.5 Arsitektur realm v2: floor pack
 - **Core** `r/<ns>/dungnome/v2`: hero, XP, level, badge, Hall, `Enter`/`Answer` (checker quiz generik), familiar, registry lantai, read API, `Render`.
+- **`p/<ns>/dungnome/floorkit`**: kontrak bersama. `Trial` (`Info()` + `Run(cur, hero, solution)`), struct `Info` (judul, babak, urutan, XP, format, lore, lesson, interface, starter dengan placeholder `{{CORE}}`, hint, badge), `BadgePalette`, dan `Seed`. Tipe ada di `/p/` karena realm tidak boleh membuat struct milik realm lain, sedangkan struct dari `/p/` boleh dibuat siapa saja. Id lantai harus sama dengan path pack (`…/floors/<id>` atau `…/floors/<id>/v2` untuk perbaikan checker; statistik dipertahankan).
+- Biaya gas di gnodev: `Enter` ±8 jt, `Answer` ±10–11 jt.
 - **Floor pack** `r/<ns>/dungnome/floors/<id>`: satu realm per lantai coding, mengimplementasikan
   ```go
   type Trial interface {
@@ -589,7 +591,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 
 **7. Kurikulum v2 (§5C), dikerjakan per sprint (§8)**
 - [x] 7.0 Sprint 0: desain §5C + spike S6–S10 (§7.3) + sumber gnomcp
-- [ ] 7.1 Core v2: registry, hero/XP/level baru, `Enter`, `Answer` O1–O4, familiar, read API v2, `Render` disesuaikan + tes (termasuk kasus curang)
+- [x] 7.1 Core v2 (11 Des): `r/dungnome/v2` (registry, hero/XP/level baru, `Enter`, `Answer` O1–O4, familiar, read API v2, `Render`), `p/dungnome/floorkit` (kontrak `Trial` + `Info` + `Seed`), `p/pixel/v2`. 24 unit test + tes floorkit/pixel lulus, lint bersih. Diuji di gnodev: Enter → O2 (rune dari halaman) → O3 (block) → O4 (snippet dijalankan dengan `gno test`). Kode v1 dipindah ke `legacy/`. Filetest integrasi dengan pack sungguhan menyusul di 7.2
 - [ ] 7.2 Floor pack F1–F4 (pindahan checker v1) + F5–F7 baru; template TODO / bug, solusi referensi, tes
 - [ ] 7.3 Deploy v2 ke onyx + daftarkan semua pack + uji end-to-end O1→F7 lewat gnomcp (sekalian bukti S6 lintas tx)
 - [ ] 7.4 Web: klien API v2, peta menara per babak, mode quiz, editor TODO + hint, UI familiar + hewan peliharaan, ruangan baru
@@ -606,7 +608,7 @@ Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan di
 | Sprint | Tanggal | Isi | Selesai kalau |
 |---|---|---|---|
 | **0. Persiapan** ✅ | 11 Des | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
-| **1. Core v2** | 11–12 Des | Task 7.1 | Semua tes lulus, termasuk kasus curang (jawaban teman, memanggil atas nama orang lain) |
+| **1. Core v2** ✅ | 11 Des | Task 7.1 | Semua tes lulus, termasuk kasus curang (jawaban teman, memanggil atas nama orang lain) |
 | **2. Lantai coding + deploy** | 12 Des | Task 7.2, 7.3 | Satu hero bisa menamatkan O1→F7 di onyx |
 | **3. Gameplay web** | 13 Des | Task 7.4 | O1→F7 bisa dimainkan dari browser dengan game wallet |
 | **4. Materi + polish** | 14 Des | Task 7.5, 6.13 polish UI/UX, versi HP, 6.10 Vercel | URL publik jalan, tampilan final |
