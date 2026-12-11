@@ -4,7 +4,7 @@
 >
 > Submisi #1 untuk Gnome Tavern Hackathon (Gno.land). Deadline **18 Des 2026 01:00 UTC**; target submit **16 Des**.
 > Dokumen ini adalah sumber kebenaran untuk pengerjaan. Tanda **[V]** = harus diverifikasi dengan kode/chain sebelum dipakai. Tanda **[A]** = asumsi.
-> Terakhir diperbarui: 5 Des 2026.
+> Terakhir diperbarui: 11 Des 2026 (kurikulum v2 + sprint, lihat §5C dan §8).
 
 ---
 
@@ -51,6 +51,8 @@ Masuk dungeon (gnoweb) ─► baca lantai N (cerita + materi + interface)
 | **Anti-curang** | Input uji diturunkan dari `sha256(height ‖ alamat ‖ floorID)`; hardcode jawaban gagal | helper `seed()` |
 
 ### 2.3 Daftar lantai
+
+> **Diperbarui 11 Des:** kurikulum lengkap v2 (Babak I–III + ruang MCP) ada di **§5C**. Tabel di bawah tetap berlaku untuk checker F1–F4.
 
 > Konten lantai = materi belajar. Tiap lantai: cerita singkat, konsep, interface, contoh kerangka kode, petunjuk, dan "kesalahan umum".
 
@@ -268,6 +270,65 @@ Routing dengan `switch` sederhana di `Render` (bukan `mux`: hanya 5 rute, dan ti
 
 **Gnrow:** ditunda/dibatalkan (5 Des) agar fokus penuh ke satu submisi.
 
+---
+
+## 5C. Kurikulum v2: belajar build di Gno (keputusan 11 Des)
+
+> Menggantikan daftar lantai di §2.3 dan kurikulum di §5B. Alasan: 4 lantai terlalu tipis untuk produk "belajar Gno", dan lantai coding dari nol terlalu lama (±15 menit). Fokus baru: **belajar build di Gno**, dari menyiapkan perkakas sampai membangun dengan AI agent.
+
+### 5C.1 Kurikulum
+
+| Babak | Lantai | Materi | Cara lulus | XP |
+|---|---|---|---|---|
+| **I. The Workshop** (perkakas builder, tanpa coding) | O1 Wanderer's Camp | chain, akun, key, tx, gas; game wallet vs Adena | quiz web + `Enter()` (tx pertama) | 50 |
+| | O2 Lookout Tower | gnoweb, path realm, `p/` vs `r/`, membaca source | quiz + kirim **kata rune milikmu** yang tampil di `dungnome:rune/<alamatmu>` | 50 |
+| | O3 Ledger Stone | explorer, block, fee, testnet vs mainnet | quiz + kirim **nomor block** tx `Enter()`-mu | 50 |
+| | O4 The Forge | toolchain lokal: `gno test`, `gnodev`, `gnokey` | quiz + jalankan snippet berisi angka milikmu, kirim hasilnya | 50 |
+| **II. Inner Halls** (coding singkat) | F1–F4 | deploy & crossing, Render, `avl`, import realm (checker v1) | isi TODO → deploy → `Submit` | 100 |
+| **III. The Deep** (keamanan & token) | F5 Warden's Gate | pemanggil = `cur.Previous()`, bukan penandatangan tx / argumen | perbaiki bug | 150 |
+| | F6 Coin Mint | token GRC20 dengan `gno.land/p/nt/grc20/v0` | isi TODO | 150 |
+| | F7 Keeper's Seal | kontrol akses: hanya pemilik yang boleh mengubah | perbaiki bug | 150 |
+| **Ruang rahasia** (opsional) | ✨ Familiar's Den | build dengan AI lewat MCP (gnomcp): key agent sendiri, session & batas belanja, jangan beri seed phrase ke agent | handshake on-chain (§5C.4) | bonus 100 + hewan peliharaan di kartu hero |
+| *Stretch* | F8 Toll Bridge, Boss Lich's Ledger | `banker`/`OriginSend`; vault tahan serangan | coding | – |
+
+**F6 diganti** dari rencana awal "Event Bell": `chain.Emit` hanya tercatat di hasil ABCI untuk indexer off-chain, sehingga checker on-chain **tidak bisa** memverifikasinya. Event tetap diajarkan di bab F6 sebagai materi (GRC20 memancarkan event `NewToken`/`Transfer`).
+
+Level baru (total wajib 1.050 XP): Lv1 0 · Lv2 150 · Lv3 400 · Lv4 700 · Lv5 1.000 **[A]**, disetel ulang saat Sprint 1.
+
+### 5C.2 Format coding singkat
+- Editor berisi realm lengkap; pemain hanya mengisi **1–5 baris `// TODO`** di konsep yang diajarkan. Babak III memakai format **perbaiki bug** (realm rentan diberikan, pemain memperbaiki 1–2 baris).
+- Tombol **Hint** bertahap dan mode **Full editor**. Target ±5 menit per lantai.
+- On-chain tetap nyata: realm pemain di-deploy, lalu `Submit` diuji checker.
+
+### 5C.3 Lantai quiz: quiz web + bukti on-chain per pemain
+Kunci jawaban pilihan ganda tidak disimpan on-chain (terbaca publik; hash pun bisa ditebak, 4⁵ = 1024). Jadi:
+1. **Quiz di web**: pilihan ganda + penjelasan, boleh diulang, lulus membuka altar. Off-chain, tanpa XP.
+2. **Bukti on-chain**: satu jawaban yang **berbeda untuk tiap pemain** dan hanya bisa ditemukan dengan memakai alatnya, dikirim lewat `Answer(cur, floorID, answer)` langsung dari wallet (`cur.Previous().IsUserCall()`); identitas dari pemanggil tx, bukan dari argumen.
+
+### 5C.4 Ruang MCP: handshake familiar
+1. Pemain memasang gnomcp (`go install github.com/gnoverse/gno-mcp/cmd/gnomcp@latest`, modul publik, v0.13.1 per 11 Des), membuat key agent, lalu menyuruh agent memanggil `BindFamiliar(<alamat hero>)` dengan key agent (MsgCall).
+2. Di game, hero menekan **Accept familiar** → `AcceptFamiliar(<alamat agent>)` dari wallet hero. Hanya berhasil kalau agent itu memang sudah mengikat diri ke hero ini, jadi dua kunci berbeda ikut menandatangani.
+
+### 5C.5 Arsitektur realm v2: floor pack
+- **Core** `r/<ns>/dungnome/v2`: hero, XP, level, badge, Hall, `Enter`/`Answer` (checker quiz generik), familiar, registry lantai, read API, `Render`.
+- **Floor pack** `r/<ns>/dungnome/floors/<id>`: satu realm per lantai coding, mengimplementasikan
+  ```go
+  type Trial interface {
+      Run(cur realm, hero string, solution any) string // "" = lulus
+  }
+  ```
+  dan mendaftar sendiri di `init(cur realm)` lewat `core.RegisterFloor(cross(cur), id, trial{})`. Otoritas dari path: hanya realm di bawah `…/floors/` (namespace kita) yang boleh mendaftar, jadi tidak perlu kunci admin. Lantai baru = deploy satu pack; core dan progres pemain tidak tersentuh.
+- `Run` adalah crossing method: core memanggil `f.trial.Run(cross(cur), …)`, sehingga checker punya `cur` sendiri untuk cross ke method crossing milik pemain (F5).
+- **Kasus gagal diuji lewat nilai `error`, bukan panic**: panic yang melewati batas realm membatalkan seluruh tx dan tidak bisa di-`recover`, jadi interface lantai yang menguji kasus "harus ditolak" mengembalikan `error`.
+- Redeploy ke v2 menghapus progres testnet v1 (diterima; ini redeploy core terakhir).
+
+### 5C.6 Web
+- Mode quiz di tampilan quest (soal → penjelasan → "Seal your answer", ditandatangani game wallet).
+- Editor TODO + hint + Full editor.
+- Peta menara per babak (11+ lantai), pilih lantai yang sudah terbuka.
+- Babak I berlatar luar ruangan (perkemahan, menara pengintai), Babak III lebih gelap; tile yang ada dipakai ulang.
+- UI Accept familiar + hewan peliharaan di kartu hero.
+
 ## 6. Struktur repo
 
 ```
@@ -342,6 +403,20 @@ Biaya: `Submit` ± **0,5 juta gas**; render 1 sprite ± 7 juta gas. Batas gas qu
 3. **Jangan pakai `testing.SetOriginCaller` di filetest realm pemain**: fungsi itu juga mengganti realm aktif menjadi user realm, sehingga `cur.Previous()` di realm kita kehilangan path realm pemain. Penandatangan default filetest adalah `g1wymu47drhr0kuq2098m792lytgtj2nyx77yrsm`; pakai alamat itu sebagai namespace realm pemain di filetest.
 4. Unit test realm: `testing.SetRealm(testing.NewUserRealm(addr))` langsung di fungsi tes (bukan helper) untuk mensimulasikan EOA.
 5. Di v1.8.0, `uassert.PanicsWithMessage` / `AbortsWithMessage` / `NotPanics` butuh argumen `realm` kedua: tulis tes sebagai `func TestX(cur realm, t *testing.T)` lalu `uassert.PanicsWithMessage(t, cur, "msg", func() {...})`. Untuk callback `func()`, nilai `cur` diabaikan.
+
+### 7.3 Spike v2 (11 Des 2026), semua ✅
+
+Kode: `spike/v2/` (core + `floors/f5` + `floors/f6`, sekali pakai). `gno test` + `gno lint` v1.8.0: 2 unit test + 5 filetest lulus.
+
+| # | Pertanyaan | Hasil | Bukti |
+|---|---|---|---|
+| S6 | Floor pack mendaftar sendiri di `init(cur realm)`, core menyimpan nilai `Trial` milik realm lain lalu memanggilnya dari `Submit` | ✅ `init(cur realm)` didukung (dipakai juga oleh `r/demo/defi/foo20`). Registrasi tersimpan saat deploy pack, lalu dibaca `Submit` di `main`. Realm di luar `…/floors/` ditolak. **[V]** ulangi lintas tx sungguhan di onyx saat Sprint 2 (onyx timeout saat spike) | `a_f5_ok`, `d_register_outside` |
+| S7 | `Enter`/`Answer` hanya dari wallet; jawaban per pemain tidak bisa disalin | ✅ dari realm ditolak; pemain lain yang belum `Enter` tidak bisa memakai jawaban hero | `e_enter_from_code`, `TestEnterAnswer` |
+| S8 | Token GRC20 buatan pemain bisa dibaca checker | ✅ `grc20.NewToken(name, sym, dec, 0, cur)` di `init(cur)` realm pemain, checker membaca `GetSymbol`/`BalanceOf` | `c_f6_token` |
+| S9 | Handshake familiar dua kunci | ✅ hero tidak bisa menerima agent yang belum mengikat; orang lain tidak bisa mengklaim agent milik hero | `TestFamiliarHandshake` |
+| S10 | Checker cross ke method crossing pemain (interface dengan `cur realm`) dan mendeteksi bug penandatangan-vs-pemanggil | ✅ vault yang mencatat `unsafe.OriginCaller()` gagal dengan pesan yang menjelaskan; vault dengan `cur.Previous().Address()` lulus | `a_f5_ok`, `b_f5_origin_bug` |
+
+Gotcha baru: di unit test, callback `uassert.AbortsWithMessage` ditulis `func() { … }` (memakai `cur` milik test). `func(cur realm)` membuat panggilan seolah berasal dari realm test, bukan dari user.
 
 ---
 
@@ -512,32 +587,33 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 6.14 **Game wallet** (approve sekali): kunci acak di localStorage menandatangani deploy + Submit sendiri; isi sekali dari Adena (`/bank.MsgSend`); panel wallet (saldo, cadangan/pulihkan kunci, mode Adena opsional); fee diturunkan (deploy 0,1 GNOT, submit 0,05 GNOT). E2E di browser: F1 lulus tanpa popup, ±0,89 GNOT per lantai (§10.3)
 - [x] 6.12 Main menu fullscreen di `/` (scene dungeon hidup dengan cahaya, partikel, makhluk; logo; menu keyboard; pop-up How to Play & Hall of Heroes; pita berita on-chain); game pindah ke `/play`
 
+**7. Kurikulum v2 (§5C), dikerjakan per sprint (§8)**
+- [x] 7.0 Sprint 0: desain §5C + spike S6–S10 (§7.3) + sumber gnomcp
+- [ ] 7.1 Core v2: registry, hero/XP/level baru, `Enter`, `Answer` O1–O4, familiar, read API v2, `Render` disesuaikan + tes (termasuk kasus curang)
+- [ ] 7.2 Floor pack F1–F4 (pindahan checker v1) + F5–F7 baru; template TODO / bug, solusi referensi, tes
+- [ ] 7.3 Deploy v2 ke onyx + daftarkan semua pack + uji end-to-end O1→F7 lewat gnomcp (sekalian bukti S6 lintas tx)
+- [ ] 7.4 Web: klien API v2, peta menara per babak, mode quiz, editor TODO + hint, UI familiar + hewan peliharaan, ruangan baru
+- [ ] 7.5 Materi + soal quiz semua lantai + ruang MCP (bahasa Inggris, direview pengguna)
+- [ ] 7.6 (stretch) F8 Toll Bridge, Boss
+- Task lama yang digantikan: 5.1 `guildgate` (dibuang; floor pack sudah jadi bukti composability), 6.11 (masuk 7.2)
+
 ---
 
 ## 8. Rencana kerja harian
 
-| Tanggal | Target | Definisi selesai |
-|---|---|---|
-| ~~29 Nov~~ **28 Nov** | ✅ Spike S1–S5 selesai lebih awal (lihat §7.1) | – |
-| 28 Nov | ✅ `p/pixel` selesai | 5 tes lulus |
-| 29 Nov (Min) | Key testnet via gnomcp + faucet; state + `Submit` + seed + F1 | `gno test` F1 lulus, termasuk kasus curang |
-| 30 Nov | Progres (XP/level/unlock/first blood) + F2 + F3 | Tes lulus |
-| 1 Des | F4 + `Seal` + read API + filetest kasus jahat | Tes lulus |
-| 2 Des | Render gnoweb: gerbang, lantai, hero, hall, help | Semua rute tampil di gnodev |
-| 3 Des | Sprite final + `guildgate` + solusi referensi | Tampilan pixel lengkap |
-| 4 Des | **Deploy ke onyx-1** + audit (skill gno-audit) + spike frontend F-1/F-2 | Link deploy ada (syarat wajib aman) |
-| 5 Des | ✅ Deploy onyx-1 + spike F-1/F-2 + commit per fitur ke GitHub | Selesai |
-| 5 Des (lanjutan) | ✅ Read API terstruktur + Next.js + engine + main menu fullscreen + gameplay Deploy & Submit dari browser | Selesai |
-| 6 Des | Uji Deploy & Submit F1 end-to-end dengan Adena pengguna + perbaikan | F1 lulus dari browser di onyx |
-| 7–9 Des | 6.8 animasi lulus/level up/badge · 6.7 bab mini F1–F4 · 6.9 kartu hero | F1–F4 bisa dimainkan, ada kartu hero |
-| 10–11 Des | **6.13 Polish UI/UX** (Claude mengingatkan) + versi HP + 6.10 deploy Vercel; F5 kalau sempat | URL publik jalan, tampilan final |
-| 12–13 Des | Uji dengan 3–5 orang nyata, perbaikan; F6 hanya kalau spike banker lolos | Bug kritis nol |
-| 14 Des | README, docs, rekam video | Video draft |
-| 15 Des | Edit video, deskripsi DoraHacks | Semua aset submisi siap |
-| 16 Des | **Submit** | Terkirim |
-| 17 Des | Buffer | – |
+Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan dibagi per sprint:
 
-Prioritas jika waktu habis (potong dari belakang): realm + deploy onyx → game F1 lengkap → F2–F4 bab mini + kuis → Kartu Hero → README + video → F5 → `guildgate` → F6 → boss → deploy dari browser.
+| Sprint | Tanggal | Isi | Selesai kalau |
+|---|---|---|---|
+| **0. Persiapan** ✅ | 11 Des | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
+| **1. Core v2** | 11–12 Des | Task 7.1 | Semua tes lulus, termasuk kasus curang (jawaban teman, memanggil atas nama orang lain) |
+| **2. Lantai coding + deploy** | 12 Des | Task 7.2, 7.3 | Satu hero bisa menamatkan O1→F7 di onyx |
+| **3. Gameplay web** | 13 Des | Task 7.4 | O1→F7 bisa dimainkan dari browser dengan game wallet |
+| **4. Materi + polish** | 14 Des | Task 7.5, 6.13 polish UI/UX, versi HP, 6.10 Vercel | URL publik jalan, tampilan final |
+| **5. Uji coba + dokumen** | 15 Des | Uji 2–3 orang + perbaikan, 5.4 audit → `docs/security.md`, 5.5 README + video + DoraHacks | Semua aset submisi siap |
+| **6. Submit** | 16 Des (17 Des cadangan) | Checklist §12, kirim | Terkirim |
+
+Prioritas jika waktu habis (potong dari belakang): F8/Boss (di luar sprint) → O4 → F7. Ruang MCP dipertahankan karena paling kuat untuk demo.
 
 ---
 
@@ -654,7 +730,7 @@ Konsekuensi untuk integrasi: progres hero tercatat di alamat game wallet, bukan 
 
 - [ ] Paket ter-deploy dan berjalan di **onyx-1** (link gnoweb + link tx GnoScan)
 - [ ] Repo GitHub publik, lisensi Apache-2.0/MIT
-- [ ] Komponen Gno asli: `p/<ns>/pixel`, `r/<ns>/dungnome`, `r/<ns>/guildgate`
+- [ ] Komponen Gno asli: `p/<ns>/pixel`, `r/<ns>/dungnome/v2`, floor pack `r/<ns>/dungnome/floors/*`
 - [ ] README: masalah, cara main, arsitektur, keamanan, cara deploy, link
 - [ ] Video demo 2–3 menit
 - [ ] Deskripsi singkat DoraHacks
