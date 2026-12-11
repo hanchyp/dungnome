@@ -835,3 +835,4 @@ Konsekuensi untuk integrasi: progres hero tercatat di alamat game wallet, bukan 
 - Strategi umum & analisis kompetitor: `../STRATEGI.md`
 
 - **7.12 Lesson F1–P3 ✅ (12 Des):** tiap lantai Babak II/III dipecah jadi 2–4 lesson pendek + soal cek di `web/src/content/lessons.ts` (F1–F4 memakai isi bab lama; P2, F5–F7, P3 ditulis baru).
+- **Sprint 6 sebagian ✅ (12 Des):** audit → `docs/security.md` (temuan R1 re-entrancy Submit sudah diperbaiki + filetest z5); layout HP (HUD bertumpuk, tap target, quest view muat 375px); kartu hero menampilkan sertifikat + familiar. Belum: uji coba 2–3 orang, review UI menyeluruh di layar yang terlihat.
