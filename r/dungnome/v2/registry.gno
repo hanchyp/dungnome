@@ -179,6 +179,21 @@ func previousFloor(f *floor) *floor {
 	return nil
 }
 
+// requiredFloor is the floor a hero must clear before f. Usually it is the
+// floor right before f in the tower. The first floor of Act II only needs O1,
+// so developers who already know the tools can skip the rest of Act I (they
+// still need it for the Workshop and Gno Builder certificates).
+func requiredFloor(f *floor) *floor {
+	prev := previousFloor(f)
+	if prev == nil {
+		return nil
+	}
+	if prev.info.Act == 1 && f.info.Act == 2 {
+		return floorOrNil("o1")
+	}
+	return prev
+}
+
 func nextFloor(f *floor) *floor {
 	if i := towerIndex(f); i >= 0 && i+1 < len(tower) {
 		return tower[i+1]

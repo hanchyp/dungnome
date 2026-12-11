@@ -123,8 +123,8 @@ func renderFloor(id string) string {
 	if !f.quiz {
 		b.WriteString(" (+" + strconv.Itoa(firstBloodXP) + " for first blood)")
 	}
-	if prev := previousFloor(f); prev != nil {
-		b.WriteString(" · **Requires:** " + strings.ToUpper(prev.info.ID))
+	if req := requiredFloor(f); req != nil {
+		b.WriteString(" · **Requires:** " + strings.ToUpper(req.info.ID))
 	}
 	b.WriteString("\n\n" + f.info.Lesson + "\n\n")
 
@@ -238,12 +238,13 @@ func renderHero(raw string) string {
 		b.WriteString("✨ Familiar: `" + h.Familiar + "`\n\n")
 	}
 
-	b.WriteString("## Badges\n\n| | Floor | Cleared at block |\n|---|---|---|\n")
+	b.WriteString("## Badges\n\n| | Floor | Cleared |\n|---|---|---|\n")
 	for _, f := range tower {
+		name := "[" + strings.ToUpper(f.info.ID) + " · " + f.info.Title + "](" + link("floor/"+f.info.ID) + ")"
 		if v := h.cleared.Get(f.info.ID); v != nil {
-			b.WriteString("| " + badgeImage(f) + " | " + f.info.Title + " | " + strconv.FormatInt(v.(int64), 10) + " |\n")
+			b.WriteString("| " + badgeImage(f) + " | " + name + " | at block #" + strconv.FormatInt(v.(int64), 10) + " |\n")
 		} else {
-			b.WriteString("| " + lockImage() + " | " + f.info.Title + " | – |\n")
+			b.WriteString("| " + lockImage() + " | " + name + " | not yet |\n")
 		}
 	}
 	if h.FirstBloods > 0 {

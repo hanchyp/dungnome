@@ -222,10 +222,10 @@ func assertOpen() {
 	}
 }
 
-// assertUnlocked: every floor needs the one before it in the tower.
+// assertUnlocked: a floor needs the floor named by requiredFloor.
 func assertUnlocked(h *Hero, f *floor) {
-	if prev := previousFloor(f); prev != nil && !h.hasCleared(prev.info.ID) {
-		panic("floor locked: clear " + strings.ToUpper(prev.info.ID) + " first")
+	if req := requiredFloor(f); req != nil && !h.hasCleared(req.info.ID) {
+		panic("floor locked: clear " + strings.ToUpper(req.info.ID) + " first")
 	}
 }
 

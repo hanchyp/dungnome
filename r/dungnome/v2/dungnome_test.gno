@@ -211,17 +211,23 @@ func TestSubmitFlow(cur realm, t *testing.T) {
 	uassert.Equal(t, "already cleared", Submit(cross(cur), "f1", "ok"))
 }
 
-func TestSubmitLocked(cur realm, t *testing.T) {
+// Act II opens right after O1 (skip path); later floors still go in order.
+func TestSkipPathAndLocks(cur realm, t *testing.T) {
 	reset()
 	testing.SetRealm(testing.NewCodeRealm(packPath("f1")))
 	RegisterFloor(cross(cur), fakeTrial{"f1", 2, 1})
+	testing.SetRealm(testing.NewCodeRealm(packPath("f2")))
+	RegisterFloor(cross(cur), fakeTrial{"f2", 2, 2})
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Enter(cross(cur))
 	testing.SetOriginCaller(alice)
 	testing.SetRealm(testing.NewCodeRealm(realmOf(alice, "quest")))
-	uassert.AbortsWithMessage(t, cur, "floor locked: clear O4 first", func() {
-		Submit(cross(cur), "f1", "ok")
+	uassert.AbortsWithMessage(t, cur, "floor locked: clear F1 first", func() {
+		Submit(cross(cur), "f2", "ok")
 	})
+	uassert.Equal(t, "cleared f1", Submit(cross(cur), "f1", "ok")) // O2-O4 skipped
+	uassert.Equal(t, "cleared f2", Submit(cross(cur), "f2", "ok"))
+	uassert.False(t, Cleared(alice, "o2"))
 }
 
 func TestSubmitRejectsWallet(cur realm, t *testing.T) {
