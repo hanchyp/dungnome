@@ -218,6 +218,23 @@ export const LICH_FRAMES: [Sprite, Sprite] = [
 ];
 export const LICH_PALETTE: Palette = { p: "#3a2a5a", d: "#1a1c2c", w: "#e0d8c0", k: "#a7f070", r: "#5d275d", h: "#e0d8c0", m: "#7a4a2a", y: "#a7f070", o: "#38b764" };
 
+/** The familiar: a small owl, same as familiarSprite in art.gno. */
+export const OWL: Sprite = [
+  "..o......o..",
+  "..oo....oo..",
+  "..oooooooo..",
+  ".oeeooooeeo.",
+  ".oekoyyoeko.",
+  ".oeeooooeeo.",
+  ".oooooooooo.",
+  ".oowwwwwwoo.",
+  "..owwwwwwo..",
+  "..oowwwwoo..",
+  "...oooooo...",
+  "....f..f....",
+];
+export const OWL_PALETTE: Palette = { o: "#7a4a2a", e: "#f4f4f4", k: "#1a1c2c", y: "#ffcd75", w: "#c7a07a", f: "#ef7d57" };
+
 /** Certificate shrine: a lectern holding a sealed scroll. */
 export const SHRINE: Sprite = [
   "................",

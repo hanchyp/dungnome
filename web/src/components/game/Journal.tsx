@@ -5,6 +5,7 @@
 // Like a track dashboard, but inside the game.
 
 import { useEffect, useState } from "react";
+import { FamiliarPanel } from "@/components/game/FamiliarPanel";
 import { lessonsDone } from "@/components/game/LessonPane";
 import { Frame } from "@/components/ui/Frame";
 import { lessonsFor } from "@/content/lessons";
@@ -18,6 +19,8 @@ type Props = {
   here: number; // index of the current floor
   onGo: (i: number) => void;
   onClose: () => void;
+  ensureReady: () => Promise<boolean>;
+  onHeroChanged: () => Promise<void> | void;
 };
 
 /** Streak state from localStorage, kept fresh when an activity is tracked. */
@@ -35,7 +38,7 @@ export function useStreak(): StreakState | null {
   return s;
 }
 
-export function Journal({ floors, hero, certs, here, onGo, onClose }: Props) {
+export function Journal({ floors, hero, certs, here, onGo, onClose, ensureReady, onHeroChanged }: Props) {
   const streak = useStreak();
   const cleared = new Set(hero?.Cleared.map((c) => c.Floor));
   const acts = [...new Set(floors.map((f) => f.Act))];
@@ -129,6 +132,8 @@ export function Journal({ floors, hero, certs, here, onGo, onClose }: Props) {
               </section>
             );
           })}
+
+          <FamiliarPanel hero={hero} ensureReady={ensureReady} onAccepted={onHeroChanged} />
 
           {certs.some((c) => c.Kind === "builder") && (
             <p className="text-xs text-ash">

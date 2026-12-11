@@ -49,6 +49,8 @@ import {
   GUARDIAN_PALETTE,
   LEVEL_PALETTES,
   LICH_FRAMES,
+  OWL,
+  OWL_PALETTE,
   LICH_PALETTE,
   SHRINE,
   SHRINE_PALETTE,
@@ -79,6 +81,7 @@ export type DrawState = {
   act: number; // 1..3, sets the mood of the room
   shrineReady: boolean; // the act's certificate can be claimed
   nearShrine: boolean;
+  familiar: boolean; // an accepted AI agent: an owl follows the gnome
   stairsOpen: boolean;
   cleared: boolean;
   nearAltar: boolean;
@@ -267,6 +270,24 @@ function drawPlayer(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.drawImage(bake(gnomeFramesFor(lvl)[s.player.dir][frame], LEVEL_PALETTES[lvl - 1], `p${lvl}${s.player.dir}${frame}`), px, py - (stepping ? 1 : 0));
 }
 
+/** The familiar owl hovers behind the gnome's shoulder, opposite to where it faces. */
+function drawOwl(ctx: CanvasRenderingContext2D, s: DrawState) {
+  const { x, y } = drawPos(s.player);
+  const side = s.player.dir === "left" ? 1 : -1;
+  const bob = Math.round(Math.sin(s.timeMs / 260) * 2);
+  const px = Math.round(x * TILE + side * 11 + 2);
+  const py = Math.round(y * TILE - 9 + bob);
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(px + 3, Math.round(y * TILE) + 14, 6, 1);
+  const img = bake(OWL, OWL_PALETTE, "owl");
+  if (side > 0) return ctx.drawImage(img, px, py);
+  ctx.save();
+  ctx.translate(px + 12, py);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+
 /** Slime yang mondar-mandir pelan di sisi kanan ruangan (hiasan). */
 function drawSlime(ctx: CanvasRenderingContext2D, s: DrawState) {
   const t = s.timeMs;
@@ -381,6 +402,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
       .map((o) => ({ y: o.y, draw: () => put(ctx, SHRINE, SHRINE_PALETTE, "shrine", o.x * TILE, o.y * TILE) })),
     { y: s.room.slimeY, draw: () => drawSlime(ctx, s) },
     { y: drawPos(s.player).y + 0.01, draw: () => drawPlayer(ctx, s) },
+    ...(s.familiar ? [{ y: drawPos(s.player).y + 0.02, draw: () => drawOwl(ctx, s) }] : []),
   ];
   items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());
 

@@ -29,6 +29,7 @@ type Props = {
   floorIndex: number;
   act: number;
   shrineReady: boolean;
+  familiar: boolean;
   stairsOpen: boolean;
   cleared: boolean;
   paused: boolean; // true saat pop-up terbuka
@@ -187,6 +188,7 @@ export function GameCanvas(props: Props) {
           act: L.act,
           shrineReady: L.shrineReady,
           nearShrine: n?.kind === "shrine",
+          familiar: L.familiar,
           stairsOpen: L.stairsOpen,
           cleared: L.cleared,
           nearAltar: n?.kind === "altar",

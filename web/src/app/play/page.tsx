@@ -212,6 +212,7 @@ export default function Game() {
         floorIndex={idx}
         act={act}
         shrineReady={shrineReady}
+        familiar={!!hero?.Familiar}
         stairsOpen={stairsOpen}
         cleared={isCleared}
         paused={mode === "quest" || !!celebration || transit || !floor || walletOpen || journalOpen || shrineOpen}
@@ -365,6 +366,10 @@ export default function Game() {
             goFloor(i);
           }}
           onClose={closeJournal}
+          ensureReady={ensureReady}
+          onHeroChanged={async () => {
+            await refreshHero();
+          }}
         />
       )}
 
