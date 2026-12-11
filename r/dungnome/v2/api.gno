@@ -40,7 +40,15 @@ type FloorView struct {
 	Iface      string
 	Starter    string // with the core path filled in
 	Hint       string
-	Badge      string // data URI
+	Steps      []StepView // guided project steps, empty for other floors
+	Badge      string     // data URI
+}
+
+// StepView is one step of a guided project.
+type StepView struct {
+	Title  string
+	Lesson string
+	Hint   string
 }
 
 // ClearView is one floor cleared by a hero.
@@ -128,8 +136,17 @@ func floorView(i int, f *floor) FloorView {
 		Iface:      f.info.Iface,
 		Starter:    starterCode(f),
 		Hint:       f.info.Hint,
+		Steps:      stepViews(f),
 		Badge:      f.badge,
 	}
+}
+
+func stepViews(f *floor) []StepView {
+	out := make([]StepView, len(f.info.Steps))
+	for i, s := range f.info.Steps {
+		out[i] = StepView{Title: s.Title, Lesson: s.Lesson, Hint: s.Hint}
+	}
+	return out
 }
 
 // starterCode fills the core path into a pack's starter realm.

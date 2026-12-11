@@ -93,6 +93,8 @@ func copyInfo(in floorkit.Info) floorkit.Info {
 	out := in
 	out.Badge = make([]string, len(in.Badge))
 	copy(out.Badge, in.Badge)
+	out.Steps = make([]floorkit.Step, len(in.Steps))
+	copy(out.Steps, in.Steps)
 	return out
 }
 
@@ -106,8 +108,12 @@ func validateInfo(i floorkit.Info) {
 		panic("act must be between 1 and 9")
 	case i.XP < 1 || i.XP > 500:
 		panic("xp must be between 1 and 500")
-	case i.Format != floorkit.FormatTodo && i.Format != floorkit.FormatFix:
-		panic("format must be floorkit.FormatTodo or floorkit.FormatFix")
+	case i.Format != floorkit.FormatTodo && i.Format != floorkit.FormatFix && i.Format != floorkit.FormatProject:
+		panic("format must be floorkit.FormatTodo, FormatFix or FormatProject")
+	case i.Format == floorkit.FormatProject && (len(i.Steps) < 2 || len(i.Steps) > 8):
+		panic("a project has 2-8 steps")
+	case i.Format != floorkit.FormatProject && len(i.Steps) > 0:
+		panic("only projects have steps")
 	case len(i.Badge) > 16:
 		panic("badge is at most 16x16")
 	}

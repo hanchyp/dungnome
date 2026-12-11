@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"gno.land/p/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floorkit"
 	"gno.land/p/nt/markdown/sanitize/v0"
 )
 
@@ -177,9 +178,18 @@ func writeQuizQuest(b *strings.Builder, f *floor) {
 
 func writeCodeQuest(b *strings.Builder, f *floor) {
 	b.WriteString("## Your quest\n\n")
-	if f.info.Format == "fix" {
+	switch f.info.Format {
+	case floorkit.FormatFix:
 		b.WriteString("This realm has a bug. Find it and fix it, then submit.\n\n")
-	} else {
+	case floorkit.FormatProject:
+		b.WriteString("A guided project: build it step by step, then submit the whole thing. The trial tells you which step still fails.\n\n")
+		for i, s := range f.info.Steps {
+			b.WriteString("### Step " + strconv.Itoa(i+1) + " · " + s.Title + "\n\n" + s.Lesson + "\n\n")
+			if s.Hint != "" {
+				b.WriteString("> [!TIP] Hint\n> " + s.Hint + "\n\n")
+			}
+		}
+	default:
 		b.WriteString("Fill in the `TODO` lines, then submit.\n\n")
 	}
 	if f.info.Iface != "" {

@@ -33,7 +33,19 @@ type Trial interface {
 const (
 	FormatTodo = "todo" // fill in the TODO lines
 	FormatFix  = "fix"  // fix the bug in a given realm
+
+	// FormatProject is a guided project: the player builds a small realm in
+	// Steps, and the trial tests the whole result. Start a failure reason
+	// with "step N: " so the player knows which step to revisit.
+	FormatProject = "project"
 )
+
+// Step is one stage of a guided project.
+type Step struct {
+	Title  string // e.g. "Store the entries"
+	Lesson string // what to do and why (Markdown)
+	Hint   string // optional hint (Markdown)
+}
 
 // CorePlaceholder in Starter is replaced with the core realm path when the
 // floor is shown, so a pack does not hard-code which core version it serves.
@@ -47,7 +59,7 @@ type Info struct {
 	Act     int    // 1 Workshop, 2 Inner Halls, 3 The Deep
 	Order   int    // position inside the act, lowest first
 	XP      int    // reward for clearing the floor
-	Format  string // FormatTodo or FormatFix
+	Format  string // FormatTodo, FormatFix or FormatProject
 
 	Interface string // name of the interface the solution implements
 	Lore      string // one paragraph of story (Markdown)
@@ -55,6 +67,7 @@ type Info struct {
 	Iface     string // Go source of the interface
 	Starter   string // starter realm source; may contain CorePlaceholder
 	Hint      string // one hint (Markdown)
+	Steps     []Step // guided project steps, in order (FormatProject only)
 
 	// Badge is a pixel sprite (rows of equal length, at most 16x16). Each
 	// character is a color from BadgePalette; other characters are transparent.

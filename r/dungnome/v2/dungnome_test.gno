@@ -357,3 +357,31 @@ func TestRenderPages(cur realm, t *testing.T) {
 	uassert.False(t, strings.Contains(nf, "<script>"))
 	uassert.True(t, strings.Contains(nf, "Lost in the dungeon"))
 }
+
+// ---------------- Guided projects ----------------
+
+type projectTrial struct{ steps int }
+
+func (p projectTrial) Info() floorkit.Info {
+	steps := make([]floorkit.Step, p.steps)
+	for i := range steps {
+		steps[i] = floorkit.Step{Title: "Step " + strconv.Itoa(i+1), Lesson: "Do it."}
+	}
+	return floorkit.Info{ID: "p2", Title: "Project", Act: 2, Order: 9, XP: 250, Format: floorkit.FormatProject, Steps: steps}
+}
+
+func (projectTrial) Run(cur realm, hero string, solution any) string { return "" }
+
+func TestProjectFloor(cur realm, t *testing.T) {
+	reset()
+	testing.SetRealm(testing.NewCodeRealm(packPath("p2")))
+	uassert.AbortsWithMessage(t, cur, "a project has 2-8 steps", func() {
+		RegisterFloor(cross(cur), projectTrial{1})
+	})
+	RegisterFloor(cross(cur), projectTrial{3})
+	v := Floors()[4]
+	uassert.Equal(t, "project", v.Format)
+	uassert.Equal(t, 3, len(v.Steps))
+	uassert.Equal(t, "Step 2", v.Steps[1].Title)
+	uassert.True(t, strings.Contains(Render("floor/p2"), "### Step 3 · Step 3"))
+}
