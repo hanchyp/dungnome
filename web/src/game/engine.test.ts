@@ -49,6 +49,6 @@ describe.each(ROOM_IDS)("room %s", (id) => {
 });
 
 it("reuses the maps for floors without their own room", () => {
-  expect(roomFor("f5")).toBe(roomFor("f1"));
-  expect(roomFor("f6")).toBe(roomFor("f2"));
+  expect(roomFor("f8")).toBe(roomFor(ROOM_IDS[7 % ROOM_IDS.length]));
+  expect(roomFor("x1")).toBe(roomFor(ROOM_IDS[0]));
 });

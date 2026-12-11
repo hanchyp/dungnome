@@ -99,18 +99,73 @@ function gnomePalette(hat: string, brim: string, tunic: string, extra: Partial<R
     k: "#1a1c2c",
     w: "#f4f4f4",
     n: "#333c57",
+    a: "#41a6f6", // Artificer goggles
+    g: "#ffcd75", // Tower Master crown
+    c: "#b13e53", // Tower Master cape
     ...extra,
   } as Palette;
 }
 
-/** Palet pemain per level (indeks = level-1), sama dengan levelPalettes di art.gno. */
+/** Player palette per level (index = level-1), same as levelPalettes in art.gno. */
 export const LEVEL_PALETTES: Palette[] = [
-  gnomePalette("#7a4a2a", "#4a2a1a", "#566c86"), // Apprentice
-  gnomePalette("#b13e53", "#5d275d", "#3b5dc9"), // Delver
-  gnomePalette("#38b764", "#257179", "#29366f"), // Rune Keeper
-  gnomePalette("#5d275d", "#1a1c2c", "#b13e53"), // Warden
-  gnomePalette("#ffcd75", "#ef7d57", "#5d275d"), // Champion
+  gnomePalette("#7a4a2a", "#4a2a1a", "#566c86"), // 1 Apprentice
+  gnomePalette("#b13e53", "#5d275d", "#3b5dc9"), // 2 Delver
+  gnomePalette("#38b764", "#257179", "#29366f"), // 3 Rune Keeper
+  gnomePalette("#5d275d", "#1a1c2c", "#b13e53"), // 4 Warden
+  gnomePalette("#ef7d57", "#7a4a2a", "#257179"), // 5 Artificer
+  gnomePalette("#ffcd75", "#ef7d57", "#5d275d"), // 6 Champion
+  gnomePalette("#5d275d", "#ffcd75", "#29366f"), // 7 Tower Master
 ];
+
+export const MAX_LEVEL = LEVEL_PALETTES.length;
+
+/** Clamp a level from the chain to one we can draw. */
+export const clampLevel = (level: number | undefined) => Math.min(Math.max(level ?? 1, 1), MAX_LEVEL);
+
+/** Replace whole rows of a sprite. */
+const patch = (s: Sprite, rows: Record<number, string>): Sprite => s.map((row, i) => rows[i] ?? row);
+
+// Per-level additions, mirroring the sprites in art.gno: goggles (5),
+// a star on the hat (6), a crown and a cape (7).
+const STAR = { 0: ".......ss.......", 1: "......srrs......" };
+const CROWN = { 0: "....g.g..g.g....", 1: "....gggggggg....", 2: "....rrrrrrrr....", 3: "...rrrrrrrrrr..." };
+const CAPE_FRONT = {
+  9: "..cwwwwwwwwwwc..",
+  10: ".cbbwwwwwwwwbbc.",
+  11: ".cbbbwwwwwwbbbc.",
+  12: ".cbbbbwwwwbbbbc.",
+  13: ".ccbbbbbbbbbbcc.",
+};
+const CAPE_BACK = { 9: "..cbbwwwwwwbbc..", 10: ".ccccccccccccc..", 11: ".cccccccccccccc.", 12: ".cccccccccccccc.", 13: "..cccccccccccc.." };
+const CAPE_SIDE = { 9: "..cwwwwwwwww....", 10: ".ccbbwwwwwww....", 11: ".cccbbwwwww.....", 12: ".cccbbbbbbb.....", 13: "..cccbbbbbb....." };
+
+function framesFor(level: number): Record<Dir, [Sprite, Sprite]> {
+  const down: Record<number, string> = {};
+  const up: Record<number, string> = {};
+  const side: Record<number, string> = {};
+  if (level === 5) {
+    down[5] = "...hhaahhaahh...";
+    side[5] = "...hhhhhaaahh...";
+  }
+  if (level === 6) {
+    Object.assign(down, STAR);
+    Object.assign(up, STAR);
+    Object.assign(side, { 0: "......ss........", 1: "......srrs......" });
+  }
+  if (level === 7) {
+    Object.assign(down, CROWN, CAPE_FRONT);
+    Object.assign(up, CROWN, CAPE_BACK);
+    Object.assign(side, CROWN, CAPE_SIDE);
+  }
+  const both = (pair: [Sprite, Sprite], rows: Record<number, string>): [Sprite, Sprite] => [patch(pair[0], rows), patch(pair[1], rows)];
+  const right = both(GNOME_FRAMES.right, side);
+  return { down: both(GNOME_FRAMES.down, down), up: both(GNOME_FRAMES.up, up), right, left: [mirror(right[0]), mirror(right[1])] };
+}
+
+const LEVEL_FRAMES = LEVEL_PALETTES.map((_, i) => framesFor(i + 1));
+
+/** Walking frames of the player gnome at a level (1..MAX_LEVEL). */
+export const gnomeFramesFor = (level: number) => LEVEL_FRAMES[clampLevel(level) - 1];
 
 /** Gnome batu penjaga lantai. */
 export const GUARDIAN_PALETTE = gnomePalette("#566c86", "#333c57", "#566c86", {
@@ -121,6 +176,68 @@ export const GUARDIAN_PALETTE = gnomePalette("#566c86", "#333c57", "#566c86", {
 
 /** Gnome bijak penguji (kuis). */
 export const SAGE_PALETTE = gnomePalette("#3b5dc9", "#29366f", "#29366f", { w: "#e0e0f0" });
+
+/** The Lich: the P3 boss, a hooded skull with a staff. Index 1 = hit flash. */
+export const LICH_FRAMES: [Sprite, Sprite] = [
+  [
+    "..............y.",
+    ".....pppp....yoy",
+    "....pppppp....y.",
+    "...pppddppp...m.",
+    "...ppwwwwpp...m.",
+    "...pwkwwkwp...m.",
+    "...pwwwwwwp...m.",
+    "...ppwkkwpp..hm.",
+    "..pppwwwwppphhm.",
+    "..ppppppppppp.m.",
+    ".pppprppprpppp..",
+    ".pppprppprpppp..",
+    ".ppppppppppppp..",
+    "..pppppppppppd..",
+    "..dpdpdpdpdpd...",
+    "................",
+  ],
+  [
+    "...............y",
+    ".....pppp.....yo",
+    "....pppppp.....y",
+    "...pppddppp....m",
+    "...ppwwwwpp....m",
+    "...pwkwwkwp....m",
+    "...pwwwwwwp....m",
+    "...ppwkkwpp...hm",
+    "..pppwwwwppphh.m",
+    "..ppppppppppp..m",
+    ".pppprppprpppp..",
+    ".pppprppprpppp..",
+    ".ppppppppppppp..",
+    "..pppppppppppd..",
+    "...dpdpdpdpdpd..",
+    "................",
+  ],
+];
+export const LICH_PALETTE: Palette = { p: "#3a2a5a", d: "#1a1c2c", w: "#e0d8c0", k: "#a7f070", r: "#5d275d", h: "#e0d8c0", m: "#7a4a2a", y: "#a7f070", o: "#38b764" };
+
+/** Certificate shrine: a lectern holding a sealed scroll. */
+export const SHRINE: Sprite = [
+  "................",
+  "................",
+  "....wwwwwwww....",
+  "...wllllllllw...",
+  "...wlrrrrrrlw...",
+  "...wllllllllw...",
+  "...wlrrrrrllw...",
+  "....wwwyywww....",
+  ".......yy.......",
+  "....dddddddd....",
+  ".....ssssss.....",
+  "......ssss......",
+  "......ssss......",
+  "......ssss......",
+  ".....dddddd.....",
+  "....ssssssss....",
+];
+export const SHRINE_PALETTE: Palette = { w: "#c09040", l: "#f4ecd0", r: "#94b0c2", y: "#b13e53", d: "#333c57", s: "#566c86" };
 
 // ---------------------------------------------------------------- objek
 

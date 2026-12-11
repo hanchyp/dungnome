@@ -42,7 +42,7 @@ describe("decodeTyped with real onyx responses", () => {
     const c = await decode<HeroCardView>("heroCardUnknown");
     expect(c.Exists).toBe(false);
     expect(c.XP).toBe(0);
-    expect(c.FirstSeen).toBe(0);
+    expect((c as unknown as { FirstSeen: number }).FirstSeen).toBe(0); // v1 fixture field
     expect(c.Level).toBe(1);
     expect(c.Cleared).toEqual([]);
   });
@@ -66,7 +66,7 @@ describe("decodeTyped with real onyx responses", () => {
     const a = await decode<ArtView>("art");
     expect(a.LevelThresholds).toEqual([0, 100, 250, 500, 700]);
     expect(a.LevelNames).toHaveLength(5);
-    expect(a.Badges).toHaveLength(4);
+    expect((a as unknown as { Badges: string[] }).Badges).toHaveLength(4); // v1 fixture field
   });
 });
 

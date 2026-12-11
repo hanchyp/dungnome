@@ -48,6 +48,12 @@ import {
   GNOME_FRAMES,
   GUARDIAN_PALETTE,
   LEVEL_PALETTES,
+  LICH_FRAMES,
+  LICH_PALETTE,
+  SHRINE,
+  SHRINE_PALETTE,
+  clampLevel,
+  gnomeFramesFor,
   SAGE_PALETTE,
   STAIRS,
   STAIRS_PALETTE,
@@ -68,8 +74,11 @@ export const VIEW_H = ROOM_H * TILE;
 export type DrawState = {
   room: Room;
   player: Player;
-  level: number; // 1..5, menentukan warna gnome pemain
-  floorIndex: number; // variasi warna per lantai
+  level: number; // 1..7, picks the player gnome's look
+  floorIndex: number; // colour variation per floor
+  act: number; // 1..3, sets the mood of the room
+  shrineReady: boolean; // the act's certificate can be claimed
+  nearShrine: boolean;
   stairsOpen: boolean;
   cleared: boolean;
   nearAltar: boolean;
@@ -126,12 +135,18 @@ function lightsFor(room: Room, s: DrawState): Light[] {
     if (d.ch === "x") L.push([cx, cy + 2, 26, "179,106,224", 0.22, false]);
     if (d.ch === "h") L.push([cx, cy, 20, "255,205,117", 0.14, false]);
     if (d.ch === "p") L.push([cx, cy, 16, "65,166,246", 0.2, false]);
+    if (d.ch === "L" && !s.cleared) L.push([cx, cy, 34, "167,240,112", 0.26, true]);
   }
-  for (const o of room.objects)
+  for (const o of room.objects) {
+    if (o.kind === "shrine") {
+      const pulse = s.shrineReady ? Math.round(Math.sin(s.timeMs / 260) * 4) : 0;
+      L.push([o.x * TILE + 8, o.y * TILE + 8, (s.shrineReady ? 40 : 22) + pulse, "255,205,117", s.nearShrine ? 0.34 : s.shrineReady ? 0.26 : 0.1, false]);
+    }
     if (o.kind === "altar") {
       const pulse = s.cleared ? 0 : Math.round(Math.sin(s.timeMs / 300) * 3);
       L.push([o.x * TILE + 8, o.y * TILE + 8, (s.cleared ? 40 : 54) + pulse, s.cleared ? "56,183,100" : "115,239,247", s.nearAltar ? 0.34 : 0.24, false]);
     }
+  }
   return L;
 }
 
@@ -234,6 +249,10 @@ function drawDecor(ctx: CanvasRenderingContext2D, d: DecorItem, s: DrawState) {
       return put(ctx, RUBBLE, RUBBLE_PALETTE, "rubble", px, py);
     case "o":
       return put(ctx, COIN_FRAMES[f(300)], COIN_PALETTE, "coin" + f(300), px, py);
+    case "L":
+      if (s.cleared) return; // defeated
+      shadow(ctx, px, py);
+      return put(ctx, LICH_FRAMES[f(600)], LICH_PALETTE, "lich" + f(600), px, py - f(500));
   }
 }
 
@@ -243,9 +262,9 @@ function drawPlayer(ctx: CanvasRenderingContext2D, s: DrawState) {
   const py = Math.round(y * TILE);
   const stepping = isMoving(s.player) && s.player.moveT < 0.5;
   const frame = stepping ? 1 : 0;
-  const lvl = Math.min(Math.max(s.level, 1), LEVEL_PALETTES.length) - 1;
+  const lvl = clampLevel(s.level);
   shadow(ctx, px, py);
-  ctx.drawImage(bake(GNOME_FRAMES[s.player.dir][frame], LEVEL_PALETTES[lvl], `p${lvl}${s.player.dir}${frame}`), px, py - (stepping ? 1 : 0));
+  ctx.drawImage(bake(gnomeFramesFor(lvl)[s.player.dir][frame], LEVEL_PALETTES[lvl - 1], `p${lvl}${s.player.dir}${frame}`), px, py - (stepping ? 1 : 0));
 }
 
 /** Slime yang mondar-mandir pelan di sisi kanan ruangan (hiasan). */
@@ -310,9 +329,35 @@ function drawGuide(ctx: CanvasRenderingContext2D, s: DrawState) {
   }
 }
 
+// Mood per act: the Workshop is warm and bright, the Inner Halls are the
+// classic dungeon, the Deep is cold and dark.
+const ACT_MOOD: Record<number, { tint: string; darkness: number }> = {
+  1: { tint: "rgba(255,205,117,0.07)", darkness: 0.36 },
+  2: { tint: "", darkness: 0.5 },
+  3: { tint: "rgba(41,54,111,0.2)", darkness: 0.62 },
+};
+
+/** A small floating marker above the shrine: a keycap when near, a sparkle when ready. */
+function drawShrineMarker(ctx: CanvasRenderingContext2D, s: DrawState) {
+  const shrine = s.room.objects.find((o) => o.kind === "shrine");
+  if (!shrine || !s.shrineReady) return;
+  const bob = Math.round(Math.sin(s.timeMs / 240) * 2);
+  const cx = shrine.x * TILE + 8;
+  const top = shrine.y * TILE - 12 + bob;
+  ctx.fillStyle = s.nearShrine ? "#f4f4f4" : "#ffcd75";
+  ctx.fillRect(cx - 1, top, 3, 3);
+  ctx.fillRect(cx - 3, top + 1, 7, 1);
+  ctx.fillRect(cx, top - 2, 1, 7);
+}
+
 export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
   ctx.imageSmoothingEnabled = false;
+  const mood = ACT_MOOD[s.act] ?? ACT_MOOD[2];
   drawTiles(ctx, s);
+  if (mood.tint) {
+    ctx.fillStyle = mood.tint;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
 
   const altar = s.room.objects.find((o) => o.kind === "altar");
   if (altar) drawRuneCircle(ctx, altar.x * TILE + 8, altar.y * TILE + 11, 22, 11, s.timeMs, s.nearAltar ? 0.3 : 0);
@@ -331,13 +376,16 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
   const items: { y: number; draw: () => void }[] = [
     ...s.room.decor.map((d) => ({ y: d.y, draw: () => drawDecor(ctx, d, s) })),
     ...(altar ? [{ y: altar.y, draw: () => put(ctx, ALTAR, STONE_PALETTE, "altar", altar.x * TILE, altar.y * TILE) }] : []),
+    ...s.room.objects
+      .filter((o) => o.kind === "shrine")
+      .map((o) => ({ y: o.y, draw: () => put(ctx, SHRINE, SHRINE_PALETTE, "shrine", o.x * TILE, o.y * TILE) })),
     { y: s.room.slimeY, draw: () => drawSlime(ctx, s) },
     { y: drawPos(s.player).y + 0.01, draw: () => drawPlayer(ctx, s) },
   ];
   items.sort((a, b) => a.y - b.y).forEach((i) => i.draw());
 
   const lights = lightsFor(s.room, s);
-  drawLighting(ctx, VIEW_W, VIEW_H, lights, s.timeMs, 0.5);
+  drawLighting(ctx, VIEW_W, VIEW_H, lights, s.timeMs, mood.darkness);
   s.fx.embers = tickEmbers(s.fx.embers, lights, s.dtMs);
   drawEmbers(ctx, s.fx.embers);
   drawFireflies(
@@ -350,6 +398,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, s: DrawState) {
     ],
     s.timeMs,
   );
-  drawBat(ctx, s.timeMs);
+  if (s.act !== 1) drawBat(ctx, s.timeMs); // no bats in the Workshop
   drawQuestMarker(ctx, s);
+  drawShrineMarker(ctx, s);
 }

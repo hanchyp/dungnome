@@ -16,14 +16,25 @@ import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
 import { gnot, WalletModal } from "@/components/WalletPanel";
 import { roomFor, type RoomObject } from "@/game/room";
-import { GNOME_FRAMES, LEVEL_PALETTES } from "@/game/sprites";
+import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 import { config } from "@/lib/config";
-import { getFloors, getHeroCard, levelProgress, LEVEL_XP, type FloorView, type HeroCardView } from "@/lib/dungnome";
+import {
+  getCertificates,
+  getFloors,
+  getHeroCard,
+  isUnlocked,
+  levelProgress,
+  LEVEL_XP,
+  type CertView,
+  type FloorView,
+  type HeroCardView,
+} from "@/lib/dungnome";
 
 export default function Game() {
   const wallet = useWallet();
   const [floors, setFloors] = useState<FloorView[]>([]);
   const [hero, setHero] = useState<HeroCardView | null>(null);
+  const [certs, setCerts] = useState<CertView[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [floorIdx, setFloorIdx] = useState<number | null>(null);
   const [nearObj, setNearObj] = useState<RoomObject | undefined>();
@@ -50,6 +61,7 @@ export default function Game() {
     try {
       const h = await getHeroCard(wallet.address);
       setHero(h);
+      getCertificates(wallet.address).then(setCerts).catch(() => {});
       return h;
     } catch (e) {
       setError(String((e as Error)?.message ?? e));
@@ -62,6 +74,9 @@ export default function Game() {
     getHeroCard(wallet.address)
       .then((h) => alive && setHero(h))
       .catch((e) => alive && setError(String(e?.message ?? e)));
+    getCertificates(wallet.address)
+      .then((c) => alive && setCerts(c))
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -75,7 +90,10 @@ export default function Game() {
   const floor = floors[idx];
   const room = useMemo(() => roomFor(floor?.ID ?? "f1"), [floor?.ID]);
   const isCleared = !!floor && cleared.has(floor.ID);
-  const locked = idx > 0 && !!floors[idx - 1] && !cleared.has(floors[idx - 1].ID);
+  const locked = floors.length > 0 && !isUnlocked(floors, idx, cleared);
+  const act = floor?.Act ?? 2;
+  const actCert = certs.find((c) => c.Kind === `act${act}`);
+  const shrineReady = !!actCert && !actCert.Held && actCert.Missing.length === 0;
   const hasNext = idx < floors.length - 1;
   const stairsOpen = isCleared && hasNext;
 
@@ -161,7 +179,7 @@ export default function Game() {
   const onStairs = useCallback(() => goFloor(Math.min(idx + 1, floors.length - 1)), [goFloor, idx, floors.length]);
 
   const pct = hero ? levelProgress(hero.XP, hero.Level, hero.NextLevelXP, LEVEL_XP) : 0;
-  const lvl = Math.min(Math.max(hero?.Level ?? 1, 1), 5);
+  const lvl = clampLevel(hero?.Level);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#0d0e17] select-none">
@@ -169,6 +187,8 @@ export default function Game() {
         room={room}
         level={lvl}
         floorIndex={idx}
+        act={act}
+        shrineReady={shrineReady}
         stairsOpen={stairsOpen}
         cleared={isCleared}
         paused={mode === "quest" || !!celebration || transit || !floor || walletOpen}
@@ -199,7 +219,7 @@ export default function Game() {
       <div className="absolute right-4 top-5 z-10">
         <Frame className="px-3 py-2">
           <div className="flex items-center gap-3">
-            <SpriteIcon sprite={GNOME_FRAMES.down[0]} palette={LEVEL_PALETTES[lvl - 1]} scale={2} />
+            <SpriteIcon sprite={gnomeFramesFor(lvl).down[0]} palette={LEVEL_PALETTES[lvl - 1]} scale={2} />
             <div>
               {wallet.address ? (
                 <Link href={`/hero/${wallet.address}`} className="font-pixel text-[9px] text-bone hover:text-gold" title="Your hero card">
@@ -242,18 +262,30 @@ export default function Game() {
             ? ""
             : nearObj?.kind === "altar"
               ? "Press [E] to begin the quest"
+              : nearObj?.kind === "shrine"
+                ? shrineReady
+                  ? "Press [E] to claim your certificate"
+                  : actCert?.Held
+                    ? "You hold this act's certificate"
+                    : "Clear every floor of this act to claim its certificate"
               : isCleared
                 ? stairsOpen
                   ? "The gate is open: take the stairs ▲"
                   : "Every floor here is cleared. More floors are coming."
                 : "Walk to the glowing altar, then press [E]"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex items-end gap-2">
           {floors.map((f, i) => {
-            const open = i === 0 || cleared.has(floors[i - 1].ID);
+            const open = isUnlocked(floors, i, cleared);
+            const actStart = i === 0 || floors[i - 1].Act !== f.Act;
             return (
+              <div key={f.ID} className="flex items-end gap-2">
+                {actStart && (
+                  <span className={`font-pixel self-center text-[7px] text-ash ${i > 0 ? "ml-2 border-l-2 border-stone pl-3" : ""}`} title={`Act ${f.Act}`}>
+                    {["", "I", "II", "III"][f.Act] ?? f.Act}
+                  </span>
+                )}
               <button
-                key={f.ID}
                 onClick={() => open && goFloor(i)}
                 disabled={!open}
                 title={f.Title}
@@ -263,6 +295,7 @@ export default function Game() {
                 <img src={f.Badge} alt="" width={25} height={20} className={`pixelated ${open ? "" : "opacity-30 grayscale"}`} />
                 <span className="font-pixel text-[8px]">{f.ID.toUpperCase()}</span>
               </button>
+              </div>
             );
           })}
         </div>

@@ -93,7 +93,7 @@ export function drawPos(p: Player): { x: number; y: number } {
 /** Objek interaktif yang bersebelahan dengan pemain (4 arah, hanya saat diam). */
 export function near(p: Player, room: Room): RoomObject | undefined {
   if (isMoving(p)) return undefined;
-  return facing(p, room) ?? (Object.values(DELTA).map(([dx, dy]) => objectAt(room, p.x + dx, p.y + dy)).find((o) => o?.kind === "altar"));
+  return facing(p, room) ?? (Object.values(DELTA).map(([dx, dy]) => objectAt(room, p.x + dx, p.y + dy)).find((o) => o?.kind === "altar" || o?.kind === "shrine"));
 }
 
 /** Objek di tile yang sedang dihadapi pemain (hanya saat diam). */
