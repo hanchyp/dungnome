@@ -331,6 +331,27 @@ Kunci jawaban pilihan ganda tidak disimpan on-chain (terbaca publik; hash pun bi
 - Babak I berlatar luar ruangan (perkemahan, menara pengintai), Babak III lebih gelap; tile yang ada dipakai ulang.
 - UI Accept familiar + hewan peliharaan di kartu hero.
 
+### 5C.7 Acuan HackQuest (keputusan 11 Des)
+
+Pengguna menetapkan HackQuest sebagai acuan produk; jadwal tidak lagi jadi pertimbangan utama. Riset (11 Des): di HackQuest, materi, quiz, guided project, maskot, daily quest, dan streak semuanya off-chain; yang on-chain hanya **sertifikat SBT per track**, diterbitkan setelah track + "developer quest" selesai. Verifikasi kelulusan lewat server mereka. Dungnome lebih kuat di bagian ini karena chain yang menguji kode pemain.
+
+| HackQuest | Dungnome |
+|---|---|
+| Learning Track | **Gno Builder Track** = menara 3 babak |
+| Course | Babak (Workshop, Inner Halls, The Deep) |
+| Unit → Lesson interaktif | Tiap lantai = **3–6 lesson pendek**, tiap lesson diakhiri **satu soal cek**; progres lesson disimpan di browser; kelulusan lantai tetap on-chain |
+| Guided Project | **Proyek akhir per babak**: Babak II realm Guestbook, Babak III Boss (vault tahan serangan). Langkah dipandu di web, hasil akhir diuji floor pack |
+| Electives | **Ruang samping** yang tidak menghalangi menara (floor pack). Familiar's Den (MCP) jadi elective pertama |
+| Developer Quest + SBT | **Sertifikat soulbound grc721** per babak (lulus semua lantai babak itu + proyek akhirnya) + sertifikat **Gno Builder** (ketiga babak). Diklaim dengan `ClaimCertificate(act)`; realm tidak menyediakan fungsi transfer. SVG pixel on-chain. Tidak memakai label "co-issued with gno.land" (bukan pihak resmi). Badge per lantai tetap catatan di state |
+| Learn tab / dashboard | Peta menara di web = dashboard track: progres % per babak, lesson berikutnya, klaim sertifikat |
+| Maskot Quack | Gnome hero (level on-chain) + familiar |
+| Daily quest, streak, koin | **Off-chain** di web (localStorage), tanpa gas, hanya untuk motivasi |
+| Rekomendasi sesuai level | Setelah `Enter`, pemain memilih jalur. **Babak II boleh dibuka langsung setelah O1**; sertifikat Workshop dan Gno Builder hanya kalau Babak I juga selesai. Aturan buka-kunci: lantai pertama Babak II butuh O1; selebihnya butuh lantai sebelumnya |
+
+**[V]** sebelum dibangun: API `gno.land/p/nt/grc721` v1.8.0, dan apakah Adena menampilkan grc721 di onyx (kalau tidak, sertifikat tetap tampil di gnoweb dan web).
+
+---
+
 ## 6. Struktur repo
 
 ```
@@ -596,26 +617,33 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [ ] 7.3 Deploy v2 ke onyx + daftarkan semua pack + uji end-to-end O1→F7 lewat gnomcp (sekalian bukti S6 lintas tx)
 - [ ] 7.4 Web: klien API v2, peta menara per babak, mode quiz, editor TODO + hint, UI familiar + hewan peliharaan, ruangan baru
 - [ ] 7.5 Materi + soal quiz semua lantai + ruang MCP (bahasa Inggris, direview pengguna)
-- [ ] 7.6 (stretch) F8 Toll Bridge, Boss
+- [ ] 7.6 (stretch) F8 Toll Bridge
+- [ ] 7.7 Halaman hero diperjelas: kode lantai (O1…) + `block #…` (pengguna sempat mengira nomor block = nomor lantai)
+- [ ] 7.8 Aturan jalur: Babak II terbuka setelah O1 (§5C.7)
+- [ ] 7.9 Proyek akhir per babak sebagai floor pack: Guestbook (Babak II), Boss vault (Babak III)
+- [ ] 7.10 Sertifikat soulbound grc721 per babak + Gno Builder (`ClaimCertificate`, SVG, halaman gnoweb, read API)
+- [ ] 7.11 Web: dashboard track, pemutar lesson (lesson kiri, editor/quiz kanan), klaim sertifikat, daily quest + streak off-chain
+- [ ] 7.12 Materi dipecah jadi lesson pendek + soal cek untuk semua lantai
+- [ ] 7.13 Elective tambahan (opsional)
 - Task lama yang digantikan: 5.1 `guildgate` (dibuang; floor pack sudah jadi bukti composability), 6.11 (masuk 7.2)
 
 ---
 
 ## 8. Rencana kerja harian
 
-Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan dibagi per sprint:
+Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan dibagi per sprint. Mulai 11 Des sore, acuan produknya HackQuest (§5C.7) dan jadwal per tanggal tidak lagi mengikat; urutan kerjanya:
 
-| Sprint | Tanggal | Isi | Selesai kalau |
-|---|---|---|---|
-| **0. Persiapan** ✅ | 11 Des | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
-| **1. Core v2** ✅ | 11 Des | Task 7.1 | Semua tes lulus, termasuk kasus curang (jawaban teman, memanggil atas nama orang lain) |
-| **2. Lantai coding + deploy** | 12 Des | Task 7.2, 7.3 | Satu hero bisa menamatkan O1→F7 di onyx |
-| **3. Gameplay web** | 13 Des | Task 7.4 | O1→F7 bisa dimainkan dari browser dengan game wallet |
-| **4. Materi + polish** | 14 Des | Task 7.5, 6.13 polish UI/UX, versi HP, 6.10 Vercel | URL publik jalan, tampilan final |
-| **5. Uji coba + dokumen** | 15 Des | Uji 2–3 orang + perbaikan, 5.4 audit → `docs/security.md`, 5.5 README + video + DoraHacks | Semua aset submisi siap |
-| **6. Submit** | 16 Des (17 Des cadangan) | Checklist §12, kirim | Terkirim |
-
-Prioritas jika waktu habis (potong dari belakang): F8/Boss (di luar sprint) → O4 → F7. Ruang MCP dipertahankan karena paling kuat untuk demo.
+| Sprint | Isi | Selesai kalau |
+|---|---|---|
+| **0. Persiapan** ✅ | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
+| **1. Core v2** ✅ | Task 7.1 | Semua tes lulus, Babak I bisa dimainkan di gnodev |
+| **2. Floor pack** | 7.2 (F1–F7 + filetest pack sungguhan), 7.7, 7.8 | Satu hero menamatkan O1→F7 di gnodev |
+| **3. Proyek akhir + sertifikat** | 7.9, 7.10 | Sertifikat babak bisa diklaim di gnodev |
+| **4. Deploy onyx** | 7.3 (core sekali, lalu semua pack), uji end-to-end lewat gnomcp | Semua lantai + sertifikat jalan di onyx |
+| **5. Web ala HackQuest** | 7.4, 7.11 | Track bisa dimainkan dari browser dengan game wallet |
+| **6. Materi lesson** | 7.12, 7.5 | Semua lantai punya lesson + soal cek |
+| **7. Polish + rilis** | 6.13 polish UI/UX, versi HP, 6.10 Vercel, 5.4 audit, 5.5 README + video + DoraHacks, uji 2–3 orang | Semua aset submisi siap |
+| **8. Submit** | Checklist §12 (deadline 18 Des 01:00 UTC) | Terkirim |
 
 ---
 
