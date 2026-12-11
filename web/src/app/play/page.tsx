@@ -316,6 +316,7 @@ export default function Game() {
         <QuestView
           key={floor.ID}
           floor={floor}
+          hero={hero}
           cleared={isCleared}
           locked={locked}
           onBack={backToRoom}

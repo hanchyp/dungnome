@@ -241,6 +241,14 @@ body {
 .lesson-tab { color: #94b0c2; background: #1a1c2c; box-shadow: inset 0 0 0 2px #333c57; }
 .lesson-tab:hover { color: #f4f4f4; }
 .lesson-tab.is-on { color: #1a1c2c; background: #ffcd75; box-shadow: inset 0 -3px 0 #ef7d57; }
+.lesson-tab.is-done:not(.is-on) { color: #38b764; }
+.lesson-tab:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Check questions in the lesson player */
+.quiz-option { color: #f4f4f4; background: #29366f33; box-shadow: inset 0 0 0 2px #333c57; }
+.quiz-option:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #41a6f6; }
+.quiz-option.is-right { background: #38b76426; box-shadow: inset 0 0 0 2px #38b764; }
+.quiz-option.is-wrong { background: #b13e5326; box-shadow: inset 0 0 0 2px #b13e53; }
 
 /* Kartu hero: XP bar mengisi dari kosong saat halaman dibuka */
 .xp-fill {

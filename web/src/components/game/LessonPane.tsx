@@ -1,16 +1,15 @@
 "use client";
 
-// Panel kiri tampilan quest: bab mini per lantai dalam beberapa tab kecil
-// (Learn · Go vs Gno · Pitfalls · Task · Deeper). Lantai tanpa bab (F5+)
-// cukup menampilkan pelajaran singkat dari chain.
+// Left pane of the quest view, HackQuest style: a few short lessons, each
+// ending with one check question, then the floor's task. Progress per floor
+// is kept in localStorage; clearing the floor itself is proven on-chain.
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CHAPTERS, type Block } from "@/content/chapters";
-import { useWallet } from "@/components/WalletProvider";
-import { config } from "@/lib/config";
+import { lessonsFor, type Check } from "@/content/lessons";
 import type { FloorView } from "@/lib/dungnome";
 
-/** Markdown mini: `kode`, **tebal**, *miring*. */
+/** Mini markdown: `code`, **bold**, *italic*. */
 export function md(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) => {
     if (part.startsWith("`") && part.length > 1) return <code key={i} className="bg-night px-1 text-moss">{part.slice(1, -1)}</code>;
@@ -20,7 +19,7 @@ export function md(text: string): ReactNode[] {
   });
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
     <div className="flex flex-col gap-3">
       {blocks.map((b, i) => {
@@ -77,83 +76,141 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-type Tab = "learn" | "go" | "pitfalls" | "task" | "deeper";
+const progressKey = (floor: string) => `dungnome:lessons:${floor}`;
 
-export function LessonPane({ floor }: { floor: FloorView }) {
-  const { mode } = useWallet();
-  const ch = CHAPTERS[floor.ID];
-  const [tab, setTab] = useState<Tab>(ch ? "learn" : "task");
-  const tabs: { id: Tab; label: string }[] = ch
-    ? [
-        { id: "learn", label: "1 Learn" },
-        { id: "go", label: "2 Go vs Gno" },
-        { id: "pitfalls", label: "3 Pitfalls" },
-        { id: "task", label: "4 Task" },
-        { id: "deeper", label: "More" },
-      ]
-    : [{ id: "task", label: "Task" }];
+/** How many lessons of a floor the player has finished (stored in the browser). */
+export function lessonsDone(floorID: string): number {
+  if (typeof window === "undefined") return 0;
+  return Number(localStorage.getItem(progressKey(floorID)) ?? 0) || 0;
+}
 
-  const idx = tabs.findIndex((t) => t.id === tab);
-  const next = tabs[idx + 1];
+function CheckQuestion({ check, solved, onSolved }: { check: Check; solved: boolean; onSolved: () => void }) {
+  const [pick, setPick] = useState<number | null>(solved ? check.answer : null);
+  const right = pick === check.answer;
+  return (
+    <div className="flex flex-col gap-2 bg-night/60 p-3 shadow-[inset_0_0_0_2px_#333c57]">
+      <p className="font-pixel text-[8px] text-gold">CHECK</p>
+      <p className="text-sm text-bone">{md(check.q)}</p>
+      <div className="flex flex-col gap-1.5">
+        {check.options.map((o, i) => {
+          const state = pick === null ? "" : i === check.answer && right ? "is-right" : i === pick ? "is-wrong" : "";
+          return (
+            <button
+              key={i}
+              disabled={right}
+              onClick={() => {
+                setPick(i);
+                if (i === check.answer) onSolved();
+              }}
+              className={`quiz-option px-3 py-2 text-left text-xs ${state}`}
+            >
+              <span className="font-pixel mr-2 text-[8px] text-ash">{"ABCD"[i]}</span>
+              {md(o)}
+            </button>
+          );
+        })}
+      </div>
+      {pick !== null && (
+        <p className={`text-xs leading-relaxed ${right ? "text-moss" : "text-torch"}`}>
+          {right ? "✔ " : "✖ Not quite. "}
+          {md(check.why)}
+          {!right && " Try again."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function LessonPane({ floor, task }: { floor: FloorView; task: ReactNode }) {
+  const lessons = useMemo(() => lessonsFor(floor.ID, floor.Lesson), [floor.ID, floor.Lesson]);
+  const deeper = CHAPTERS[floor.ID]?.deeper;
+  // The quest view only opens in the browser (and is keyed by floor), so
+  // progress can be read once at mount; start at the first unfinished lesson.
+  const [done, setDone] = useState(() => Math.min(lessonsDone(floor.ID), lessons.length));
+  const [page, setPage] = useState(done);
+
+  const finish = (i: number) => {
+    if (i + 1 <= done) return;
+    setDone(i + 1);
+    localStorage.setItem(progressKey(floor.ID), String(i + 1));
+  };
+
+  const taskPage = lessons.length; // the last page is the task
+  const lesson = lessons[page];
+  const canNext = page < taskPage && (!lesson?.check || done > page);
 
   return (
     <section className="flex min-h-0 flex-col gap-3">
       <p className="font-pixel inline-block self-start bg-sky/20 px-2 py-1 text-[9px] text-sky shadow-[inset_0_0_0_2px_#41a6f6]">
-        LESSON · {floor.Concept}
+        {floor.Concept}
       </p>
       <p className="border-l-4 border-gold/60 pl-3 text-xs italic leading-relaxed text-ash">{floor.Lore}</p>
 
-      <div role="tablist" className="flex flex-wrap gap-1.5">
-        {tabs.map((t) => (
+      {/* Lesson map: one pip per lesson, then the task */}
+      <nav aria-label="Lessons" className="flex flex-wrap items-center gap-1.5">
+        {lessons.map((l, i) => (
           <button
-            key={t.id}
-            role="tab"
-            aria-selected={t.id === tab}
-            onClick={() => setTab(t.id)}
-            className={`lesson-tab font-pixel px-2.5 py-1.5 text-[8px] ${t.id === tab ? "is-on" : ""}`}
+            key={i}
+            onClick={() => i <= done && setPage(i)}
+            disabled={i > done}
+            title={l.title}
+            className={`lesson-tab font-pixel px-2.5 py-1.5 text-[8px] ${i === page ? "is-on" : ""} ${i < done ? "is-done" : ""}`}
           >
-            {t.label}
+            {i < done ? "✔" : i + 1} {l.title}
           </button>
         ))}
-      </div>
+        <button
+          onClick={() => done >= lessons.length && setPage(taskPage)}
+          disabled={done < lessons.length}
+          className={`lesson-tab font-pixel px-2.5 py-1.5 text-[8px] ${page === taskPage ? "is-on" : ""}`}
+          title={done < lessons.length ? "Finish the lessons first" : "The task"}
+        >
+          ⚔ Task
+        </button>
+      </nav>
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1 md:pr-2">
-        {tab === "learn" && ch && <Blocks blocks={ch.learn} />}
-        {tab === "go" && ch && <Blocks blocks={ch.goVsGno} />}
-        {tab === "pitfalls" && ch && <Blocks blocks={ch.pitfalls} />}
-        {tab === "deeper" && ch && (
-          <ul className="flex flex-col gap-2">
-            {ch.deeper.map((l) => (
-              <li key={l.href}>
-                <a className="flex items-center gap-2 bg-night/60 px-3 py-2 text-sm text-sky hover:bg-night" href={l.href} target="_blank" rel="noreferrer">
-                  📜 {l.label} <span className="ml-auto text-ash">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {tab === "task" && (
+        {lesson ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm leading-relaxed text-bone/90">{md(floor.Lesson)}</p>
-            <div>
-              <p className="font-pixel mb-2 text-[9px] text-gold">YOUR REALM MUST PROVIDE</p>
-              <pre className="overflow-x-auto bg-night p-3 font-mono text-xs text-moss shadow-[inset_0_0_0_2px_#333c57]">{floor.Iface}</pre>
-            </div>
-            <details className="text-xs text-ash">
-              <summary className="font-pixel cursor-pointer text-[9px] text-torch">💡 HINT (open if stuck)</summary>
-              <p className="mt-2 leading-relaxed">{floor.Hint}</p>
-            </details>
-            <ol className="flex flex-col gap-1 text-[11px] text-slate">
-              <li>1. Fill in the TODO in the code →</li>
-              <li>2. Press Deploy &amp; Submit{mode === "adena" ? " and approve twice in Adena" : " (your game wallet signs it)"}</li>
-              <li>3. The altar tests your realm on {config.chainId}</li>
-            </ol>
+            <p className="font-pixel text-[9px] text-gold">
+              LESSON {page + 1}/{lessons.length} · {lesson.title.toUpperCase()}
+            </p>
+            <Blocks blocks={lesson.blocks} />
+            {lesson.check ? (
+              <CheckQuestion key={`${floor.ID}-${page}`} check={lesson.check} solved={done > page} onSolved={() => finish(page)} />
+            ) : null}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {task}
+            {deeper && (
+              <details className="text-xs text-ash">
+                <summary className="font-pixel cursor-pointer text-[9px] text-sky">📜 GO DEEPER</summary>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {deeper.map((l) => (
+                    <li key={l.href}>
+                      <a className="text-sky underline hover:text-bone" href={l.href} target="_blank" rel="noreferrer">
+                        {l.label} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )}
 
-        {next && (
-          <button onClick={() => setTab(next.id)} className="font-pixel mt-5 text-[9px] text-gold hover:text-bone">
-            Next: {next.label.replace(/^\d /, "")} ▶
+        {page < taskPage && (
+          <button
+            onClick={() => {
+              if (!lesson?.check) finish(page);
+              setPage(page + 1);
+            }}
+            disabled={!canNext}
+            className="font-pixel mt-5 text-[9px] text-gold hover:text-bone disabled:text-slate"
+          >
+            {page + 1 < taskPage ? `Next: ${lessons[page + 1].title} ▶` : "To the task ⚔"}
+            {!canNext && " (answer the check first)"}
           </button>
         )}
       </div>
