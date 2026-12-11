@@ -348,6 +348,14 @@ Pengguna menetapkan HackQuest sebagai acuan produk; jadwal tidak lagi jadi perti
 | Daily quest, streak, koin | **Off-chain** di web (localStorage), tanpa gas, hanya untuk motivasi |
 | Rekomendasi sesuai level | Setelah `Enter`, pemain memilih jalur. **Babak II boleh dibuka langsung setelah O1**; sertifikat Workshop dan Gno Builder hanya kalau Babak I juga selesai. Aturan buka-kunci: lantai pertama Babak II butuh O1; selebihnya butuh lantai sebelumnya |
 
+**Web tetap game (keputusan 11 Des).** Pemain tetap berjalan sebagai gnome di ruangan pixel art; unsur HackQuest ada *di dalam* game, bukan menggantikannya:
+- tiap lantai = satu ruangan; mendekati NPC/objek membuka **panel quest**: lesson pendek per halaman (dialog NPC) + soal cek, lalu editor (isi-TODO / perbaiki bug / langkah proyek) dan Deploy & Submit;
+- P2 = ruang perpustakaan dengan buku tamu; P3 = **pertarungan boss** dengan Lich, tiap langkah yang lulus terlihat;
+- sertifikat = **altar** di ujung babak (Claim → animasi, gambar dari chain);
+- dashboard track = layar **Journal** (quest log RPG) yang dibuka dengan tombol, bukan halaman utama;
+- daily quest + streak = **Quest board** + api unggun di camp (off-chain);
+- familiar = burung hantu yang ikut berjalan; sprite gnome mengikuti level dari chain.
+
 **[V]** sebelum dibangun: API `gno.land/p/nt/grc721` v1.8.0, dan apakah Adena menampilkan grc721 di onyx (kalau tidak, sertifikat tetap tampil di gnoweb dan web).
 
 ---
