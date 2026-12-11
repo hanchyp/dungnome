@@ -635,7 +635,7 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 
 ## 8. Rencana kerja harian
 
-Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan dibagi per sprint. Mulai 11 Des sore, acuan produknya HackQuest (§5C.7) dan jadwal per tanggal tidak lagi mengikat; urutan kerjanya:
+Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan dibagi per sprint. Mulai 11 Des sore, acuan produknya HackQuest (§5C.7) dan jadwal per tanggal tidak lagi mengikat. Keputusan 11 Des: **deploy ke onyx dilakukan di akhir** (setelah web, materi, polish), supaya path v2 dan isi pack baru terkunci sekali saat semuanya final. Urutan kerjanya:
 
 | Sprint | Isi | Selesai kalau |
 |---|---|---|
@@ -643,10 +643,10 @@ Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan di
 | **1. Core v2** ✅ | Task 7.1 | Semua tes lulus, Babak I bisa dimainkan di gnodev |
 | **2. Floor pack** ✅ | 7.2 (F1–F7 + filetest pack sungguhan), 7.7, 7.8 | Satu hero menamatkan O1→F7 di gnodev |
 | **3. Proyek akhir + sertifikat** ✅ | 7.9, 7.10 | Sertifikat babak bisa diklaim di gnodev |
-| **4. Deploy onyx** | 7.3 (core sekali, lalu semua pack), uji end-to-end lewat gnomcp | Semua lantai + sertifikat jalan di onyx |
-| **5. Web ala HackQuest** | 7.4, 7.11 | Track bisa dimainkan dari browser dengan game wallet |
-| **6. Materi lesson** | 7.12, 7.5 | Semua lantai punya lesson + soal cek |
-| **7. Polish + rilis** | 6.13 polish UI/UX, versi HP, 6.10 Vercel, 5.4 audit, 5.5 README + video + DoraHacks, uji 2–3 orang | Semua aset submisi siap |
+| **4. Web ala HackQuest** | 7.4, 7.11; diuji terhadap gnodev lokal | Track bisa dimainkan dari browser dengan game wallet (gnodev) |
+| **5. Materi lesson** | 7.12, 7.5 | Semua lantai punya lesson + soal cek |
+| **6. Polish** | 6.13 polish UI/UX, versi HP, 5.4 audit, uji 2–3 orang (gnodev) | Tampilan final, temuan audit beres |
+| **7. Deploy + rilis** | 7.3 deploy onyx (core sekali, lalu semua pack), uji end-to-end lewat gnomcp; web diarahkan ke onyx; 6.10 Vercel; 5.5 README + video + DoraHacks | Semua realm jalan di onyx, aset submisi siap |
 | **8. Submit** | Checklist §12 (deadline 18 Des 01:00 UTC) | Terkirim |
 
 ---
