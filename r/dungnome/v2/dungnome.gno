@@ -147,6 +147,11 @@ func Submit(cur realm, floorID string, solution any) string {
 	if msg := f.trial.Run(cross(cur), owner, solution); msg != "" {
 		panic("trial failed: " + msg)
 	}
+	// The trial ran the player's code, which may have called Submit again
+	// (re-entrancy). Check again so a floor is never awarded twice.
+	if h.hasCleared(f.info.ID) {
+		return "already cleared"
+	}
 	award(h, f)
 	return "cleared " + f.info.ID
 }
