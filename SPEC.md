@@ -439,6 +439,8 @@ Kode: `spike/v2/` (core + `floors/f5` + `floors/f6`, sekali pakai). `gno test` +
 | S9 | Handshake familiar dua kunci | ✅ hero tidak bisa menerima agent yang belum mengikat; orang lain tidak bisa mengklaim agent milik hero | `TestFamiliarHandshake` |
 | S10 | Checker cross ke method crossing pemain (interface dengan `cur realm`) dan mendeteksi bug penandatangan-vs-pemanggil | ✅ vault yang mencatat `unsafe.OriginCaller()` gagal dengan pesan yang menjelaskan; vault dengan `cur.Previous().Address()` lulus | `a_f5_ok`, `b_f5_origin_bug` |
 
+Gotcha (11 Des): `avl.Tree.Get(k)` di `p/nt/avl/v0` mengembalikan **satu nilai** (`any`, `nil` kalau tidak ada), bukan `(value, found)`.
+
 Gotcha baru: di unit test, callback `uassert.AbortsWithMessage` ditulis `func() { … }` (memakai `cur` milik test). `func(cur realm)` membuat panggilan seolah berasal dari realm test, bukan dari user.
 
 ---
@@ -613,13 +615,13 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 **7. Kurikulum v2 (§5C), dikerjakan per sprint (§8)**
 - [x] 7.0 Sprint 0: desain §5C + spike S6–S10 (§7.3) + sumber gnomcp
 - [x] 7.1 Core v2 (11 Des): `r/dungnome/v2` (registry, hero/XP/level baru, `Enter`, `Answer` O1–O4, familiar, read API v2, `Render`), `p/dungnome/floorkit` (kontrak `Trial` + `Info` + `Seed`), `p/pixel/v2`. 24 unit test + tes floorkit/pixel lulus, lint bersih. Diuji di gnodev: Enter → O2 (rune dari halaman) → O3 (block) → O4 (snippet dijalankan dengan `gno test`). Kode v1 dipindah ke `legacy/`. Filetest integrasi dengan pack sungguhan menyusul di 7.2
-- [ ] 7.2 Floor pack F1–F4 (pindahan checker v1) + F5–F7 baru; template TODO / bug, solusi referensi, tes
+- [x] 7.2 Floor pack F1–F4 (pindahan checker v1) + F5–F7 baru; template TODO / bug, solusi referensi, tes ✅ (11 Des: pack F1–F7 + realm `f7/intruder`, tes unit tiap pack, filetest perjalanan `z1_journey` O1→F7 dengan pack sungguhan, lint bersih; di gnodev lintas tx: F5 versi bug ditolak dengan pesannya, F1–F7 lulus, hero Level 5 · 1250 XP)
 - [ ] 7.3 Deploy v2 ke onyx + daftarkan semua pack + uji end-to-end O1→F7 lewat gnomcp (sekalian bukti S6 lintas tx)
 - [ ] 7.4 Web: klien API v2, peta menara per babak, mode quiz, editor TODO + hint, UI familiar + hewan peliharaan, ruangan baru
 - [ ] 7.5 Materi + soal quiz semua lantai + ruang MCP (bahasa Inggris, direview pengguna)
 - [ ] 7.6 (stretch) F8 Toll Bridge
-- [ ] 7.7 Halaman hero diperjelas: kode lantai (O1…) + `block #…` (pengguna sempat mengira nomor block = nomor lantai)
-- [ ] 7.8 Aturan jalur: Babak II terbuka setelah O1 (§5C.7)
+- [x] 7.7 Halaman hero diperjelas: kode lantai (O1…) + `block #…` (pengguna sempat mengira nomor block = nomor lantai)
+- [x] 7.8 Aturan jalur: Babak II terbuka setelah O1 (§5C.7)
 - [ ] 7.9 Proyek akhir per babak sebagai floor pack: Guestbook (Babak II), Boss vault (Babak III)
 - [ ] 7.10 Sertifikat soulbound grc721 per babak + Gno Builder (`ClaimCertificate`, SVG, halaman gnoweb, read API)
 - [ ] 7.11 Web: dashboard track, pemutar lesson (lesson kiri, editor/quiz kanan), klaim sertifikat, daily quest + streak off-chain
@@ -637,7 +639,7 @@ Jadwal sampai 5 Des sudah selesai (lihat riwayat git). Sejak 11 Des pekerjaan di
 |---|---|---|
 | **0. Persiapan** ✅ | Desain §5C, spike S6–S10, sumber gnomcp | SPEC final, spike lulus `gno test` |
 | **1. Core v2** ✅ | Task 7.1 | Semua tes lulus, Babak I bisa dimainkan di gnodev |
-| **2. Floor pack** | 7.2 (F1–F7 + filetest pack sungguhan), 7.7, 7.8 | Satu hero menamatkan O1→F7 di gnodev |
+| **2. Floor pack** ✅ | 7.2 (F1–F7 + filetest pack sungguhan), 7.7, 7.8 | Satu hero menamatkan O1→F7 di gnodev |
 | **3. Proyek akhir + sertifikat** | 7.9, 7.10 | Sertifikat babak bisa diklaim di gnodev |
 | **4. Deploy onyx** | 7.3 (core sekali, lalu semua pack), uji end-to-end lewat gnomcp | Semua lantai + sertifikat jalan di onyx |
 | **5. Web ala HackQuest** | 7.4, 7.11 | Track bisa dimainkan dari browser dengan game wallet |
