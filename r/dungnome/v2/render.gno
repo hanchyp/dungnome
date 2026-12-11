@@ -260,6 +260,7 @@ func renderHero(raw string) string {
 	if h.FirstBloods > 0 {
 		b.WriteString("\n🩸 First blood on **" + strconv.Itoa(h.FirstBloods) + "** floor(s).\n")
 	}
+	writeCertificates(&b, raw)
 	b.WriteString("\n[← tower](" + link("") + ") · [🏆 Hall of Fame](" + link("hall") + ")\n")
 	return b.String()
 }

@@ -385,3 +385,45 @@ func TestProjectFloor(cur realm, t *testing.T) {
 	uassert.Equal(t, "Step 2", v.Steps[1].Title)
 	uassert.True(t, strings.Contains(Render("floor/p2"), "### Step 3 · Step 3"))
 }
+
+// ---------------- Certificates ----------------
+
+func TestClaimCertificate(cur realm, t *testing.T) {
+	reset()
+	testing.SetRealm(testing.NewUserRealm(alice))
+	uassert.AbortsWithMessage(t, cur, "enter the tower first: call Enter", func() {
+		ClaimCertificate(cross(cur), "act1")
+	})
+	Enter(cross(cur))
+	uassert.AbortsWithMessage(t, cur, "clear O2, O3, O4 first", func() {
+		ClaimCertificate(cross(cur), "act1")
+	})
+	uassert.AbortsWithMessage(t, cur, "Act II · The Inner Halls has no floors yet", func() {
+		ClaimCertificate(cross(cur), "act2")
+	})
+	uassert.AbortsWithMessage(t, cur, `unknown certificate "act9"; use act1, act2, act3 or builder`, func() {
+		ClaimCertificate(cross(cur), "act9")
+	})
+
+	h := heroOrNil(alice.String())
+	Answer(cross(cur), "o2", runeWord(alice.String()))
+	Answer(cross(cur), "o3", strconv.FormatInt(h.EnteredAt, 10))
+	Answer(cross(cur), "o4", strconv.Itoa(forge(forgeNumber(alice.String()))))
+	uassert.Equal(t, "certificate act1:"+alice.String(), ClaimCertificate(cross(cur), "act1"))
+	uassert.AbortsWithMessage(t, cur, "you already hold the Act I · The Workshop certificate", func() {
+		ClaimCertificate(cross(cur), "act1")
+	})
+
+	cs := Certificates(alice)
+	uassert.True(t, cs[0].Held)
+	uassert.False(t, cs[1].Held)
+	uassert.True(t, strings.Contains(Render("hero/"+alice.String()), "📜 **Act I · The Workshop**"))
+}
+
+func TestClaimCertificateFromRealmRejected(cur realm, t *testing.T) {
+	reset()
+	testing.SetRealm(testing.NewCodeRealm(realmOf(alice, "quest")))
+	uassert.AbortsWithMessage(t, cur, "call ClaimCertificate directly from your wallet", func() {
+		ClaimCertificate(cross(cur), "act1")
+	})
+}
