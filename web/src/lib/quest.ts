@@ -91,6 +91,9 @@ export async function runQuest(opts: {
 /** Pesan error Adena/VM yang panjang → inti pesannya. */
 export function friendlyError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
-  const m = msg.match(/panic: ([^\n]+)/i) ?? msg.match(/Data: ([^\n]+)/);
-  return (m ? m[1] : msg.split("\n")[0]).trim() || "Something went wrong.";
+  // tm2-js-client keeps the VM panic in .log and only says "unknown error: /abci.StringError" in .message
+  const log = typeof (e as { log?: unknown })?.log === "string" ? (e as { log: string }).log : "";
+  const text = log ? `${log}\n${msg}` : msg;
+  const m = text.match(/panic: ([^\n]+)/i) ?? text.match(/Data: ([^\n]+)/);
+  return (m ? m[1] : (log || msg).split("\n")[0]).trim() || "Something went wrong.";
 }

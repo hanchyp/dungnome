@@ -550,3 +550,11 @@ body {
     animation: none;
   }
 }
+
+/* Certificate shrine: the parchment unrolls when it is first shown */
+.cert-reveal { animation: cert-reveal 0.9s steps(9) both; }
+@keyframes cert-reveal {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cert-reveal { animation: none; } }

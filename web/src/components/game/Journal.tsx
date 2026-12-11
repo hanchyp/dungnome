@@ -50,7 +50,7 @@ export function Journal({ floors, hero, certs, here, onGo, onClose }: Props) {
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-3 sm:p-6" onClick={onClose}>
-      <div className="max-h-full w-full max-w-3xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-full w-full max-w-3xl overflow-y-auto overflow-x-hidden" onClick={(e) => e.stopPropagation()}>
         <Frame className="flex flex-col gap-5 px-5 pb-5 pt-6">
           <div className="flex items-center gap-3">
             <p className="font-pixel text-[12px] text-gold">📖 JOURNAL</p>

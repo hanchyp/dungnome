@@ -101,7 +101,7 @@ export function ShrineModal({ certs, ensureReady, onClaimed, onClose }: Props) {
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="max-h-full w-full max-w-lg overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-full w-full max-w-lg overflow-y-auto overflow-x-hidden" onClick={(e) => e.stopPropagation()}>
         <Frame className="flex flex-col gap-4 px-5 pb-5 pt-6">
           <div className="flex items-center gap-3">
             <p className="font-pixel text-[11px] text-gold">THE CERTIFICATE SHRINE</p>

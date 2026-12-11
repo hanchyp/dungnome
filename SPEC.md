@@ -634,7 +634,13 @@ Hanya pemilik SHALL bisa pause/unpause; pause MUST tidak menghapus progres.
 - [x] 7.8 Aturan jalur: Babak II terbuka setelah O1 (§5C.7)
 - [x] 7.9 Proyek akhir per babak sebagai floor pack: Guestbook (Babak II), Boss vault (Babak III) ✅ (11 Des: format `floorkit.FormatProject` + `Steps`; `floors/p2` (+ realm `p2/visitor`) dan `floors/p3` (+ realm penyerang `p3/lich`); pesan gagal diawali `step N:`; P2 = Act 2 Order 9 (250 XP), P3 = Act 3 Order 9 (300 XP), jadi F5 butuh P2)
 - [x] 7.10 Sertifikat soulbound grc721 per babak + Gno Builder (`ClaimCertificate`, SVG, halaman gnoweb, read API) ✅ (11 Des: realm `r/<ns>/dungnome/certs` memakai `p/nt/grc721/v0` + `metadata/v0`; hanya `issuer` (core v2, bisa dipindah admin lewat `SetIssuer`) yang boleh `Issue`; extension `soulbound` memveto transfer; read API gaya GRC721: `Name/Symbol/TotalSupply/BalanceOf/OwnerOf/TokenURI/Has/Get`; core `ClaimCertificate(kind)` + `Certificates(addr)` + bagian di halaman hero. Gas klaim ±23M di gnodev. **[V] belum:** apakah Adena menampilkan koleksi ini)
-- [ ] 7.11 Web: dashboard track, pemutar lesson (lesson kiri, editor/quiz kanan), klaim sertifikat, daily quest + streak off-chain
+- [x] 7.11 Web: dashboard track, pemutar lesson (lesson kiri, editor/quiz kanan), klaim sertifikat, daily quest + streak off-chain ✅ 12 Des (diuji di gnodev lewat UI: O1–O4 dengan tx sungguhan, klaim sertifikat Babak I di block 13, F1 deploy+Submit)
+  - Klien API v2 (`web/src/lib/dungnome.ts`), `.env.example` punya blok gnodev; signer `call(path, func, args)`.
+  - Ruangan untuk 13 lantai (O1–O4, P2, F5–F7, P3 baru), suasana per babak (terang/klasik/gelap), Lich di P3 (hilang setelah lulus), altar sertifikat `C` di O4/P2/P3, 7 sprite level.
+  - Pemutar lesson (`LessonPane`): lesson pendek + soal cek, progres di localStorage; isi O1–O4 di `content/lessons.ts`, lantai lain sementara dari `chapters.ts`/teks chain (Sprint 5).
+  - `ProofPanel` untuk O1–O4 (Enter, rune di gnoweb, block, forge); `ShrineModal` (ClaimCertificate + gambar dari realm certs); `Journal` [J] (progres per babak, lesson, sertifikat, streak + daily quest off-chain `lib/streak.ts`).
+  - Gotcha: tm2-js-client menaruh panic VM di `err.log`, `message` hanya "unknown error: /abci.StringError" → `friendlyError` membaca `log`.
+  - Belum: UI familiar (Bind/AcceptFamiliar) + burung hantu pengikut; terjemahan komentar Indonesia lama di web/src.
 - [ ] 7.12 Materi dipecah jadi lesson pendek + soal cek untuk semua lantai
 - [ ] 7.13 Elective tambahan (opsional)
 - Task lama yang digantikan: 5.1 `guildgate` (dibuang; floor pack sudah jadi bukti composability), 6.11 (masuk 7.2)

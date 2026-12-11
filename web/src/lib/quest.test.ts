@@ -26,5 +26,10 @@ describe("quest helpers", () => {
 
   it("extracts the panic message", () => {
     expect(friendlyError(new Error("tx failed\nVM panic: wrong greeting for \"Ada\"\nstack..."))).toBe('wrong greeting for "Ada"');
+    // tm2-js-client: the panic is in .log, the message is generic
+    const tm2 = Object.assign(new Error("unknown error: /abci.StringError"), { log: "wrong answer\nStacktrace:\n..." });
+    expect(friendlyError(tm2)).toBe("wrong answer");
+    const tm2b = Object.assign(new Error("unknown error: /abci.StringError"), { log: "msg 0\n--= Error =--\nData: clear O2, O3, O4 first\n" });
+    expect(friendlyError(tm2b)).toBe("clear O2, O3, O4 first");
   });
 });
