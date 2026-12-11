@@ -29,7 +29,7 @@ export const gnomod = (path: string) => `module = "${path}"\ngno = "0.9"\n`;
 /** Siapa yang menandatangani: Adena (popup per tx) atau game wallet (otomatis). */
 export type QuestSigner = {
   deploy(pkg: { path: string; name: string; files: { name: string; body: string }[] }): Promise<unknown>;
-  call(path: string, func: string): Promise<unknown>;
+  call(path: string, func: string, args?: string[]): Promise<unknown>;
 };
 
 export type QuestStep = "deploy" | "approve" | "submit" | "done";

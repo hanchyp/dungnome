@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getHeroCard, getPlayerRealms, isAddress, LEVEL_XP, levelProgress, suggestedRealmPath } from "./dungnome";
+import { getHeroCard, getPlayerRealms, isAddress, isUnlocked, LEVEL_XP, levelProgress, requiredFloor, suggestedRealmPath, type FloorView } from "./dungnome";
 
 describe("address validation (guards expressions sent to vm/qeval_json)", () => {
   it("accepts real bech32 g1 addresses", () => {
@@ -30,12 +30,25 @@ describe("address validation (guards expressions sent to vm/qeval_json)", () => 
 
 describe("levelProgress", () => {
   it("measures XP inside the current level", () => {
-    expect(levelProgress(0, 1, 100, LEVEL_XP)).toBe(0);
-    expect(levelProgress(50, 1, 100, LEVEL_XP)).toBe(50);
-    expect(levelProgress(100, 2, 250, LEVEL_XP)).toBe(0); // baru naik level: bar kosong lagi
-    expect(levelProgress(175, 2, 250, LEVEL_XP)).toBe(50);
+    expect(levelProgress(0, 1, 150, LEVEL_XP)).toBe(0);
+    expect(levelProgress(75, 1, 150, LEVEL_XP)).toBe(50);
+    expect(levelProgress(150, 2, 400, LEVEL_XP)).toBe(0); // just levelled up: the bar starts empty
+    expect(levelProgress(275, 2, 400, LEVEL_XP)).toBe(50);
   });
   it("is full at max level", () => {
-    expect(levelProgress(900, 5, 0, LEVEL_XP)).toBe(100);
+    expect(levelProgress(1900, 7, 0, LEVEL_XP)).toBe(100);
+  });
+});
+
+describe("requiredFloor", () => {
+  const f = (ID: string, Act: number) => ({ ID, Act }) as FloorView;
+  const tower = [f("o1", 1), f("o2", 1), f("o3", 1), f("o4", 1), f("f1", 2), f("f2", 2), f("p2", 2), f("f5", 3)];
+  it("follows the tower, except Act II opens after O1", () => {
+    expect(requiredFloor(tower, 0)).toBeUndefined();
+    expect(requiredFloor(tower, 2)?.ID).toBe("o2");
+    expect(requiredFloor(tower, 4)?.ID).toBe("o1");
+    expect(requiredFloor(tower, 7)?.ID).toBe("p2");
+    expect(isUnlocked(tower, 4, new Set(["o1"]))).toBe(true);
+    expect(isUnlocked(tower, 5, new Set(["o1"]))).toBe(false);
   });
 });

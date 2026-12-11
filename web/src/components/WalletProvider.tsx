@@ -168,11 +168,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       mode === "game" && gameKey
         ? {
             deploy: (pkg) => gameDeploy(gameKey, pkg),
-            call: (path, func) => gameCall(gameKey, path, func),
+            call: (path, func, args) => gameCall(gameKey, path, func, args),
           }
         : {
             deploy: (pkg) => deployPackage(pkg),
-            call: (path, func) => callRealm({ pkgPath: path, func }),
+            call: (path, func, args) => callRealm({ pkgPath: path, func, args }),
           },
     [mode, gameKey],
   );

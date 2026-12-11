@@ -12,10 +12,10 @@ const KEY_STORAGE = "dungnome:gamekey";
 
 export type TxFee = { gasWanted: number; gasFee: number };
 
-/** Fee default. Lantai pemain jauh lebih kecil dari realm Dungnome (±8 jt gas untuk Submit). */
+/** Default fees. On gnodev a Submit uses 13-24M gas and ClaimCertificate about 23M. */
 export const FEES = {
   deploy: { gasWanted: 20_000_000, gasFee: 100_000 },
-  call: { gasWanted: 20_000_000, gasFee: 50_000 },
+  call: { gasWanted: 40_000_000, gasFee: 100_000 },
 } satisfies Record<string, TxFee>;
 
 /** Perkiraan biaya satu lantai: fee deploy + fee submit + deposit storage (±0,7 GNOT di spike). */
