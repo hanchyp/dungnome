@@ -1,15 +1,18 @@
 // PKGPATH: gno.land/r/g1wymu47drhr0kuq2098m792lytgtj2nyx77yrsm/quest
-// A player clears O1, then takes the skip path into Act II and clears F1-F7
-// against the real floor packs. Each solution is what a player would deploy.
+// A player clears O1, then takes the skip path into Act II, clears F1-F7 and
+// both guided projects against the real floor packs, and claims the Act II
+// and Act III certificates. Each solution is what a player would deploy.
 package quest
 
 import (
 	"chain"
 	"errors"
+	"strings"
 	"testing"
 
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/grc20/v0"
+	"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/certs"
 	"gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2"
 	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f1"
 	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f2"
@@ -18,6 +21,8 @@ import (
 	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f5"
 	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f6"
 	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f7"
+	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/p2"
+	_ "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/p3"
 )
 
 const hero = "g1wymu47drhr0kuq2098m792lytgtj2nyx77yrsm"
@@ -103,6 +108,67 @@ func (k *keeper) SetMotto(cur realm, motto string) error {
 	return nil
 }
 
+// P2
+type book struct{ entries *avl.Tree }
+
+func (b *book) Count() int { return b.entries.Size() }
+func (b *book) Sign(cur realm, msg string) error {
+	if strings.TrimSpace(msg) == "" || len(msg) > 140 {
+		return errors.New("bad message")
+	}
+	b.entries.Set(cur.Previous().Address().String(), msg)
+	return nil
+}
+func (b *book) Page(path string) string {
+	out := "# Guestbook\n\n"
+	b.entries.Iterate("", "", func(k string, v any) bool {
+		out += "- " + k + ": " + v.(string) + "\n"
+		return false
+	})
+	return out
+}
+
+// P3
+type treasury struct {
+	owner  address
+	paused bool
+	bal    *avl.Tree
+}
+
+func (t *treasury) get(who string) int {
+	x := t.bal.Get(who)
+	if x == nil {
+		return 0
+	}
+	return x.(int)
+}
+func (t *treasury) BalanceOf(who address) int { return t.get(who.String()) }
+func (t *treasury) Deposit(cur realm, amount int) error {
+	if t.paused || amount <= 0 {
+		return errors.New("refused")
+	}
+	who := cur.Previous().Address().String()
+	t.bal.Set(who, t.get(who)+amount)
+	return nil
+}
+func (t *treasury) Withdraw(cur realm, amount int) error {
+	who := cur.Previous().Address().String()
+	if t.paused || amount <= 0 || amount > t.get(who) {
+		return errors.New("refused")
+	}
+	t.bal.Set(who, t.get(who)-amount)
+	return nil
+}
+func (t *treasury) SetPaused(cur realm, paused bool) error {
+	if cur.Previous().Address() != t.owner {
+		return errors.New("only the owner")
+	}
+	t.paused = paused
+	return nil
+}
+
+const floors = "gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/"
+
 func main(cur realm) {
 	// O1: enter from the wallet.
 	testing.SetRealm(testing.NewUserRealm(address(hero)))
@@ -114,6 +180,7 @@ func main(cur realm) {
 	println(dungnome.Submit(cross(cur), "f2", shrine{}))
 	println(dungnome.Submit(cross(cur), "f3", &vault{t: avl.NewTree()}))
 	println(dungnome.Submit(cross(cur), "f4", herald{}))
+	println(dungnome.Submit(cross(cur), "p2", &book{entries: avl.NewTree()}))
 	println(dungnome.Submit(cross(cur), "f5", &bank{bal: avl.NewTree()}))
 
 	tok, ledger := grc20.NewToken("Gnome Gold", "GNOME", 0, 0, cur)
@@ -122,10 +189,16 @@ func main(cur realm) {
 	}
 	println(dungnome.Submit(cross(cur), "f6", tok))
 
-	owner := chain.PackageAddress("gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/f7")
-	println(dungnome.Submit(cross(cur), "f7", &keeper{owner: owner, motto: "silence"}))
+	println(dungnome.Submit(cross(cur), "f7", &keeper{owner: chain.PackageAddress(floors + "f7"), motto: "silence"}))
+	println(dungnome.Submit(cross(cur), "p3", &treasury{owner: chain.PackageAddress(floors + "p3"), bal: avl.NewTree()}))
 
-	println(dungnome.Cleared(hero, "o2"), dungnome.Cleared(hero, "f7"), dungnome.XP(hero), dungnome.Level(hero))
+	println(dungnome.Cleared(hero, "o2"), dungnome.Cleared(hero, "p3"), dungnome.XP(hero), dungnome.Level(hero))
+
+	// Certificates are claimed from the wallet.
+	testing.SetRealm(testing.NewUserRealm(address(hero)))
+	println(dungnome.ClaimCertificate(cross(cur), "act2"))
+	println(dungnome.ClaimCertificate(cross(cur), "act3"))
+	println(certs.BalanceOf(address(hero)), certs.Has(address(hero), "act1"), certs.Has(address(hero), "act3"))
 }
 
 // Output:
@@ -134,7 +207,12 @@ func main(cur realm) {
 // cleared f2
 // cleared f3
 // cleared f4
+// cleared p2
 // cleared f5
 // cleared f6
 // cleared f7
-// false true 1250 5
+// cleared p3
+// false true 1900 5
+// certificate act2:g1wymu47drhr0kuq2098m792lytgtj2nyx77yrsm
+// certificate act3:g1wymu47drhr0kuq2098m792lytgtj2nyx77yrsm
+// 2 false true
