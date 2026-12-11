@@ -12,10 +12,34 @@ import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
 import { config, gnowebLink } from "@/lib/config";
-import { getArt, getFloors, getHall, getHeroCard, isAddress, LEVEL_XP, levelProgress, type ArtView, type FloorView, type HeroCardView } from "@/lib/dungnome";
+import {
+  getArt,
+  getCertificates,
+  getCertImage,
+  getFloors,
+  getHall,
+  getHeroCard,
+  isAddress,
+  LEVEL_XP,
+  levelProgress,
+  type ArtView,
+  type CertView,
+  type FloorView,
+  type HeroCardView,
+} from "@/lib/dungnome";
 import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 
-type Data = { hero: HeroCardView; floors: FloorView[]; rank: number | null; art: ArtView | null };
+/** A certificate held by the hero, with its on-chain image. */
+type HeldCert = CertView & { img: string };
+
+type Data = { hero: HeroCardView; floors: FloorView[]; rank: number | null; art: ArtView | null; certs: HeldCert[] };
+
+/** The certificates addr holds, with images. Optional: an empty list if the certs realm cannot be read. */
+async function heldCerts(addr: string): Promise<HeldCert[]> {
+  const all = await getCertificates(addr).catch(() => []);
+  const held = all.filter((c) => c.Held);
+  return Promise.all(held.map(async (c) => ({ ...c, img: await getCertImage(c.Kind, addr).catch(() => "") })));
+}
 
 const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-4)}`;
 
@@ -39,10 +63,10 @@ function HeroPage() {
   useEffect(() => {
     if (!valid) return;
     let alive = true;
-    Promise.all([getHeroCard(addr), getFloors(), getHall(50).catch(() => []), getArt().catch(() => null)])
-      .then(([hero, floors, hall, art]) => {
+    Promise.all([getHeroCard(addr), getFloors(), getHall(50).catch(() => []), getArt().catch(() => null), heldCerts(addr)])
+      .then(([hero, floors, hall, art, certs]) => {
         if (!alive) return;
-        setData({ hero, floors, rank: hall.find((h) => h.Addr === addr)?.Rank ?? null, art });
+        setData({ hero, floors, rank: hall.find((h) => h.Addr === addr)?.Rank ?? null, art, certs });
       })
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => {
@@ -96,7 +120,7 @@ function Message({ title, body }: { title: string; body: string }) {
 }
 
 function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copied: boolean; onCopy: () => void }) {
-  const { hero, floors, rank, art } = data;
+  const { hero, floors, rank, art, certs } = data;
   const level = clampLevel(hero.Level);
   const pct = levelProgress(hero.XP, hero.Level, hero.NextLevelXP, art?.LevelThresholds ?? LEVEL_XP);
   const cleared = new Map(hero.Cleared.map((c) => [c.Floor, c.Height]));
@@ -151,8 +175,35 @@ function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copie
         </ul>
       </div>
 
+      {/* Soulbound certificates and the familiar */}
+      {(certs.length > 0 || hero.Familiar) && (
+        <div>
+          <p className="font-pixel mb-2 text-[9px] text-gold">CERTIFICATES</p>
+          {certs.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-2">
+              {certs.map((c) => (
+                <li key={c.Kind} className="flex flex-col items-center gap-1 bg-night/60 p-2 text-center">
+                  {c.img && (
+                    // eslint-disable-next-line @next/next/no-img-element -- certificate SVG data URI from the chain
+                    <img src={c.img} alt={`${c.Title} certificate`} className="pixelated w-full" />
+                  )}
+                  <span className="text-[10px] text-bone">📜 {c.Title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[11px] text-ash">None yet: clear every floor of an act to claim one.</p>
+          )}
+          {hero.Familiar && (
+            <p className="mt-3 text-[11px] text-ash">
+              🦉 Familiar: <span className="text-sky">{short(hero.Familiar)}</span> (an AI agent bound over MCP)
+            </p>
+          )}
+        </div>
+      )}
+
       {!hero.Exists && (
-        <p className="text-center text-xs text-ash">{isMe ? "No floors cleared yet. The altar on F1 is waiting." : "This hero has not cleared a floor yet."}</p>
+        <p className="text-center text-xs text-ash">{isMe ? "No floors cleared yet. The camp on O1 is waiting." : "This hero has not cleared a floor yet."}</p>
       )}
 
       {/* Bagikan */}
@@ -173,7 +224,7 @@ function Card({ data, isMe, copied, onCopy }: { data: Data; isMe: boolean; copie
         </a>
       </div>
       <p className="-mt-2 text-[10px] text-slate">
-        Read live from {config.chainId}. Every badge was earned by a realm this hero deployed under {short(hero.Addr)}.
+        Read live from {config.chainId}. Every badge is an on-chain record: a quiz proof signed by {short(hero.Addr)}, or a realm it deployed that passed a floor trial.
       </p>
     </Frame>
   );
