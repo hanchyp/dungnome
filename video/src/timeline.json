@@ -1,6 +1,6 @@
 {
   "fps": 30,
-  "total": 3486,
+  "total": 3501,
   "scenes": [
     {
       "id": "01-hook",
@@ -20,14 +20,44 @@
     },
     {
       "id": "02-the-problem",
-      "kind": "placeholder",
+      "kind": "clips",
       "caption": "Learn Gno by shipping it",
       "start": 172,
       "duration": 385,
       "vo": "audio/vo-02-the-problem.mp3",
       "voAt": 12,
-      "pieces": [],
-      "sfx": []
+      "pieces": [
+        {
+          "src": "clips/s02.webm",
+          "clip": "s02",
+          "from": 1.854,
+          "to": 9.616999999999999,
+          "rate": 1.2613113414619228,
+          "at": 0
+        },
+        {
+          "src": "clips/s02.webm",
+          "clip": "s02",
+          "from": 9.697000000000001,
+          "to": 18.121000000000002,
+          "rate": 1.2613113414619228,
+          "at": 185
+        }
+      ],
+      "sfx": [
+        {
+          "src": "audio/sfx-gate-open.mp3",
+          "at": 61
+        },
+        {
+          "src": "audio/sfx-ui-click.mp3",
+          "at": 199
+        },
+        {
+          "src": "audio/sfx-footsteps.mp3",
+          "at": 307
+        }
+      ]
     },
     {
       "id": "03-act-i-the-workshop",
@@ -91,7 +121,7 @@
       "kind": "clips",
       "caption": "F5 · The Warden's Gate",
       "start": 1161,
-      "duration": 802,
+      "duration": 817,
       "vo": "audio/vo-04-a-coding-floor.mp3",
       "voAt": 12,
       "pieces": [
@@ -100,7 +130,7 @@
           "clip": "s04",
           "from": 6.776,
           "to": 11.273,
-          "rate": 1.3379416827418689,
+          "rate": 1.3135519934870385,
           "at": 0
         },
         {
@@ -108,54 +138,54 @@
           "clip": "s04",
           "from": 11.273,
           "to": 16.214,
-          "rate": 1.3379416827418689,
-          "at": 101
+          "rate": 1.3135519934870385,
+          "at": 103
         },
         {
           "src": "clips/s04.webm",
           "clip": "s04",
           "from": 15.783999999999999,
           "to": 20.584,
-          "rate": 1.3379416827418689,
-          "at": 212
+          "rate": 1.3135519934870385,
+          "at": 216
         },
         {
           "src": "clips/s04.webm",
           "clip": "s04",
           "from": 19.198,
           "to": 31.660999999999998,
-          "rate": 1.3379416827418689,
-          "at": 319
+          "rate": 1.3135519934870385,
+          "at": 325
         },
         {
           "src": "clips/s04.webm",
           "clip": "s04",
           "from": 31.171,
           "to": 40.234,
-          "rate": 1.3379416827418689,
-          "at": 599
+          "rate": 1.3135519934870385,
+          "at": 610
         }
       ],
       "sfx": [
         {
           "src": "audio/sfx-deploy.mp3",
-          "at": 185
+          "at": 188
         },
         {
           "src": "audio/sfx-trial-fail.mp3",
-          "at": 209
+          "at": 213
         },
         {
           "src": "audio/sfx-deploy.mp3",
-          "at": 572
+          "at": 582
         },
         {
           "src": "audio/sfx-correct.mp3",
-          "at": 594
+          "at": 605
         },
         {
           "src": "audio/sfx-floor-cleared.mp3",
-          "at": 697
+          "at": 710
         }
       ]
     },
@@ -163,43 +193,89 @@
       "id": "05-the-lich-and-the-certificate",
       "kind": "clips",
       "caption": "P3 · The Lich's Vault",
-      "start": 1963,
+      "start": 1978,
       "duration": 434,
       "vo": "audio/vo-05-the-lich-and-the-certificate.mp3",
       "voAt": 12,
       "pieces": [
         {
+          "src": "clips/s05.webm",
+          "clip": "s05",
+          "from": 11.413,
+          "to": 19.531,
+          "rate": 1.7109178463994583,
+          "at": 0
+        },
+        {
+          "src": "clips/s05.webm",
+          "clip": "s05",
+          "from": 19.038,
+          "to": 26.573,
+          "rate": 1.7109178463994583,
+          "at": 142
+        },
+        {
           "src": "clips/s05b.webm",
           "clip": "s05b",
           "from": 11.277,
           "to": 20.352,
-          "rate": 0.75,
-          "at": 0
+          "rate": 1.7109178463994583,
+          "at": 274
         }
       ],
       "sfx": [
         {
+          "src": "audio/sfx-deploy.mp3",
+          "at": 121
+        },
+        {
+          "src": "audio/sfx-lich-fade.mp3",
+          "at": 139
+        },
+        {
           "src": "audio/sfx-certificate.mp3",
-          "at": 151
+          "at": 340
         }
       ]
     },
     {
       "id": "06-proof-on-chain",
-      "kind": "placeholder",
+      "kind": "clips",
       "caption": "Everything lives on-chain",
-      "start": 2397,
+      "start": 2412,
       "duration": 548,
       "vo": "audio/vo-06-proof-on-chain.mp3",
       "voAt": 12,
-      "pieces": [],
-      "sfx": []
+      "pieces": [
+        {
+          "src": "clips/s06web.webm",
+          "clip": "s06web",
+          "from": 0.776,
+          "to": 10.354,
+          "rate": 1.0208059489332064,
+          "at": 0
+        },
+        {
+          "src": "clips/s06.webm",
+          "clip": "s06",
+          "from": 4.46,
+          "to": 13.529,
+          "rate": 1.0208059489332064,
+          "at": 281
+        }
+      ],
+      "sfx": [
+        {
+          "src": "audio/sfx-owl.mp3",
+          "at": 430
+        }
+      ]
     },
     {
       "id": "07-how-it-s-built",
       "kind": "diagram",
       "caption": null,
-      "start": 2945,
+      "start": 2960,
       "duration": 385,
       "vo": "audio/vo-07-how-it-s-built.mp3",
       "voAt": 12,
@@ -215,7 +291,7 @@
       "id": "08-close",
       "kind": "close",
       "caption": null,
-      "start": 3330,
+      "start": 3345,
       "duration": 156,
       "vo": "audio/vo-08-close.mp3",
       "voAt": 12,

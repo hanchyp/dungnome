@@ -193,7 +193,7 @@ const scenes = {
   },
 
   async s05() {
-    const { page, mark, done } = await session("s05", ".env.hero");
+    const { page, mark, done } = await session("s05", process.env.HERO_P3 ?? ".env.hero");
     await page.goto(BASE + "/play?demo", { waitUntil: "networkidle" });
     await pause(page, 2500);
     await page.getByRole("button", { name: "P3", exact: true }).click();
