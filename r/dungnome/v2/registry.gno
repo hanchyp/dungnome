@@ -21,7 +21,6 @@ type floor struct {
 	quiz  bool           // Act I floor answered with Answer
 	pack  string         // pkgpath of the floor pack ("" for quiz floors)
 	trial floorkit.Trial // nil for quiz floors
-	badge string         // data URI of the badge
 
 	FirstBlood string   // first hero to clear it (coding floors only)
 	Clears     int
@@ -68,10 +67,9 @@ func RegisterFloor(cur realm, t floorkit.Trial) {
 			panic("cannot replace quiz floor " + id)
 		}
 		f.info, f.pack, f.trial = info, pack, t
-		f.badge = badgeURI(info.Badge)
 		placeInTower(f) // Act/Order may have changed
 	} else {
-		f := &floor{info: info, pack: pack, trial: t, badge: badgeURI(info.Badge)}
+		f := &floor{info: info, pack: pack, trial: t}
 		floorsByID.Set(id, f)
 		placeInTower(f)
 	}

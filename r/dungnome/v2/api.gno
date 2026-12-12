@@ -137,7 +137,7 @@ func floorView(i int, f *floor) FloorView {
 		Starter:    starterCode(f),
 		Hint:       f.info.Hint,
 		Steps:      stepViews(f),
-		Badge:      f.badge,
+		Badge:      badgeURI(f.info.Badge),
 	}
 }
 
@@ -173,7 +173,7 @@ func HeroCard(addr address) HeroCardView {
 	if v.Level < len(levelThresholds) {
 		v.NextLevelXP = levelThresholds[v.Level]
 	}
-	v.Sprite = heroImg[v.Level-1]
+	v.Sprite = heroImg(v.Level)
 	return v
 }
 
@@ -212,11 +212,11 @@ func Stats() StatsView {
 // Art returns the shared sprites as data URIs.
 func Art() ArtView {
 	return ArtView{
-		HeroSprites:     append([]string{}, heroImg...),
+		HeroSprites:     heroImgs(),
 		LevelNames:      append([]string{}, levelNames...),
 		LevelThresholds: append([]int{}, levelThresholds...),
-		Lock:            lockImg,
-		Familiar:        familiarImg,
+		Lock:            lockImg(),
+		Familiar:        familiarImg(),
 	}
 }
 

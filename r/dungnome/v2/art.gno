@@ -161,20 +161,31 @@ var defaultBadge = []string{
 	"..gggggg..",
 }
 
-var (
-	heroImg     []string // index = level-1
-	lockImg     string
-	familiarImg string
-)
+// The art is drawn when it is read (Render and the read API are free
+// queries), not stored: init stays cheap and the realm keeps no copies.
 
-func initArt() {
-	heroImg = make([]string, len(levelPalettes))
-	for i, pal := range levelPalettes {
-		heroImg[i] = pixel.DataURI(pixel.SVG(levelSprites[i], pal, 8))
+// heroImgs returns one gnome sprite per level; index = level-1.
+func heroImgs() []string {
+	out := make([]string, len(levelPalettes))
+	for i := range out {
+		out[i] = heroImg(i + 1)
 	}
-	lockImg = pixel.DataURI(pixel.SVG(lockSprite, lockPalette, 5))
-	familiarImg = pixel.DataURI(pixel.SVG(familiarSprite, familiarPalette, 6))
+	return out
 }
+
+// heroImg draws the gnome of a level (1-based, clamped).
+func heroImg(level int) string {
+	if level < 1 {
+		level = 1
+	}
+	if level > len(levelPalettes) {
+		level = len(levelPalettes)
+	}
+	return pixel.DataURI(pixel.SVG(levelSprites[level-1], levelPalettes[level-1], 8))
+}
+
+func lockImg() string     { return pixel.DataURI(pixel.SVG(lockSprite, lockPalette, 5)) }
+func familiarImg() string { return pixel.DataURI(pixel.SVG(familiarSprite, familiarPalette, 6)) }
 
 // badgeURI draws a badge with the shared floorkit palette.
 func badgeURI(rows []string) string {
@@ -198,12 +209,12 @@ func heroImage(level int) string {
 	if level < 1 {
 		level = 1
 	}
-	if level > len(heroImg) {
-		level = len(heroImg)
+	if level > len(levelNames) {
+		level = len(levelNames)
 	}
-	return "![" + levelNames[level-1] + "](" + heroImg[level-1] + ")"
+	return "![" + levelNames[level-1] + "](" + heroImg(level) + ")"
 }
 
-func badgeImage(f *floor) string { return "![" + f.info.ID + " badge](" + f.badge + ")" }
-func lockImage() string          { return "![locked](" + lockImg + ")" }
-func familiarImage() string      { return "![familiar](" + familiarImg + ")" }
+func badgeImage(f *floor) string { return "![" + f.info.ID + " badge](" + badgeURI(f.info.Badge) + ")" }
+func lockImage() string          { return "![locked](" + lockImg() + ")" }
+func familiarImage() string      { return "![familiar](" + familiarImg() + ")" }

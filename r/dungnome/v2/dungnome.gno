@@ -64,7 +64,6 @@ func init() {
 	realmPath = unsafe.CurrentRealm().PkgPath()
 	packPrefix = realmPath[:strings.LastIndex(realmPath, "/")] + "/floors/"
 	initSalt(unsafe.OriginCaller())
-	initArt()
 	initQuizFloors()
 }
 

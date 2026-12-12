@@ -13,7 +13,7 @@ import (
 
 func initQuizFloors() {
 	for _, info := range quizInfos {
-		f := &floor{info: info, quiz: true, badge: badgeURI(info.Badge)}
+		f := &floor{info: info, quiz: true}
 		floorsByID.Set(info.ID, f)
 		placeInTower(f)
 	}
