@@ -8,8 +8,8 @@ Footage is recorded on the onyx-1 testnet with Playwright, from the real web
 game and gnoweb. Nothing in the video is mocked: every clear, deploy and
 certificate is a real transaction.
 
-Voice: one warm, clear narrator (ElevenLabs, a calm storyteller voice, not a
-movie trailer voice). Music: soft royalty-free chiptune at low volume, or none.
+Voice: a fun, friendly female narrator with an educational tone (ElevenLabs,
+default voice "Jessica"), like a cheerful guide, not a movie trailer voice. Music: soft royalty-free chiptune at low volume, or none.
 
 ---
 

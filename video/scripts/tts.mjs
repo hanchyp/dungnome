@@ -36,8 +36,9 @@ if (!apiKey) {
   console.error("Missing ELEVENLABS_API_KEY: put it in video/.env.local (see the top of this file).");
   process.exit(1);
 }
-// Default: "George", a warm narrator from the ElevenLabs default library.
-const voiceId = process.env.ELEVENLABS_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb";
+// Default: "Jessica", a bright, playful female voice from the ElevenLabs
+// default library. Alternatives there: "Laura" (upbeat), "Matilda" (warm).
+const voiceId = process.env.ELEVENLABS_VOICE_ID || "cgSgspJ2msm6clMCkdW9";
 const modelId = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
 
 const args = process.argv.slice(2);
@@ -63,7 +64,8 @@ for (const txt of scenes) {
     body: JSON.stringify({
       text,
       model_id: modelId,
-      voice_settings: { stability: 0.55, similarity_boost: 0.75, style: 0.15, use_speaker_boost: true },
+      // Lower stability and more style: livelier, friendlier delivery.
+      voice_settings: { stability: 0.4, similarity_boost: 0.75, style: 0.35, use_speaker_boost: true },
     }),
   });
   if (!res.ok) {
