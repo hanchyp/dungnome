@@ -252,6 +252,15 @@ function SceneView({ scene }: { scene: Scene }) {
   );
 }
 
+// Per-sound gain so every effect sits about 10 dB under the narration.
+// Measured: narration ~-23 dB active; the raw effects range from -6 to -29 dB.
+const SFX_GAIN: Record<string, number> = {
+  certificate: 0.65, coin: 1, correct: 0.13, deploy: 0.073, "floor-cleared": 0.078,
+  footsteps: 0.5, "gate-open": 0.088, "level-up": 0.076, "lich-fade": 0.14, owl: 0.047,
+  "trial-fail": 0.1, "ui-click": 0.12, whoosh: 0.11, wrong: 0.09,
+};
+const sfxGain = (src: string) => SFX_GAIN[src.replace(/^.*\/(sfx-)?/, "").replace(/\.mp3$/, "")] ?? 0.1;
+
 export const Demo = () => {
   const { durationInFrames, fps } = useVideoConfig();
   return (
@@ -259,7 +268,7 @@ export const Demo = () => {
       <Audio
         src={staticFile("audio/theme.mp3")}
         volume={(f) =>
-          0.13 * interpolate(f, [0, fps, durationInFrames - 2 * fps, durationInFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+          0.1 * interpolate(f, [0, fps, durationInFrames - 2 * fps, durationInFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
         }
       />
       {timeline.scenes.map((s) => (
@@ -270,7 +279,7 @@ export const Demo = () => {
           </Sequence>
           {s.sfx.map((x, i) => (
             <Sequence key={i} from={x.at} layout="none">
-              <Audio src={staticFile(x.src)} volume={0.55} />
+              <Audio src={staticFile(x.src)} volume={sfxGain(x.src)} />
             </Sequence>
           ))}
         </Sequence>
