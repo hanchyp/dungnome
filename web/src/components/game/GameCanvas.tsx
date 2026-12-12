@@ -44,6 +44,8 @@ export type GameHandle = {
   playerScreen: () => { x: number; y: number };
   /** The gnome walks to the stairs by itself; player input is ignored while it walks. */
   walkToStairs: () => boolean;
+  /** The gnome walks next to the first object of this kind (used by the ?demo autopilot). */
+  walkTo: (kind: RoomObject["kind"]) => boolean;
 };
 
 type Fit = { s: number; res: number };
@@ -72,6 +74,13 @@ export function GameCanvas(props: Props) {
     },
     walkToStairs: () => {
       autoRef.current = findPath(room, playerRef.current, (x, y) => tileAt(room, x, y) === "S", true);
+      return autoRef.current.length > 0;
+    },
+    walkTo: (kind) => {
+      const o = room.objects.find((x) => x.kind === kind);
+      if (!o) return false;
+      const nextTo = (x: number, y: number) => Math.abs(x - o.x) + Math.abs(y - o.y) === 1;
+      autoRef.current = findPath(room, playerRef.current, nextTo, false);
       return autoRef.current.length > 0;
     },
   }));

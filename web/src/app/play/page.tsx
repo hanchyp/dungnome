@@ -57,6 +57,14 @@ export default function Game() {
   const streak = useStreak();
   const streakDays = streak ? currentStreak(streak) : 0;
   const game = useRef<GameHandle>(null);
+  // ?demo exposes a tiny autopilot for the scripted demo recording.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has("demo")) return;
+    (window as unknown as { dungnomeDemo?: unknown }).dungnomeDemo = {
+      walkTo: (kind: RoomObject["kind"]) => game.current?.walkTo(kind) ?? false,
+      walkToStairs: () => game.current?.walkToStairs() ?? false,
+    };
+  }, []);
   const iris = useIris();
   const heroBefore = useRef<HeroCardView | null>(null);
   const pending = useRef<Celebration | null>(null);
