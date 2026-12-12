@@ -1,0 +1,1 @@
+Act One covers the builder's tools: wallets, gnoweb, block explorers and the local toolchain. Each lesson is short and ends with a question. Then the chain asks for a proof only you can give: your first transaction, a rune carved on your own gnoweb page, the block your journey started in.

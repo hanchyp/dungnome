@@ -1,0 +1,1 @@
+Under the hood, a core realm keeps heroes, XP and the tower. Each floor is a separate realm that registers itself, so new floors can be added without touching anyone's progress.

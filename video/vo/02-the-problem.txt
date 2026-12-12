@@ -1,0 +1,1 @@
+Most people learn a new chain by reading docs and copying examples. Dungnome teaches Gno the way builders actually learn: by shipping real code on-chain, one floor at a time.
