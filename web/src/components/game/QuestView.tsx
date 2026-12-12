@@ -43,7 +43,7 @@ const steps = (
     label: "Deploy realm",
     sub: game ? "auto-signed" : "sign #1 in Adena",
   },
-  { id: "approve", label: "Chain activates it", sub: "a few seconds" },
+  { id: "approve", label: "Chain activates it", sub: "seconds to minutes" },
   {
     id: "submit",
     label: "Offer at the altar",

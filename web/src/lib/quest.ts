@@ -49,8 +49,8 @@ export type QuestProgress = { step: QuestStep; path?: string; status?: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Waits until the package is live. On onyx a new package is "inert" until an approver activates it. */
-export async function waitLive(path: string, onStatus: (s: string) => void, timeoutMs = 180_000): Promise<void> {
+/** Waits until the package is live. On onyx a new package is "inert" until an approver activates it, which can take several minutes. */
+export async function waitLive(path: string, onStatus: (s: string) => void, timeoutMs = 1_200_000): Promise<void> {
   const until = Date.now() + timeoutMs;
   for (;;) {
     const s = await qpkgStatus(path).catch(() => "unknown");
