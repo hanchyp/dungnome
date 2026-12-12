@@ -101,7 +101,7 @@ async function typeOver(page, find, replace, delay = 45) {
 }
 
 /** Waits until the quest view shows a result: "cleared" or an error line. */
-async function waitOutcome(page, timeout = 240_000) {
+async function waitOutcome(page, timeout = 1_500_000) {
   const ok = page.getByText("Continue ▶");
   const err = page.locator("text=/^✖ /");
   await Promise.race([ok.waitFor({ timeout }), err.first().waitFor({ timeout })]);

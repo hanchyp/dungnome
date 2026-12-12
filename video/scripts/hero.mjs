@@ -140,7 +140,7 @@ if (cmd === "new") {
       `${f} deploy`,
     );
     for (let i = 0; (await pkgStatus(path)) !== "live"; i++) {
-      if (i > 90) throw new Error(`${f}: package not live after 4.5 min`);
+      if (i > 500) throw new Error(`${f}: package not live after 25 min`);
       await sleep(3000);
     }
     await retry(() => w.callMethod(path, "Submit", [], TransactionEndpoint.BROADCAST_TX_COMMIT, undefined, undefined, fee(40_000_000)), `${f} submit`);
