@@ -57,8 +57,8 @@ cleared, XP and first blood.
 > fill in the missing lines, or find the bug. Here, the vault credits deposits
 > to whoever signed the transaction, not to the realm that called it. The
 > checker is another realm on-chain. It calls your deployed code with inputs
-> you can't predict, and tells you exactly what went wrong. Fix one line,
-> deploy again, and the gate opens.
+> you can't predict, and tells you exactly what went wrong. Swap in the real
+> caller, deploy again, and the gate opens.
 
 ## 05 · The Lich and the certificate (1:30–1:52)
 

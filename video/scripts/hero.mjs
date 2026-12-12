@@ -115,8 +115,19 @@ if (cmd === "new") {
   const addr = await w.getAddress();
   for (const f of args) {
     const src = readFileSync(join(videoDir, "solutions", `${f}.gno`), "utf8");
+    // First unused path (f1, f1v2, …). An "unknown" status means the RPC did
+    // not answer: wait and ask again instead of skipping the name.
     let name = f;
-    for (let n = 2; (await pkgStatus(`gno.land/r/${addr}/dungeon/${name}`)) !== "absent"; n++) name = `${f}v${n}`;
+    for (let n = 2, tries = 0; ; ) {
+      const st = await pkgStatus(`gno.land/r/${addr}/dungeon/${name}`);
+      if (st === "absent") break;
+      if (st === "unknown") {
+        if (++tries > 20) throw new Error(`${f}: RPC keeps failing`);
+        await sleep(5000);
+        continue;
+      }
+      name = `${f}v${n++}`;
+    }
     const path = `gno.land/r/${addr}/dungeon/${name}`;
     const body = src.replace(/^package \w+/m, `package ${name}`);
     console.log(`${f}: deploy ${path}`);
