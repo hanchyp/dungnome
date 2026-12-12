@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptName, friendlyError, gnomod, nextRealmPath, withPackageName } from "./quest";
+import { attemptName, friendlyError, gnomod, nextRealmPath, packageFiles, withPackageName } from "./quest";
 
 const A = "g1cdvhlxw4kh6ffejcqf53pc356nj6pa2s8z6ppg";
 
@@ -31,5 +31,13 @@ describe("quest helpers", () => {
     expect(friendlyError(tm2)).toBe("wrong answer");
     const tm2b = Object.assign(new Error("unknown error: /abci.StringError"), { log: "msg 0\n--= Error =--\nData: clear O2, O3, O4 first\n" });
     expect(friendlyError(tm2b)).toBe("clear O2, O3, O4 first");
+  });
+});
+
+describe("packageFiles", () => {
+  it("sorts files by name, as the chain requires", () => {
+    expect(packageFiles("p2", "gno.land/r/g1x/dungeon/p2", "package x").map((f) => f.name)).toEqual(["gnomod.toml", "p2.gno"]);
+    expect(packageFiles("f1", "gno.land/r/g1x/dungeon/f1", "package x").map((f) => f.name)).toEqual(["f1.gno", "gnomod.toml"]);
+    expect(packageFiles("p3v2", "gno.land/r/g1x/dungeon/p3v2", "package x")[1].body).toBe("package p3v2");
   });
 });

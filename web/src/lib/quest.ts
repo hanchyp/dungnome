@@ -26,6 +26,17 @@ export function withPackageName(code: string, name: string): string {
 
 export const gnomod = (path: string) => `module = "${path}"\ngno = "0.9"\n`;
 
+/**
+ * The files of a player package. The chain rejects a package whose files are
+ * not sorted by name ("unsorted files"): "p2.gno" must come after "gnomod.toml".
+ */
+export function packageFiles(name: string, path: string, code: string): { name: string; body: string }[] {
+  return [
+    { name: `${name}.gno`, body: withPackageName(code, name) },
+    { name: "gnomod.toml", body: gnomod(path) },
+  ].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
 /** Who signs: Adena (a popup per tx) or the game wallet (automatic). */
 export type QuestSigner = {
   deploy(pkg: { path: string; name: string; files: { name: string; body: string }[] }): Promise<unknown>;
@@ -71,14 +82,7 @@ export async function runQuest(opts: {
     const next = nextRealmPath(opts.addr, opts.floorID, existing);
     path = next.path;
     opts.onProgress({ step: "deploy", path });
-    await opts.signer.deploy({
-      path,
-      name: next.name,
-      files: [
-        { name: `${next.name}.gno`, body: withPackageName(opts.code, next.name) },
-        { name: "gnomod.toml", body: gnomod(path) },
-      ],
-    });
+    await opts.signer.deploy({ path, name: next.name, files: packageFiles(next.name, path, opts.code) });
   }
   opts.onProgress({ step: "approve", path });
   await waitLive(path, (status) => opts.onProgress({ step: "approve", path, status }));
