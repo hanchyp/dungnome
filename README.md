@@ -230,7 +230,7 @@ flowchart LR
 | On-chain | **Gno v1.8.0** realms and pure packages, `avl`, `ownable`, **GRC721** with a soulbound extension, pixel sprites rendered to SVG on-chain |
 | Web game | **Next.js 16**, **React 19**, TypeScript, **Tailwind CSS 4**, a hand-written Canvas 2D engine (tile movement, collisions, sprite animation) |
 | Chain access | `@gnolang/gno-js-client` and `tm2-js-client` for the game wallet, **Adena** wallet, JSON-RPC (`vm/qeval_json`, `vm/qrender`) with an Amino JSON decoder |
-| Tests | `gno test` (50 unit tests and filetests for the journey and re-entrancy), **Vitest** (35 tests for the decoder, API and game engine) |
+| Tests | `gno test` (50 unit tests and filetests for the journey and re-entrancy), **Vitest** (83 tests for the decoder, API, quests and game engine) |
 | Demo video | Playwright recordings on onyx-1, edited with **Remotion** |
 
 ## 🚀 Running locally
