@@ -8,6 +8,7 @@
 
 A pixel-art dungeon that teaches you to build on Gno.land. You clear each floor by deploying a realm of your own, and the chain tests your code.
 
+[![Play now](https://img.shields.io/badge/Play_now-dungnome.vercel.app-b13e53?style=for-the-badge&logo=vercel&logoColor=white)](https://dungnome.vercel.app/)
 [![Live on gnoweb](https://img.shields.io/badge/Live_on_gnoweb-onyx--1_testnet-29366f?style=for-the-badge&logo=go&logoColor=white)](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2)
 
 ![Gno](https://img.shields.io/badge/Gno_v1.8.0-0b0d12?style=flat-square&logo=go&logoColor=white)
@@ -18,12 +19,12 @@ A pixel-art dungeon that teaches you to build on Gno.land. You clear each floor 
 ![GRC721](https://img.shields.io/badge/GRC721-soulbound-ffcd75?style=flat-square)
 ![Gnome Tavern Hackathon](https://img.shields.io/badge/Gnome_Tavern-Hackathon_2026-b13e53?style=flat-square)
 
-[See the demo](#-demo) · [The tower](#-the-tower) · [How a floor is checked](#-how-a-floor-is-checked) · [Architecture](#-architecture) · [Run it locally](#-running-locally)
+[Play the game](https://dungnome.vercel.app/) · [See the demo](#-demo) · [The tower](#-the-tower) · [How a floor is checked](#-how-a-floor-is-checked) · [Architecture](#-architecture) · [Run it locally](#-running-locally)
 
 </div>
 
 > [!TIP]
-> **No setup needed to look around.** Open the [Dungnome realm on gnoweb](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2): the tower, the [Hall of Heroes](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2:hall) and every hero page render straight from the chain.
+> **Play in the browser at [dungnome.vercel.app](https://dungnome.vercel.app/).** A game wallet is created for you; fund it once from [Adena](https://adena.app) with onyx-1 testnet GNOT. To look around without a wallet, open the [Dungnome realm on gnoweb](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2): the tower, the [Hall of Heroes](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2:hall) and every hero page render straight from the chain.
 
 > [!NOTE]
 > Dungnome runs on the **onyx-1 testnet**. Nothing in the game is mocked: every clear, deploy and certificate in the screenshots below is a real transaction.
