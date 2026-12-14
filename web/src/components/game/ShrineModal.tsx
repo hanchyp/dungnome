@@ -11,6 +11,7 @@ import { useWallet } from "@/components/WalletProvider";
 import { config, gnowebLink } from "@/lib/config";
 import { getCertImage, type CertKind, type CertView } from "@/lib/dungnome";
 import { friendlyError } from "@/lib/quest";
+import { play } from "@/lib/audio";
 
 type Props = {
   certs: CertView[]; // the ones this shrine offers
@@ -45,6 +46,7 @@ function CertCard({ c, ensureReady, onClaimed }: { c: CertView; ensureReady: Pro
     try {
       await wallet.signer.call(config.realmPath, "ClaimCertificate", [c.Kind]);
       setHeld(true);
+      play("certificate");
       await onClaimed();
     } catch (e) {
       console.error("[dungnome] claim failed", e);

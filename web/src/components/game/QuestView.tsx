@@ -17,6 +17,7 @@ import { gnot } from "@/components/WalletPanel";
 import { SUGGESTED_FUND } from "@/lib/gameWallet";
 import { config } from "@/lib/config";
 import type { FloorView, HeroCardView } from "@/lib/dungnome";
+import { play } from "@/lib/audio";
 import {
   friendlyError,
   runQuest,
@@ -167,6 +168,7 @@ export function QuestView({
     if (!(await ensureReady()) || !wallet.address) return;
     setRunning(true);
     setError(null);
+    play("deploy");
     try {
       await runQuest({
         addr: wallet.address,
@@ -190,6 +192,7 @@ export function QuestView({
         e,
         (e as { response?: unknown }).response,
       );
+      play("trial-fail");
       setError(friendlyError(e));
     } finally {
       setRunning(false);

@@ -10,6 +10,7 @@ import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
 import type { StatsView } from "@/lib/dungnome";
 import { config } from "@/lib/config";
+import { play } from "@/lib/audio";
 
 const TITLE = "DUNGNOME";
 const OPEN_MS = 1100;
@@ -22,6 +23,7 @@ export function TitleGate({ stats, onOpen }: { stats: StatsView | null; onOpen: 
   const open = useCallback(() => {
     if (done.current) return;
     done.current = true;
+    play("gate-open");
     setOpening(true);
     setTimeout(onOpen, OPEN_MS);
   }, [onOpen]);

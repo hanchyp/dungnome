@@ -124,6 +124,27 @@ export const KEY: Sprite = [
 ];
 export const KEY_PALETTE: Palette = { y: "#ffcd75" };
 
+// Two beamed music notes: the Sound menu item.
+export const NOTE: Sprite = [
+  "................",
+  "................",
+  ".......kkkkkkk..",
+  ".......kyyyyyk..",
+  ".......kkkkkkk..",
+  ".......k.....k..",
+  ".......k.....k..",
+  ".......k.....k..",
+  ".......k.....k..",
+  "....kkkk..kkkk..",
+  "...kyyyk.kyyyk..",
+  "...kyylk.kyylk..",
+  "....kkk...kkk...",
+  "................",
+  "................",
+  "................",
+];
+export const NOTE_PALETTE: Palette = { k: "#ffcd75", y: "#ef7d57", l: "#fff6a0" };
+
 export const SLIME_FRAMES: [Sprite, Sprite] = [
   [
     "................",

@@ -15,6 +15,7 @@ import { config, gnowebLink } from "@/lib/config";
 import type { FloorView, HeroCardView } from "@/lib/dungnome";
 import { friendlyError } from "@/lib/quest";
 import { track } from "@/lib/streak";
+import { play } from "@/lib/audio";
 
 type Props = {
   floor: FloorView;
@@ -63,6 +64,7 @@ export function ProofPanel({ floor, hero, cleared, locked, ensureReady, onCleare
       setSuccess(true);
     } catch (e) {
       console.error("[dungnome] proof failed", e);
+      play("wrong");
       const msg = friendlyError(e);
       setError(msg === "wrong answer" ? "The altar stays dark: that is not your answer. Check it and try again." : msg);
     } finally {

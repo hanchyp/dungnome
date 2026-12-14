@@ -12,6 +12,7 @@ import { OWL, OWL_PALETTE } from "@/game/sprites";
 import { config } from "@/lib/config";
 import { isAddress, type HeroCardView } from "@/lib/dungnome";
 import { friendlyError } from "@/lib/quest";
+import { play } from "@/lib/audio";
 
 type Props = {
   hero: HeroCardView | null;
@@ -34,6 +35,7 @@ export function FamiliarPanel({ hero, ensureReady, onAccepted }: Props) {
     setError(null);
     try {
       await wallet.signer.call(config.realmPath, "AcceptFamiliar", [agent.trim()]);
+      play("owl");
       await onAccepted();
     } catch (e) {
       console.error("[dungnome] accept familiar failed", e);

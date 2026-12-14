@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Press_Start_2P } from "next/font/google";
 import { WalletProvider } from "@/components/WalletProvider";
 import "./globals.css";
+import { AudioBoot } from "@/components/Sound";
 
 // Pixel-style title font + a readable mono font for text and code.
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press-start" });
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${pressStart.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <AudioBoot />
         <WalletProvider>{children}</WalletProvider>
       </body>
     </html>

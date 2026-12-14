@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FloorCleared, type Celebration } from "@/components/game/FloorCleared";
 import { GameCanvas, type GameHandle } from "@/components/game/GameCanvas";
 import { Journal, useStreak } from "@/components/game/Journal";
+import { SoundButton } from "@/components/Sound";
 import { ShrineModal, shrineKinds } from "@/components/game/ShrineModal";
 import { useEnsureReady } from "@/components/game/useEnsureReady";
 import { screenCenter, useIris } from "@/components/game/Iris";
@@ -280,6 +281,7 @@ export default function Game() {
               <button onClick={() => setJournalOpen(true)} className="mr-3 mt-1 py-2 text-[10px] text-gold hover:text-bone md:py-0" title="Journal: progress, certificates, daily quests">
                 📖 Journal<span className="hidden md:inline"> [J]</span>{streakDays > 0 && ` · 🔥${streakDays}`}
               </button>
+              <SoundButton className="mr-3 mt-1 py-2 text-[10px] text-ash hover:text-bone md:py-0" />
               <button onClick={openWallet} className="mt-1 py-2 text-[10px] text-sky hover:text-bone md:py-0" title="Game wallet">
                 {wallet.mode === "game"
                   ? `⚡ ${wallet.gameBalance === null ? "…" : gnot(wallet.gameBalance)} GNOT${wallet.gameBalance !== null && !wallet.gameReady ? " · fund" : ""}`

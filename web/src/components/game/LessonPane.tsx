@@ -9,6 +9,7 @@ import { CHAPTERS, type Block } from "@/content/chapters";
 import { lessonsFor, type Check } from "@/content/lessons";
 import type { FloorView } from "@/lib/dungnome";
 import { track } from "@/lib/streak";
+import { play } from "@/lib/audio";
 
 /** Mini markdown: `code`, **bold**, *italic*. */
 export function md(text: string): ReactNode[] {
@@ -101,6 +102,7 @@ function CheckQuestion({ check, solved, onSolved }: { check: Check; solved: bool
               disabled={right}
               onClick={() => {
                 setPick(i);
+                play(i === check.answer ? "correct" : "wrong");
                 if (i === check.answer) onSolved();
               }}
               className={`quiz-option px-3 py-2 text-left text-xs ${state}`}

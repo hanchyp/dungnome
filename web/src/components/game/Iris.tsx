@@ -5,6 +5,7 @@
 // The radius is rounded to 6px steps so the edge feels like pixel art.
 
 import { useCallback, useRef, useState } from "react";
+import { play } from "@/lib/audio";
 
 type Pt = { x: number; y: number };
 type State = { r: number; at: Pt; on: boolean };
@@ -37,6 +38,7 @@ export function useIris() {
   const close = useCallback(
     async (at: Pt) => {
       busy.current = true;
+      play("whoosh");
       await animate(at, maxR(), 0);
       await new Promise((r) => setTimeout(r, 120)); // jeda gelap sebentar
     },

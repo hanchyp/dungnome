@@ -8,6 +8,7 @@ import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { clampLevel, gnomeFramesFor, LEVEL_PALETTES } from "@/game/sprites";
 import type { FloorView } from "@/lib/dungnome";
+import { play } from "@/lib/audio";
 
 export type Celebration = { floor: FloorView; xp: number; level: number; levelName: string; levelUp: boolean; next?: FloorView };
 
@@ -22,6 +23,16 @@ const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
 }));
 
 export function FloorCleared({ c, onGo, heroHref }: { c: Celebration; onGo: () => void; heroHref?: string }) {
+  // victory jingle, then the level-up sound if the hero levelled up
+  useEffect(() => {
+    const a = setTimeout(() => play("floor-cleared"), 0);
+    const b = c.levelUp ? setTimeout(() => play("level-up"), 1400) : undefined;
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [c.levelUp]);
+
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (["e", "E", "Enter", " "].includes(e.key) && !e.repeat) {

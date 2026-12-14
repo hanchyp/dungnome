@@ -13,12 +13,15 @@ import { Frame } from "@/components/ui/Frame";
 import { SpriteIcon } from "@/components/ui/SpriteIcon";
 import { useWallet } from "@/components/WalletProvider";
 import { gnot, WalletPanel } from "@/components/WalletPanel";
+import { SoundPanel, useSoundSettings } from "@/components/Sound";
+import { play } from "@/lib/audio";
 import { config, gnowebLink } from "@/lib/config";
 import { getFloors, getHall, getHeroCard, getStats, type FloorView, type HallEntry, type HeroCardView, type StatsView } from "@/lib/dungnome";
 import { ALTAR, BOOKSHELF, BOOKSHELF_PALETTE, clampLevel, GNOME_FRAMES, gnomeFramesFor, GUARDIAN_PALETTE, LEVEL_PALETTES, SAGE_PALETTE, STAIRS, STAIRS_PALETTE, STONE_PALETTE, TABLET, TORCH_FRAMES, TORCH_PALETTE } from "@/game/sprites";
 import { COIN_FRAMES, COIN_PALETTE, KEY, KEY_PALETTE, SHIELD, SHIELD_PALETTE } from "@/game/decor";
+import { NOTE, NOTE_PALETTE } from "@/game/decor";
 
-type Popup = "how" | "hall" | "wallet" | null;
+type Popup = "how" | "hall" | "wallet" | "sound" | null;
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -30,6 +33,7 @@ const gateSeen = () => sessionStorage.getItem(GATE_KEY) === "open";
 export default function Landing() {
   const router = useRouter();
   const wallet = useWallet();
+  const sound = useSoundSettings();
   const [stats, setStats] = useState<StatsView | null>(null);
   const [floors, setFloors] = useState<FloorView[]>([]);
   const [hall, setHall] = useState<HallEntry[] | null>(null);
@@ -92,7 +96,17 @@ export default function Landing() {
       icon: <SpriteIcon sprite={COIN_FRAMES[0]} palette={COIN_PALETTE} scale={1.5} />,
       run: () => setPopup("wallet"),
     },
+    {
+      label: "Sound",
+      hint: sound.muted ? "off" : `music ${Math.round(sound.music * 100)}% · effects ${Math.round(sound.sfx * 100)}%`,
+      icon: <SpriteIcon sprite={NOTE} palette={NOTE_PALETTE} scale={1.5} />,
+      run: () => setPopup("sound"),
+    },
   ];
+  const choose = (i: number) => {
+    play("ui-click");
+    items[i].run();
+  };
 
 
   // Navigasi ala game: ↑/↓ pilih, Enter jalankan, Esc tutup pop-up.
@@ -108,12 +122,14 @@ export default function Landing() {
       }
       if (e.key === "ArrowDown" || e.key === "s") {
         e.preventDefault();
+        play("ui-click");
         setSel((i) => (i + 1) % items.length);
       } else if (e.key === "ArrowUp" || e.key === "w") {
         e.preventDefault();
+        play("ui-click");
         setSel((i) => (i + items.length - 1) % items.length);
       } else if (e.key === "Enter" && !(document.activeElement instanceof HTMLButtonElement)) {
-        items[sel].run();
+        choose(sel);
       }
     };
     window.addEventListener("keydown", key);
@@ -182,7 +198,7 @@ export default function Landing() {
               {items.map((it, i) => (
                 <li key={it.label} className={opened ? "menu-in" : undefined} style={{ "--i": i + 4 } as React.CSSProperties}>
                   <button
-                    onClick={it.run}
+                    onClick={() => choose(i)}
                     onMouseEnter={() => setSel(i)}
                     onFocus={() => setSel(i)}
                     className={`menu-item flex w-full items-center gap-3 py-[clamp(0.3rem,0.6vw,0.5rem)] pl-2 pr-4 text-left outline-none ${i === sel ? "is-sel" : ""}`}
@@ -247,7 +263,7 @@ export default function Landing() {
       {popup && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-night/70 p-4" onClick={() => setPopup(null)}>
           <div onClick={(e) => e.stopPropagation()} className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-3">
-            {popup === "how" ? <HowToPlay stats={stats} /> : popup === "wallet" ? <WalletPanel /> : <Hall hall={hall} me={wallet.address} />}
+            {popup === "how" ? <HowToPlay stats={stats} /> : popup === "wallet" ? <WalletPanel /> : popup === "sound" ? <SoundPanel /> : <Hall hall={hall} me={wallet.address} />}
             <p className="font-pixel mt-5 text-center text-[9px] text-ash">
               <button onClick={() => setPopup(null)} className="hover:text-bone">
                 [ESC] back to menu
