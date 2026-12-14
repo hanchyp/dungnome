@@ -8,6 +8,7 @@
 
 A pixel-art dungeon that teaches you to build on Gno.land. You clear each floor by deploying a realm of your own, and the chain tests your code.
 
+[![Watch the demo](https://img.shields.io/badge/Watch_the_demo-YouTube-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/EcUzjEh2O7o)
 [![Play now](https://img.shields.io/badge/Play_now-dungnome.vercel.app-b13e53?style=for-the-badge&logo=vercel&logoColor=white)](https://dungnome.vercel.app/)
 [![Live on gnoweb](https://img.shields.io/badge/Live_on_gnoweb-onyx--1_testnet-29366f?style=for-the-badge&logo=go&logoColor=white)](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2)
 
@@ -56,7 +57,9 @@ Dungnome is a tower of floors. Each floor teaches one idea in short lessons, the
 <div align="center">
 <img src="docs/images/demo.gif" alt="Floor F5, The Warden's Gate: the player deploys a vault that credits deposits to the transaction signer, the trial fails with an explanation, the player switches to cur.Previous(), deploys again and the floor is cleared" width="100%">
 
-<sub>F5 on onyx-1 (2x speed): the first deploy fails the trial and the chain explains why. One line changes, the second deploy clears the floor.</sub>
+<sub>F5 on onyx-1 (2x speed): the first deploy fails the trial and the chain explains why. One line changes, the second deploy clears the floor.</sub><br><br>
+
+▶️ **[Watch the full 2-minute demo on YouTube](https://youtu.be/EcUzjEh2O7o)**
 </div>
 
 ## 🏰 The tower
