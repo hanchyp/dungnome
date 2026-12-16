@@ -10,7 +10,8 @@ A pixel-art dungeon that teaches you to build on Gno.land. You clear each floor 
 
 [![Watch the demo](https://img.shields.io/badge/Watch_the_demo-YouTube-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/EcUzjEh2O7o)
 [![Play now](https://img.shields.io/badge/Play_now-dungnome.vercel.app-b13e53?style=for-the-badge&logo=vercel&logoColor=white)](https://dungnome.vercel.app/)
-[![Live on gnoweb](https://img.shields.io/badge/Live_on_gnoweb-onyx--1_testnet-29366f?style=for-the-badge&logo=go&logoColor=white)](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2)
+[![Mainnet](https://img.shields.io/badge/Gno.land-mainnet-29366f?style=for-the-badge&logo=go&logoColor=white)](https://gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2)
+[![Live on gnoweb](https://img.shields.io/badge/Testnet-onyx--1_testnet-29366f?style=for-the-badge&logo=go&logoColor=white)](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2)
 
 ![Gno](https://img.shields.io/badge/Gno_v1.8.0-0b0d12?style=flat-square&logo=go&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
@@ -226,6 +227,15 @@ flowchart LR
 | Core realm | [`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2`](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2) |
 | Certificates | [`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/certs`](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/certs) |
 | Floor packs | `gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/floors/{f1…f7, p2, p3}` |
+
+## 🌐 Deployments
+
+| Network | Realm |
+|---|---|
+| Gno.land mainnet (`gnoland-1`) | [`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2`](https://gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2) |
+| Onyx testnet (`onyx-1`) | [`gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2`](https://onyx.testnets.gno.land/r/g1cm582jrnd0kskqqw0mnjhfs9evx7d23na9e5zd/dungnome/v2) |
+
+The web game picks its network on load: mainnet once the realm is live there (mainnet packages wait for approval after deploy), onyx otherwise. Mainnet has no faucet, so fund your game wallet with a little GNOT. To pin one network, set it in `web/.env.local` (see `web/.env.example`).
 
 ## 🧰 Tech stack
 
