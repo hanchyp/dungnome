@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Frame } from "@/components/ui/Frame";
 import { useWallet } from "@/components/WalletProvider";
 import { COST_PER_FLOOR, SUGGESTED_FUND } from "@/lib/gameWallet";
-import { config } from "@/lib/config";
+import { config, isMainnet } from "@/lib/config";
 
 export const gnot = (ugnot: number) => (ugnot / 1_000_000).toFixed(ugnot >= 10_000_000 ? 1 : 2);
 
@@ -65,7 +65,7 @@ export function WalletPanel() {
             </button>
           ) : (
             <p className="text-xs leading-relaxed text-ash">
-              Send a few testnet GNOT ({config.chainId}) to the address above from any wallet, or{" "}
+              Send a few GNOT ({config.chainId}) to the address above from any wallet, or{" "}
               <a className="text-sky underline" href="https://adena.app" target="_blank" rel="noreferrer">
                 install Adena
               </a>{" "}
@@ -76,7 +76,7 @@ export function WalletPanel() {
           <div className="flex flex-col gap-2 border-t-2 border-stone/60 pt-3">
             <p className="font-pixel text-[8px] text-torch">BACKUP</p>
             <p className="text-xs leading-relaxed text-ash">
-              Your hero belongs to this wallet. Clearing browser data deletes its key, so keep a copy. Testnet only: never send real funds here.
+              Your hero belongs to this wallet. Clearing browser data deletes its key, so keep a copy. {isMainnet() ? "The key is stored unencrypted in this browser: only send the few GNOT you need to play." : "Testnet only: never send real funds here."}
             </p>
             <div className="flex flex-wrap gap-3 text-[11px]">
               <button className="text-sky hover:text-bone" onClick={() => setShowKey((v) => !v)}>

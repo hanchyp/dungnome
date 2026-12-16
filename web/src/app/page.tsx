@@ -286,7 +286,7 @@ function HowToPlay({ stats }: { stats: StatsView | null }) {
     {
       icon: <SpriteIcon sprite={BOOKSHELF} palette={BOOKSHELF_PALETTE} />,
       title: "Build",
-      body: "Write a small realm that satisfies the floor's interface and deploy it under your own namespace on testnet.",
+      body: "Write a small realm that satisfies the floor's interface and deploy it under your own namespace on Gno.land.",
     },
     {
       icon: <SpriteIcon sprite={ALTAR} palette={STONE_PALETTE} />,
