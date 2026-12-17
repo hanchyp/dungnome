@@ -298,8 +298,8 @@ var levelThresholds = []int{0, 150, 400, 700, 1000, 1300, 1600}
 
 func levelFor(xp int) int {
 	lvl := 0
-	for _, min := range levelThresholds {
-		if xp >= min {
+	for _, threshold := range levelThresholds {
+		if xp >= threshold {
 			lvl++
 		}
 	}
